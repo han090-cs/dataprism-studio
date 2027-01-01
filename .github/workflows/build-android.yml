@@ -1,9 +1,9 @@
 name: Build Android APK
 
+# Manual APK builds only. Tag releases (APK + Linux AppImage into a
+# GitHub Release) are handled by release.yml.
 on:
   workflow_dispatch:
-  push:
-    tags: ['v*']
 
 jobs:
   apk:

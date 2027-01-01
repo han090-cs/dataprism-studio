@@ -1,0 +1,122 @@
+name: Release
+
+# Push a version tag (for example v1.1.0) to build the Android APK and the
+# Linux AppImage and publish both in a GitHub Release for that tag.
+# Running this workflow manually (workflow_dispatch) is a dry run: it builds
+# the same two artifacts and uploads them to the workflow run, but never
+# publishes a release. The release job only runs on a tag push.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run: build artifacts only, publish nothing'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+env:
+  VERSION: ${{ github.ref_type == 'tag' && github.ref_name || 'dry-run' }}
+
+jobs:
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Build the web app from src/
+        run: node build.mjs
+      - name: Copy web files
+        run: node statbook-native/scripts/prepare-www.js
+      - name: Install Capacitor
+        working-directory: statbook-native/mobile
+        run: npm install
+      - name: Create the Android project
+        working-directory: statbook-native/mobile
+        run: |
+          npx cap add android
+          npx cap sync android
+      - name: Set Statbook icon and app name
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 - <<'EOF'
+          from PIL import Image
+          import os
+          src = Image.open('statbook-app/icon-512.png').convert('RGBA')
+          for name, size in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)]:
+              d = f'statbook-native/mobile/android/app/src/main/res/mipmap-{name}'
+              os.makedirs(d, exist_ok=True)
+              src.resize((size,size)).save(f'{d}/ic_launcher.png')
+              src.resize((size,size)).save(f'{d}/ic_launcher_round.png')
+              fg = size*108//48
+              src.resize((fg,fg)).save(f'{d}/ic_launcher_foreground.png')
+          print('icons done')
+          EOF
+      - name: Build debug APK
+        working-directory: statbook-native/mobile/android
+        run: ./gradlew assembleDebug
+      - name: Name the APK
+        run: cp statbook-native/mobile/android/app/build/outputs/apk/debug/app-debug.apk "Statbook-${VERSION}.apk"
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: statbook-android-apk
+          path: Statbook-*.apk
+          if-no-files-found: error
+
+  linux:
+    name: Linux AppImage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build the web app from src/
+        run: node build.mjs
+      - name: Install Electron and electron-builder
+        working-directory: statbook-native
+        run: npm install
+      - name: Build AppImage
+        working-directory: statbook-native
+        run: npx electron-builder --linux AppImage --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Upload AppImage artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: statbook-linux-appimage
+          path: statbook-native/release/*.AppImage
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: [android, linux]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create or update the release for this tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la dist
+          if gh release view "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" dist/* --repo "${GITHUB_REPOSITORY}" --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" dist/* --repo "${GITHUB_REPOSITORY}" \
+              --title "Statbook ${GITHUB_REF_NAME}" --generate-notes
+          fi

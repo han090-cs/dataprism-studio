@@ -1,40 +1,17 @@
-# Statbook
+# Statbook (web / PWA bundle)
 
-Offline statistics, guided EDA, dataset drift check, and Python/Jupyter notebook workbench that runs in any browser, on desktop (Electron), or on Android (Capacitor).
+Offline statistics, guided EDA, dataset drift check, and Python/Jupyter notebook workbench. This folder is the standalone web bundle that is deployed to Vercel.
 
-## Folders
-- `statbook-app/`: standalone Web/PWA bundle (`index.html`, `manifest.webmanifest`, `sw.js`, icons, `serve.py`, launcher scripts). Ready for Vercel, GitHub Pages, Blood HTTP server, or local Python.
-- `statbook-native/`: Electron desktop (Windows/macOS/Linux) and Capacitor Android APK build kit with GitHub Actions workflows.
-
-## What is included
-- **Zero overlapping tabs:** 13 focused tools organized into Workspace (`Auto report`, `Data`, `EDA`), Analysis (`Explore`, `Charts`, `Hypothesis tests`, `Confidence intervals`, `Regression`, `Advanced`), and Reference (`Probability`, `Physics & Chemistry`, `AI assistant`, `How to use` in English & Burmese).
-- **Data preparation (`Data` tab):** multi-sheet Excel, CSV/TSV/semicolon/JSON, currency & Myanmar digit parsing, Undo stack, plus `log(1 + x)`, `Low / Medium / High` tertile binning, and numeric `ratio / difference / sum / product` feature creation.
-- **7-step Guided EDA (`EDA` tab):** Overview, Quality (one-click fixes), Distributions, Relationships (Benjamini-Hochberg adjusted), Target ranking, Findings (Markdown, HTML, plus reproducible `.py` & `.ipynb` export with Colab loader and scikit-learn baseline), and **Drift** (compare against a 2nd CSV/Excel file with two-sample KS & Chi-Square).
-- **All-device UI:** fixed left sidebar on desktop, slide-out drawer on mobile/tablet, crisp Day Mode default with Light/Dark toggle, and 100% offline SVG charts.
+**Live app: https://dataprism-studio.vercel.app**
 
 ## Run locally
+
 ```bash
-cd statbook-app
 python3 serve.py --lan
 ```
 
-## Develop (source layout)
-The app is built from modules in `src/` — never edit `statbook-app/index.html`
-or `statbook-native/app/index.html` by hand.
+Then open the printed address, or open `index.html` directly in a browser. After the first load the app works fully offline (service worker + vendored Excel reader); your data never leaves your device.
 
-- `src/styles.css`, `src/head.html`, `src/body.html`, `src/pwa.js` — shell
-- `src/math.js` — pure statistics (distributions, OLS, VIF, Shapiro–Wilk, Tukey)
-- `src/parser.js` — CSV + number parsing (currency, Myanmar/Arabic/full-width digits)
-- `src/dataset.js`, `src/charts.js`, `src/ui.js`, `src/panels.js`, `src/guide.js`,
-  `src/ai.js`, `src/advanced.js`, `src/data.js` — app sections, in build order
-- `src/eda-math.js` — pure EDA math (KS drift, chi-square, Spearman, Kruskal, BH)
-- `src/eda.js`, `src/export.js`, `src/boot.js` — EDA stages, Findings/.py/.ipynb
-  export + drift, shell/boot
-- `src/sw.js` — service worker template; `src/assets/` — manifest + icons
-- `vendor/xlsx.full.min.js` — SheetJS 0.18.5 (Apache-2.0, see `vendor/LICENSE`),
-  vendored so Excel import works offline; loaded on demand, precached by the SW
+Highlights: Auto report, guided 7-step EDA with `.py`/`.ipynb` export, hypothesis tests with one-tap **Copy APA** results, SVG/PNG download on every chart, three built-in synthetic sample datasets in the Data tab, regression and advanced tools, and a How-to-use guide in English and Burmese.
 
-```bash
-node build.mjs       # regenerate both app folders; SW cache version auto-bumps (content hash)
-node tests/run.mjs   # unit/golden tests vs SciPy reference values
-```
+Source, tests, screenshots and release automation live in the repository root `README.md`. Do not edit `index.html` here by hand — it is generated from `src/` by `node build.mjs`.

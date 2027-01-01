@@ -1,13 +1,87 @@
 /* ================= CHARTS ================= */
 const CH={};let chN=0;
-function chart(fn){const id=++chN;CH[id]=fn;return `<div class="chart" data-ch="${id}"></div>`;}
+function chart(fn,name){const id=++chN;CH[id]={fn,name:name||''};return `<div class="chart" data-ch="${id}"></div>`;}
 function drawCharts(root){
   $$('.chart',root).forEach(el=>{
-    const fn=CH[el.dataset.ch];if(!fn)return;
+    const c=CH[el.dataset.ch];if(!c)return;
     const w=Math.floor(el.clientWidth);if(w<60)return;
-    try{el.innerHTML=fn(w);}catch(e){el.innerHTML='';console.error(e);}
+    try{
+      el.innerHTML=c.fn(w);
+      if(el.querySelector('svg'))el.insertAdjacentHTML('beforeend',
+        `<div class="ch-dl"><button type="button" class="ch-dl-btn" aria-haspopup="true" aria-expanded="false" aria-label="Download this chart as SVG or PNG">↓ Save</button>`+
+        `<div class="ch-dl-menu" hidden role="menu"><button type="button" role="menuitem" data-chfmt="svg">SVG</button><button type="button" role="menuitem" data-chfmt="png">PNG</button></div></div>`);
+    }catch(e){el.innerHTML='';console.error(e);}
   });
 }
+/* ---- chart download: standalone SVG (styles + theme variables inlined,
+   so the file looks right outside the app) and PNG rendered from it ---- */
+const CH_VARS=['--surface','--ink','--ink2','--line','--grid','--accent','--accent-soft','--signal','--signal-ink','--c1','--c2','--c3','--c4','--c5','--c6','--c7','--c8'];
+const CH_CSS='text{fill:var(--ink2);font:11px ui-monospace,Menlo,Consolas,monospace}'+
+'.gl{stroke:var(--grid);stroke-width:1}.ax{stroke:var(--line);stroke-width:1}'+
+'.bar{fill:var(--accent);opacity:.72}.bar.hot{fill:var(--signal);opacity:.85}'+
+'.curve{fill:none;stroke:var(--accent);stroke-width:2}.curve2{fill:none;stroke:var(--signal);stroke-width:1.8}'+
+'.shade{fill:var(--signal);opacity:.4}.mk{stroke:var(--signal);stroke-width:1.5;stroke-dasharray:4 3}'+
+'.mk-t{fill:var(--signal-ink);font-weight:500}.pt{fill:var(--accent);opacity:.65}'+
+'.band{fill:var(--accent);opacity:.14}.band2{fill:var(--accent);opacity:.07}'+
+'.bx{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.3}.md{stroke:var(--signal);stroke-width:2}'+
+'.wk{stroke:var(--accent);stroke-width:1.3;fill:none}.dm{fill:var(--ink)}'+
+'.cib{stroke:var(--accent);stroke-width:3;stroke-linecap:round}.cip{fill:var(--signal)}'+
+'.tt{fill:var(--ink);font-weight:500;font-size:12px;font-family:system-ui,sans-serif}';
+function chartSlug(s){return String(s||'chart').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'chart';}
+/* Pure string step (unit-tested): take the chart's <svg> markup plus the
+   current theme variable values and return a self-contained SVG document. */
+function standaloneSVG(svgMarkup,vars){
+  const decls=CH_VARS.filter(k=>vars&&vars[k]).map(k=>`${k}:${vars[k]}`).join(';');
+  const open=svgMarkup.replace(/^<svg\b[^>]*>/,m=>{
+    let t=m;
+    if(!/\bxmlns=/.test(t))t=t.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');
+    return t+`<style>:root{${decls}}${CH_CSS}</style><rect width="100%" height="100%" fill="var(--surface)"/>`;
+  });
+  return '<?xml version="1.0" encoding="UTF-8"?>\n'+open;
+}
+function chartThemeVars(){
+  const cs=getComputedStyle(document.documentElement),o={};
+  CH_VARS.forEach(k=>{o[k]=cs.getPropertyValue(k).trim();});
+  return o;
+}
+function saveBlob(name,blob){
+  if(typeof framed!=='undefined'&&framed||window.Capacitor){toast('This viewer cannot download files. Open Statbook in a browser to save charts.');return;}
+  try{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast(`Saved ${name}. Check your downloads folder.`);}
+  catch(e){toast('Download failed in this browser.');}
+}
+function downloadChart(el,fmt){
+  const svg=el.querySelector('svg');if(!svg)return;
+  const c=CH[el.dataset.ch]||{};
+  const base='statbook-'+chartSlug(c.name||svg.getAttribute('aria-label')||'chart');
+  const text=standaloneSVG(new XMLSerializer().serializeToString(svg),chartThemeVars());
+  if(fmt==='svg'){saveBlob(base+'.svg',new Blob([text],{type:'image/svg+xml'}));return;}
+  const w=+svg.getAttribute('width')||600,h=+svg.getAttribute('height')||400,scale=2;
+  const url=URL.createObjectURL(new Blob([text],{type:'image/svg+xml'}));
+  const img=new Image();
+  img.onload=()=>{
+    try{
+      const cv=document.createElement('canvas');cv.width=w*scale;cv.height=h*scale;
+      cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+      cv.toBlob(b=>{URL.revokeObjectURL(url);if(b)saveBlob(base+'.png',b);else toast('PNG export failed in this browser. Try SVG.');},'image/png');
+    }catch(e){URL.revokeObjectURL(url);toast('PNG export failed in this browser. Try SVG.');}
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);toast('PNG export failed in this browser. Try SVG.');};
+  img.src=url;
+}
+if(typeof document!=='undefined'){
+  document.addEventListener('click',e=>{
+    const btn=e.target.closest?e.target.closest('.ch-dl-btn'):null;
+    const item=e.target.closest?e.target.closest('[data-chfmt]'):null;
+    if(item){const el=item.closest('.chart');const menu=item.closest('.ch-dl-menu');if(menu)menu.hidden=true;if(el)downloadChart(el,item.dataset.chfmt);return;}
+    $$('.ch-dl-menu').forEach(m=>{if(!btn||m!==btn.nextElementSibling)m.hidden=true;});
+    $$('.ch-dl-btn').forEach(b=>b.setAttribute('aria-expanded','false'));
+    if(btn){const menu=btn.nextElementSibling;menu.hidden=!menu.hidden;btn.setAttribute('aria-expanded',String(!menu.hidden));}
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape')$$('.ch-dl-menu').forEach(m=>{m.hidden=true;});
+  });
+}
+if(typeof module!=='undefined'&&module.exports){module.exports={standaloneSVG,chartSlug,CH_VARS};}
 function niceTicks(min,max,target){
   if(min===max){min-=1;max+=1;}
   const raw=(max-min)/target,mg=Math.pow(10,Math.floor(Math.log10(raw))),nm=raw/mg,step=(nm<1.5?1:nm<3?2:nm<7?5:10)*mg;

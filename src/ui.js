@@ -22,6 +22,76 @@ function sampleCSV(){
   }
   return L.join('\n');
 }
+/* Built-in practice datasets. All synthetic (made up by these seeded
+   generators, so every load is identical) and labelled as samples. */
+const gaussOf=r=>()=>{let u=0;while(u===0)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r());};
+const csvQ=s=>/[",\n]/.test(s)?'"'+String(s).replace(/"/g,'""')+'"':String(s);
+function sampleStudentSurvey(){
+  const r=rng(20270102),g=gaussOf(r);
+  const fac=[['Science',.08],['Arts',-.05],['Business',0],['Engineering',.12]];
+  const L=['gender,faculty,year,study_hours_per_week,sleep_hours,screen_hours,stress_score,attendance_pct,gpa'];
+  for(let i=0;i<180;i++){
+    const [fname,foff]=fac[Math.floor(r()*4)],year=1+Math.floor(r()*4);
+    const study=Math.max(1,Math.round((11+4.5*g())*10)/10),sleep=Math.round(clamp(7+.9*g(),4.5,9.5)*10)/10;
+    const screen=Math.max(.5,Math.round((4.6+1.8*g())*10)/10);
+    const stress=Math.round(clamp(5.6+.16*study-.55*sleep+1.4*g(),1,10));
+    const attend=Math.round(clamp(82+9*g()-1.2*screen,45,100));
+    const gpa=Math.round(clamp(2.55+.028*study+.09*sleep-.045*screen-.05*stress+.006*attend+foff+.28*g(),1.2,4)*100)/100;
+    L.push([r()<.54?'Female':'Male',fname,year,study,i%37===13?'':sleep,screen,i%29===7?'NA':stress,attend,gpa].join(','));
+  }
+  return L.join('\n');
+}
+function sampleAgriWeather(){
+  const r=rng(20270103),g=gaussOf(r),L=['week_start,rainfall_mm,temp_max_c,temp_min_c,humidity_pct,soil_moisture_pct,fertilizer_kg,pest_incidents,yield_kg'];
+  const start=Date.UTC(2022,0,3);
+  for(let i=0;i<208;i++){
+    const wk=i%52,season=Math.sin((wk-14)/52*2*Math.PI); /* monsoon peak near week 27 */
+    let rain=Math.max(0,Math.round((26+34*Math.max(0,season)+13*g())*10)/10);
+    if(i===63||i===171)rain=Math.round(rain*3.4+120); /* storm weeks: outliers */
+    const tmax=Math.round((32.5-2.6*Math.max(0,season)+1.5*g()+(i===98?6.5:0))*10)/10;
+    const tmin=Math.round((tmax-8.5+1.1*g())*10)/10;
+    const hum=Math.round(clamp(64+17*Math.max(0,season)+6*g(),35,98));
+    const soil=Math.round(clamp(21+.34*rain+4*g(),6,58)*10)/10;
+    const fert=Math.round(clamp(46+14*g(),8,90));
+    const pest=Math.max(0,Math.round(3+2.2*g()+(hum>85?4:0)));
+    let yld=Math.round(clamp(880+7.5*rain+6*fert-26*pest-9*Math.max(0,tmax-35)+95*g(),180,2600));
+    if(i===63||i===171)yld=Math.round(yld*.42); /* flood damage */
+    const d=new Date(start+i*7*864e5).toISOString().slice(0,10);
+    L.push([d,rain,tmax,tmin,hum,i%41===19?'':soil,fert,pest,yld].join(','));
+  }
+  return L.join('\n');
+}
+function sampleMessySales(){
+  const r=rng(20270104),g=gaussOf(r);
+  const regions=['Yangon','Mandalay','Naypyidaw','Bago','Mawlamyine'];
+  const products=[['Rice cooker',42000],['Electric fan',68500],['Water pump',145000],['Solar lamp',23500],['Phone charger',9800],['Cooking oil 5L',31000]];
+  const money=v=>Math.round(v).toLocaleString('en-US')+' MMK';
+  const L=['order_id,order_date,region,product,quantity,unit_price,discount,total,payment'];
+  for(let i=0;i<220;i++){
+    const [prod,base]=products[Math.floor(r()*products.length)];
+    const price=Math.round(base*(1+.07*g())/100)*100,qty=1+Math.floor(Math.pow(r(),1.6)*38);
+    const disc=r()<.45?0:[5,10,15,20][Math.floor(r()*4)];
+    const total=price*qty*(1-disc/100);
+    let region=regions[Math.floor(r()*regions.length)];
+    const casing=r();if(casing<.18)region=region.toLowerCase();else if(casing<.3)region=region.toUpperCase();
+    const day=1+Math.floor(r()*28),mon=1+Math.floor(r()*12),fmtD=r();
+    const date=fmtD<.55?`2025-${String(mon).padStart(2,'0')}-${String(day).padStart(2,'0')}`
+      :fmtD<.82?`${String(day).padStart(2,'0')}/${String(mon).padStart(2,'0')}/2025`
+      :`${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][mon-1]} ${day} 2025`;
+    L.push(['ORD-'+(1001+i),date,region,prod,qty,money(price),
+      i%23===5?'':disc+'%',i%31===11?'N/A':money(total),
+      i%27===9?'':['Cash','KBZPay','Card','WavePay'][Math.floor(r()*4)]].map(csvQ).join(','));
+  }
+  return L.join('\n');
+}
+const SAMPLE_SETS=[
+ {id:'survey',label:'Student Survey',file:'sample_student_survey.csv',rows:180,
+  desc:'180 students: faculty, study / sleep / screen hours, stress, GPA. A few missing values.',gen:sampleStudentSurvey},
+ {id:'agri',label:'Agriculture / Weather',file:'sample_agriculture_weather.csv',rows:208,
+  desc:'208 weeks of rainfall, temperature, soil moisture and yield, with storm-week outliers.',gen:sampleAgriWeather},
+ {id:'sales',label:'Messy Sales',file:'sample_messy_sales.csv',rows:220,
+  desc:'220 orders with formatted MMK prices, % discounts, mixed date formats, inconsistent region spelling and missing cells.',gen:sampleMessySales}
+];
 
 /* ================= TABS ================= */
 const TABS=[['guide','How to use'],['report','Auto report'],['data','Data'],['eda','EDA'],['explore','Explore'],['charts','Charts'],['prob','Probability'],['tests','Hypothesis tests'],['ci','Confidence intervals'],['reg','Regression'],['adv','Advanced'],['ai','AI assistant'],['sci','Physics & Chemistry']];
@@ -105,7 +175,8 @@ function makeLab(pre,specs,render){
     return v;
   }
   function run(){
-    try{const v=read(),o=spec.run(v);out.innerHTML=render(o,v,spec);addAIBtn(out);}
+    try{const v=read(),o=spec.run(v);out.innerHTML=render(o,v,spec);addAIBtn(out);
+      const ab=out.querySelector('.apa-copy');if(ab)ab.addEventListener('click',()=>copyText(ab.dataset.apa,'APA result copied.'));}
     catch(e){out.innerHTML=`<div class="card"><p class="err">${esc(e.message)}</p></div>`;}
     drawCharts(out);
   }
@@ -138,7 +209,7 @@ const TESTS=[
     const a=numVals(v.x);need(a.length>=3,'Need at least 3 non-missing values.');
     const n=a.length,m=mean(a),s=sd(a);need(s>0,'All values are identical, so the test is undefined.');
     const se=s/Math.sqrt(n),t=(m-v.mu0)/se,df=n-1,p=pT(t,df,v.alt),d=(m-v.mu0)/s,tc=tInv(1-v.alpha/2,df),nm=colName(v.x);
-    return {name:'One-sample t-test',h0:`μ = ${v.mu0}`,h1:altSym(v.alt,'μ',v.mu0),statLabel:'t',stat:t,df,p,alpha:v.alpha,effect:{label:"Cohen's d",value:d,note:mag(d,[.2,.5,.8])},
+    return {apa:'t',name:'One-sample t-test',h0:`μ = ${v.mu0}`,h1:altSym(v.alt,'μ',v.mu0),statLabel:'t',stat:t,df,p,alpha:v.alpha,effect:{label:"Cohen's d",value:d,note:mag(d,[.2,.5,.8])},
       details:[['Column',esc(nm)],['n',n],['Sample mean x̄',fmt(m)],['Std. deviation s',fmt(s)],['Std. error',fmt(se)],[`${fmt((1-v.alpha)*100,3)}% CI for μ`,`${fmt(m-tc*se)} to ${fmt(m+tc*se)}`]],
       plot:{dist:'t',params:{df},stat:t,alt:v.alt},hist:a,
       sig:`The mean of ${esc(nm)} ${dirWord[v.alt]} ${v.mu0} by more than random sampling would usually produce.`,ns:`There is not enough evidence that the mean of ${esc(nm)} ${dirWord[v.alt]} ${v.mu0}.`};
@@ -148,7 +219,7 @@ const TESTS=[
   run(v){
     const {A,B}=twoGroups(v,2),w=welch(A,B,v.eq==='pooled');need(isFinite(w.t),'Both groups have zero variance, so the test is undefined.');
     const p=pT(w.t,w.df,v.alt),tc=tInv(1-v.alpha/2,w.df),nm=colName(v.y);
-    return {name:v.eq==='pooled'?"Student's two-sample t-test":"Welch's two-sample t-test",h0:`μ(${esc(v.a)}) = μ(${esc(v.b)})`,h1:altSym(v.alt,`μ(${esc(v.a)})`,`μ(${esc(v.b)})`),statLabel:'t',stat:w.t,df:w.df,p,alpha:v.alpha,
+    return {apa:'t',apaLabel:v.eq==='pooled'?"Student's":"Welch's",name:v.eq==='pooled'?"Student's two-sample t-test":"Welch's two-sample t-test",h0:`μ(${esc(v.a)}) = μ(${esc(v.b)})`,h1:altSym(v.alt,`μ(${esc(v.a)})`,`μ(${esc(v.b)})`),statLabel:'t',stat:w.t,df:w.df,p,alpha:v.alpha,
       effect:{label:"Cohen's d",value:w.d,note:mag(w.d,[.2,.5,.8])},
       details:[['Mean difference',fmt(w.diff)],['Std. error of difference',fmt(w.se)],[`${fmt((1-v.alpha)*100,3)}% CI for difference`,`${fmt(w.diff-tc*w.se)} to ${fmt(w.diff+tc*w.se)}`]],
       html:groupStatsTable([[v.a,A],[v.b,B]]),plot:{dist:'t',params:{df:w.df},stat:w.t,alt:v.alt},groups:[{name:v.a,values:A},{name:v.b,values:B}],
@@ -161,7 +232,7 @@ const TESTS=[
     const [x,y]=pairVals(v.x,v.y);need(x.length>=3,'Need at least 3 complete pairs.');
     const d=y.map((q,i)=>q-x[i]),n=d.length,m=mean(d),s=sd(d);need(s>0,'All differences are identical, so the test is undefined.');
     const se=s/Math.sqrt(n),t=m/se,df=n-1,p=pT(t,df,v.alt),tc=tInv(1-v.alpha/2,df),dz=m/s;
-    return {name:'Paired t-test',h0:'mean difference = 0',h1:altSym(v.alt,'mean difference',0)+` (${esc(colName(v.y))} − ${esc(colName(v.x))})`,statLabel:'t',stat:t,df,p,alpha:v.alpha,effect:{label:"Cohen's d_z",value:dz,note:mag(dz,[.2,.5,.8])},
+    return {apa:'t',name:'Paired t-test',h0:'mean difference = 0',h1:altSym(v.alt,'mean difference',0)+` (${esc(colName(v.y))} − ${esc(colName(v.x))})`,statLabel:'t',stat:t,df,p,alpha:v.alpha,effect:{label:"Cohen's d_z",value:dz,note:mag(dz,[.2,.5,.8])},
       details:[['Complete pairs',n],[`Mean change (${esc(colName(v.y))} − ${esc(colName(v.x))})`,fmt(m)],['Std. deviation of changes',fmt(s)],[`${fmt((1-v.alpha)*100,3)}% CI for change`,`${fmt(m-tc*se)} to ${fmt(m+tc*se)}`]],
       plot:{dist:'t',params:{df},stat:t,alt:v.alt},hist:d,
       sig:`The average change from ${esc(colName(v.x))} to ${esc(colName(v.y))} is not zero (mean change ${fmt(m)}).`,ns:`The average change is consistent with zero.`};
@@ -178,7 +249,7 @@ const TESTS=[
       pairs=`<h3 style="margin-top:6px">Pairwise comparisons (Tukey HSD)</h3>`+tbl(['Pair','Mean diff.',`${fmt((1-v.alpha)*100,3)}% CI of difference`,'Adj. p'],rows);}
     else if(items.length>2){const K=items.length*(items.length-1)/2,rows=[];for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){const w=welch(items[i][1],items[j][1],false),pp=Math.min(1,pT(w.t,w.df,'two')*K);rows.push([`${esc(items[i][0])} vs ${esc(items[j][0])}`,fmt(w.diff),fmt(w.d,3),{h:fmtP(pp),c:pp<v.alpha?'s':''}]);}
       pairs=`<h3 style="margin-top:6px">Pairwise comparisons (Welch, Bonferroni-adjusted)</h3>`+tbl(['Pair','Mean diff.','Cohen\'s d','Adj. p'],rows);}
-    return {name:'One-way ANOVA',h0:'all group means are equal',h1:'at least one group mean differs',statLabel:'F',stat:r.F,df:[r.df1,r.df2],p:r.p,alpha:v.alpha,effect:{label:'η² (eta squared)',value:r.eta2,note:mag(r.eta2,[.01,.06,.14])},
+    return {apa:'F',name:'One-way ANOVA',h0:'all group means are equal',h1:'at least one group mean differs',statLabel:'F',stat:r.F,df:[r.df1,r.df2],p:r.p,alpha:v.alpha,effect:{label:'η² (eta squared)',value:r.eta2,note:mag(r.eta2,[.01,.06,.14])},
       details:[['Groups',r.k],['Total n',r.N],['Between-group SS',fmt(r.ssb)],['Within-group SS',fmt(r.ssw)]],html:groupStatsTable(items)+pairs,
       plot:{dist:'f',params:{d1:r.df1,d2:r.df2},stat:r.F,alt:'right'},groups:items.map(([n,a])=>({name:n,values:a})),
       sig:`${esc(nm)} is not the same across all groups (η² = ${fmt(r.eta2,3)}: about ${fmt(r.eta2*100,3)}% of the variation is between groups). See the pairwise table to find which groups differ.`,ns:`${esc(nm)} does not differ detectably across the groups.`};
@@ -190,7 +261,7 @@ const TESTS=[
     const cnt=new Map();all.forEach(x=>cnt.set(x,(cnt.get(x)||0)+1));let tie=0;cnt.forEach(c=>{tie+=c**3-c;});
     const mu=n1*n2/2,sg=Math.sqrt(n1*n2/12*((N+1)-tie/(N*(N-1))));need(sg>0,'All values are identical.');
     const dlt=U1-mu,cc=v.alt==='two'?0.5*Math.sign(dlt):(v.alt==='greater'?0.5:-0.5),z=(dlt-cc)/sg,p=Math.min(1,pZ(z,v.alt)),rb=2*U1/(n1*n2)-1,nm=colName(v.y);
-    return {name:'Mann–Whitney U test (normal approximation)',h0:`${esc(nm)} distributions of ${esc(v.a)} and ${esc(v.b)} are the same`,h1:`${esc(v.a)} tends to be ${v.alt==='two'?'different from':v.alt==='greater'?'larger than':'smaller than'} ${esc(v.b)}`,statLabel:'z',stat:z,df:null,p,alpha:v.alpha,
+    return {apa:'U',apaStat:U1,name:'Mann–Whitney U test (normal approximation)',h0:`${esc(nm)} distributions of ${esc(v.a)} and ${esc(v.b)} are the same`,h1:`${esc(v.a)} tends to be ${v.alt==='two'?'different from':v.alt==='greater'?'larger than':'smaller than'} ${esc(v.b)}`,statLabel:'z',stat:z,df:null,p,alpha:v.alpha,
       effect:{label:'Rank-biserial r',value:rb,note:mag(rb,[.1,.3,.5])},details:[['U (group 1)',fmt(U1)],['Median group 1',fmt(describe(A).median)],['Median group 2',fmt(describe(B).median)],['Ties corrected','yes']],
       html:groupStatsTable([[v.a,A],[v.b,B]]),plot:{dist:'z',stat:z,alt:v.alt},groups:[{name:v.a,values:A},{name:v.b,values:B}],
       sig:`Values of ${esc(nm)} in ${esc(v.a)} and ${esc(v.b)} are shifted relative to each other.`,ns:`No reliable shift in ${esc(nm)} between ${esc(v.a)} and ${esc(v.b)}.`};
@@ -211,7 +282,7 @@ const TESTS=[
     need(v.a!==v.b,'Pick two different columns.');
     const c=contingency(v.a,v.b);need(c.ra.length>=2&&c.cb.length>=2,'Each variable needs at least 2 levels.');
     const r=chiSq(c.t);const rows=c.t.map((row,i)=>[esc(c.ra[i]),...row.map((o,j)=>`${o} <small>(${fmt(r.E[i][j],3)})</small>`)]);
-    return {name:'Chi-square test of independence',h0:'the two variables are independent',h1:'the two variables are associated',statLabel:'χ²',stat:r.x2,df:r.df,p:r.p,alpha:v.alpha,effect:{label:"Cramér's V",value:r.V,note:mag(r.V,[.1,.3,.5])},
+    return {apa:'chi2',apaN:r.N,name:'Chi-square test of independence',h0:'the two variables are independent',h1:'the two variables are associated',statLabel:'χ²',stat:r.x2,df:r.df,p:r.p,alpha:v.alpha,effect:{label:"Cramér's V",value:r.V,note:mag(r.V,[.1,.3,.5])},
       details:[['Observations',r.N],['Smallest expected count',fmt(r.minE,3)]],html:`<h3>Observed counts (expected)</h3>`+tbl([esc(colName(v.a))+' ↓ / '+esc(colName(v.b))+' →',...c.cb.map(esc)],rows),
       plot:{dist:'chisq',params:{df:r.df},stat:r.x2,alt:'right'},note:r.minE<5?'Some expected counts are below 5, so the chi-square approximation may be unreliable. Consider merging rare categories.':'',
       sig:`${esc(colName(v.a))} and ${esc(colName(v.b))} are associated; the pattern of counts is unlikely under independence.`,ns:`No evidence that ${esc(colName(v.a))} and ${esc(colName(v.b))} are related.`};
@@ -224,7 +295,7 @@ const TESTS=[
     const raw=[x,y];if(v.m==='spearman'){x=ranks(x);y=ranks(y);}
     const n=x.length,r=pearson(x,y);need(isFinite(r),'One of the variables has no variation.');
     const df=n-2,t=Math.abs(r)>=1?Infinity:r*Math.sqrt(df/(1-r*r)),p=Math.abs(r)>=1?0:pT(t,df,v.alt),z=Math.atanh(Math.min(.999999,Math.abs(r)))*Math.sign(r),zc=normInv(1-v.alpha/2),se=1/Math.sqrt(n-3);
-    return {name:`${v.m==='pearson'?'Pearson':'Spearman'} correlation test`,h0:'ρ = 0 (no correlation)',h1:altSym(v.alt,'ρ',0),statLabel:'t',stat:t,df,p,alpha:v.alpha,effect:{label:`r (${v.m})`,value:r,note:mag(r,[.1,.3,.5])},
+    return {apa:'r',apaLabel:v.m==='pearson'?'r':'r_s',name:`${v.m==='pearson'?'Pearson':'Spearman'} correlation test`,h0:'ρ = 0 (no correlation)',h1:altSym(v.alt,'ρ',0),statLabel:'t',stat:t,df,p,alpha:v.alpha,effect:{label:`r (${v.m})`,value:r,note:mag(r,[.1,.3,.5])},
       details:[['Complete pairs',n],['r²',fmt(r*r)],[`${fmt((1-v.alpha)*100,3)}% CI for ρ (Fisher z)`,n>3?`${fmt(Math.tanh(z-zc*se))} to ${fmt(Math.tanh(z+zc*se))}`:'—']],
       plot:isFinite(t)?{dist:'t',params:{df},stat:t,alt:v.alt}:null,scatter:{x:raw[0],y:raw[1],xl:colName(v.x),yl:colName(v.y)},
       sig:`${esc(colName(v.x))} and ${esc(colName(v.y))} are ${r>0?'positively':'negatively'} related (r = ${fmt(r,3)}). Correlation does not show cause.`,ns:`No reliable ${v.m==='pearson'?'linear ':''}relationship between ${esc(colName(v.x))} and ${esc(colName(v.y))}.`};
@@ -279,7 +350,7 @@ const TESTS=[
     const cnt=new Map();all.forEach(x=>cnt.set(x,(cnt.get(x)||0)+1));let tie=0;cnt.forEach(c=>{tie+=c**3-c;});
     const corr=1-tie/(N**3-N);need(corr>0,'All values are identical.');H/=corr;
     const df=items.length-1,p=chi2Sf(H,df),eps=H/(N-1);
-    return {name:'Kruskal–Wallis test',h0:'all groups come from the same distribution',h1:'at least one group tends to have larger or smaller values',statLabel:'H',stat:H,df,p,alpha:v.alpha,effect:{label:'ε² (epsilon squared)',value:eps,note:mag(eps,[.01,.08,.26])},
+    return {apa:'H',name:'Kruskal–Wallis test',h0:'all groups come from the same distribution',h1:'at least one group tends to have larger or smaller values',statLabel:'H',stat:H,df,p,alpha:v.alpha,effect:{label:'ε² (epsilon squared)',value:eps,note:mag(eps,[.01,.08,.26])},
       details:[['Groups',items.length],['Total n',N],['Tie correction factor',fmt(corr)]],
       html:tbl(['Group','n','Median','Mean rank'],gs.map(([n,a,r])=>[esc(n),a.length,fmt(describe(a).median),fmt(r/a.length)])),
       plot:{dist:'chisq',params:{df},stat:H,alt:'right'},groups:items.map(([n,a])=>({name:n,values:a})),
@@ -341,13 +412,13 @@ const TESTS=[
     if(v.eq==='pooled'){se=sp*Math.sqrt(1/v.n1+1/v.n2);df=v.n1+v.n2-2;}else{se=Math.sqrt(q1+q2);df=(q1+q2)**2/(q1*q1/(v.n1-1)+q2*q2/(v.n2-1));}
     need(se>0,'Both standard deviations are zero.');
     const diff=v.m1-v.m2,t=diff/se,p=pT(t,df,v.alt),tc=tInv(1-v.alpha/2,df),d=diff/sp;
-    return {name:v.eq==='pooled'?"Student's two-sample t-test":"Welch's two-sample t-test",h0:'μ₁ = μ₂',h1:altSym(v.alt,'μ₁','μ₂'),statLabel:'t',stat:t,df,p,alpha:v.alpha,effect:{label:"Cohen's d",value:d,note:mag(d,[.2,.5,.8])},
+    return {apa:'t',apaLabel:v.eq==='pooled'?"Student's":"Welch's",name:v.eq==='pooled'?"Student's two-sample t-test":"Welch's two-sample t-test",h0:'μ₁ = μ₂',h1:altSym(v.alt,'μ₁','μ₂'),statLabel:'t',stat:t,df,p,alpha:v.alpha,effect:{label:"Cohen's d",value:d,note:mag(d,[.2,.5,.8])},
       details:[['Mean difference',fmt(diff)],['Std. error',fmt(se)],[`${fmt((1-v.alpha)*100,3)}% CI for difference`,`${fmt(diff-tc*se)} to ${fmt(diff+tc*se)}`]],plot:{dist:'t',params:{df},stat:t,alt:v.alt},
       sig:'The two group means differ by more than sampling variation would usually produce.',ns:'The data do not show a reliable difference between the group means.'};
   }}
 ];
 function renderTest(o){
-  const sig=o.p<o.alpha;
+  const sig=o.p<o.alpha,apa=apaResult(o);
   const kp=[[o.statLabel,fmt(o.stat,4)]];
   if(o.df!==null&&o.df!==undefined)kp.push(['df',Array.isArray(o.df)?o.df.map(d=>fmt(d,4)).join(', '):fmt(o.df,4)]);
   kp.push(['p-value',fmtP(o.p)]);
@@ -358,10 +429,11 @@ function renderTest(o){
     <div class="kpis">${kp.map(k=>`<div class="kpi"><span>${k[0]}</span><b>${k[1]}</b>${k[2]?`<em>${k[2]}</em>`:''}</div>`).join('')}</div>
     <div class="verdict ${sig?'sig':''}"><p><b>${sig?(o.p<1e-4?`p < 0.0001, below α = ${o.alpha}.`:`p = ${fmtP(o.p)} < α = ${o.alpha}.`):`p = ${fmtP(o.p)} ≥ α = ${o.alpha}.`}</b> ${sig?o.sig:o.ns}</p>
     <p class="muted" style="margin-top:4px">Statistical significance is not the same as practical importance. Check the effect size and the context.</p></div>
-    ${o.plot?`<div><div class="eyebrow">Null distribution · shaded area = p-value</div>${chart(w=>distSVG(nullSpec(o.plot),w))}</div>`:''}
-    ${o.groups?`<div><div class="eyebrow">Distribution by group · box = IQR, line = median, ◆ = mean</div>${chart(w=>boxSVG(o.groups,w))}</div>`:''}
-    ${o.hist?`<div><div class="eyebrow">Data distribution</div>${chart(w=>histSVG(o.hist,w))}</div>`:''}
-    ${o.qq?`<div><div class="eyebrow">Normal Q–Q plot · points close to the line = roughly normal</div>${chart(w=>qqSVG(o.qq,w))}</div>`:''}
+    ${apa?`<div class="apa-row"><div><div class="eyebrow">APA style</div><code class="apa-text">${esc(apa)}</code></div><button class="btn apa-copy" type="button" data-apa="${esc(apa)}">Copy APA</button></div>`:''}
+    ${o.plot?`<div><div class="eyebrow">Null distribution · shaded area = p-value</div>${chart(w=>distSVG(nullSpec(o.plot),w),o.name+' null distribution')}</div>`:''}
+    ${o.groups?`<div><div class="eyebrow">Distribution by group · box = IQR, line = median, ◆ = mean</div>${chart(w=>boxSVG(o.groups,w),o.name+' by group')}</div>`:''}
+    ${o.hist?`<div><div class="eyebrow">Data distribution</div>${chart(w=>histSVG(o.hist,w),o.name+' data distribution')}</div>`:''}
+    ${o.qq?`<div><div class="eyebrow">Normal Q–Q plot · points close to the line = roughly normal</div>${chart(w=>qqSVG(o.qq,w),o.name+' Q-Q plot')}</div>`:''}
     ${o.scatter?`<div>${chart(w=>scatterSVG({...o.scatter,line:(()=>{const r=regress(o.scatter.x,o.scatter.y);return {b0:r.b0,b1:r.b1};})()},w))}</div>`:''}
     ${o.html||''}
     ${tbl(['Detail','Value'],o.details.map(d=>[d[0],String(d[1])]))}
@@ -754,3 +826,4 @@ function wireCalcs(root){
   root.addEventListener('change',e=>{const c=e.target.closest('.calc');if(c)runCalc(c);});
 }
 
+if(typeof module!=='undefined'&&module.exports){module.exports={SAMPLE_SETS,sampleCSV};}

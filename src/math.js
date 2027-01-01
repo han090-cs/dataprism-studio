@@ -218,4 +218,43 @@ function vifValues(X){
   if(k>2){for(let j=1;j<k;j++){const Xo=X.map(r=>r.filter((_,q)=>q!==j)),yo=X.map(r=>r[j]),f=olsFit(Xo,yo);vif.push(f&&f.r2<1-1e-12?1/(1-f.r2):Infinity);}}
   return vif;
 }
-if(typeof module!=='undefined'&&module.exports){module.exports={lgamma,gammaP,gammaQ,normCdf,normSf,normPdf,normInv,betainc,tCdf,tSf,tInv,chi2Cdf,chi2Sf,chi2Inv,fCdf,fSf,sum,mean,vari,sd,quantile,describe,ranks,pearson,olsFit,vifValues,swilk,ptukey,qtukey};}
+/* ---------- APA-style result reporting (pure formatting) ----------
+   apaResult(o) reads a hypothesis-test result object. o.apa names the
+   reporting form: 't' (o.apaLabel e.g. "Welch's"), 'F', 'chi2' (o.apaN),
+   'r' (o.apaLabel 'r' or 'r_s', effect value is the correlation),
+   'U' (o.apaStat is U, o.stat is z), 'H'. Returns null when APA form
+   does not apply. Rules: statistic 2 decimals; df integer, or 1 decimal
+   for fractional (Welch) df; p to 3 decimals without a leading zero,
+   p < .001 below that; bounded effect sizes (r, eta squared, V,
+   epsilon squared, rank-biserial r) without a leading zero, d with one. */
+const apaNum=(x,d)=>{const s=Math.abs(x).toFixed(d);return (x<0?'-':'')+s;};
+const apaBounded=(x,d)=>{const s=apaNum(x,d);return s.replace(/^(-?)0\./,'$1.');};
+const apaDf=df=>Number.isInteger(df)?String(df):df.toFixed(1);
+function apaP(p){
+  if(p===null||p===undefined||isNaN(p))return 'p = —';
+  if(p<0.001)return 'p < .001';
+  if(p>=0.9995)return 'p > .999';
+  return 'p = '+apaBounded(p,3);
+}
+function apaResult(o){
+  if(!o||!o.apa||!isFinite(o.stat))return null;
+  const eff=o.effect&&isFinite(o.effect.value)?o.effect.value:null;
+  switch(o.apa){
+    case 't':{
+      const label=o.apaLabel?o.apaLabel+' ':'';
+      return `${label}t(${apaDf(o.df)}) = ${apaNum(o.stat,2)}, ${apaP(o.p)}`+(eff!==null?`, d = ${apaNum(eff,2)}`:'');
+    }
+    case 'F':
+      return `F(${apaDf(o.df[0])}, ${apaDf(o.df[1])}) = ${apaNum(o.stat,2)}, ${apaP(o.p)}`+(eff!==null?`, η² = ${apaBounded(eff,2)}`:'');
+    case 'chi2':
+      return `χ²(${apaDf(o.df)}${o.apaN?`, N = ${o.apaN}`:''}) = ${apaNum(o.stat,2)}, ${apaP(o.p)}`+(eff!==null?`, V = ${apaBounded(eff,2)}`:'');
+    case 'r':
+      return eff===null?null:`${o.apaLabel||'r'}(${apaDf(o.df)}) = ${apaBounded(eff,2)}, ${apaP(o.p)}`;
+    case 'U':
+      return `U = ${apaNum(o.apaStat,2)}, z = ${apaNum(o.stat,2)}, ${apaP(o.p)}`+(eff!==null?`, r = ${apaBounded(eff,2)}`:'');
+    case 'H':
+      return `H(${apaDf(o.df)}) = ${apaNum(o.stat,2)}, ${apaP(o.p)}`+(eff!==null?`, ε² = ${apaBounded(eff,2)}`:'');
+    default:return null;
+  }
+}
+if(typeof module!=='undefined'&&module.exports){module.exports={lgamma,gammaP,gammaQ,normCdf,normSf,normPdf,normInv,betainc,tCdf,tSf,tInv,chi2Cdf,chi2Sf,chi2Inv,fCdf,fSf,sum,mean,vari,sd,quantile,describe,ranks,pearson,olsFit,vifValues,swilk,ptukey,qtukey,apaResult,apaP,apaDf,rng,fmt,fmtP};}

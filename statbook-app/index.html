@@ -85,6 +85,13 @@ textarea{min-height:130px;resize:vertical}
 .res-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .hyp{display:grid;gap:4px;font-size:14px}
 .hyp b{font-family:var(--mono);color:var(--accent);margin-right:8px}
+.sample-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:12px}
+.sample-btn{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;min-height:64px;padding:12px 14px;white-space:normal}
+.sample-btn b{font-size:15px}
+.sample-btn span{color:var(--ink2);font-size:13px;line-height:1.45}
+.apa-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--surface2);border-radius:8px;padding:10px 12px}
+.apa-text{font:13.5px var(--mono);overflow-wrap:anywhere}
+.apa-copy{min-height:44px;flex:none}
 .verdict{border-left:3px solid var(--line);padding:2px 0 2px 12px}
 .verdict.sig{border-left-color:var(--signal)}
 .tw{overflow-x:auto}
@@ -98,8 +105,15 @@ table{border-collapse:collapse;width:100%;font-size:13px}
 .heat td{text-align:center!important;min-width:54px}
 .heat td.pos{background:color-mix(in srgb,var(--accent) var(--a),var(--surface))}
 .heat td.neg{background:color-mix(in srgb,var(--signal) var(--a),var(--surface))}
-.chart{min-height:40px}
+.chart{min-height:40px;position:relative}
 .chart svg{display:block}
+.ch-dl{position:absolute;top:2px;right:2px;z-index:3}
+.ch-dl-btn{font:500 12.5px var(--body);color:var(--ink2);background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid var(--line);border-radius:7px;padding:0 12px;min-height:40px;min-width:64px;cursor:pointer}
+.ch-dl-btn:hover{color:var(--ink);border-color:var(--accent)}
+.ch-dl-menu{position:absolute;top:calc(100% + 4px);right:0;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgb(0 0 0/.16);overflow:hidden;min-width:96px}
+.ch-dl-menu[hidden]{display:none}
+.ch-dl-menu button{font:500 14px var(--body);color:var(--ink);background:none;border:0;padding:0 16px;min-height:44px;text-align:left;cursor:pointer}
+.ch-dl-menu button:hover{background:var(--surface2)}
 .chart text{fill:var(--ink2);font:11px var(--mono)}
 .chart .gl{stroke:var(--grid);stroke-width:1}
 .chart .ax{stroke:var(--line);stroke-width:1}
@@ -675,7 +689,46 @@ function vifValues(X){
   if(k>2){for(let j=1;j<k;j++){const Xo=X.map(r=>r.filter((_,q)=>q!==j)),yo=X.map(r=>r[j]),f=olsFit(Xo,yo);vif.push(f&&f.r2<1-1e-12?1/(1-f.r2):Infinity);}}
   return vif;
 }
-if(typeof module!=='undefined'&&module.exports){module.exports={lgamma,gammaP,gammaQ,normCdf,normSf,normPdf,normInv,betainc,tCdf,tSf,tInv,chi2Cdf,chi2Sf,chi2Inv,fCdf,fSf,sum,mean,vari,sd,quantile,describe,ranks,pearson,olsFit,vifValues,swilk,ptukey,qtukey};}
+/* ---------- APA-style result reporting (pure formatting) ----------
+   apaResult(o) reads a hypothesis-test result object. o.apa names the
+   reporting form: 't' (o.apaLabel e.g. "Welch's"), 'F', 'chi2' (o.apaN),
+   'r' (o.apaLabel 'r' or 'r_s', effect value is the correlation),
+   'U' (o.apaStat is U, o.stat is z), 'H'. Returns null when APA form
+   does not apply. Rules: statistic 2 decimals; df integer, or 1 decimal
+   for fractional (Welch) df; p to 3 decimals without a leading zero,
+   p < .001 below that; bounded effect sizes (r, eta squared, V,
+   epsilon squared, rank-biserial r) without a leading zero, d with one. */
+const apaNum=(x,d)=>{const s=Math.abs(x).toFixed(d);return (x<0?'-':'')+s;};
+const apaBounded=(x,d)=>{const s=apaNum(x,d);return s.replace(/^(-?)0\./,'$1.');};
+const apaDf=df=>Number.isInteger(df)?String(df):df.toFixed(1);
+function apaP(p){
+  if(p===null||p===undefined||isNaN(p))return 'p = —';
+  if(p<0.001)return 'p < .001';
+  if(p>=0.9995)return 'p > .999';
+  return 'p = '+apaBounded(p,3);
+}
+function apaResult(o){
+  if(!o||!o.apa||!isFinite(o.stat))return null;
+  const eff=o.effect&&isFinite(o.effect.value)?o.effect.value:null;
+  switch(o.apa){
+    case 't':{
+      const label=o.apaLabel?o.apaLabel+' ':'';
+      return `${label}t(${apaDf(o.df)}) = ${apaNum(o.stat,2)}, ${apaP(o.p)}`+(eff!==null?`, d = ${apaNum(eff,2)}`:'');
+    }
+    case 'F':
+      return `F(${apaDf(o.df[0])}, ${apaDf(o.df[1])}) = ${apaNum(o.stat,2)}, ${apaP(o.p)}`+(eff!==null?`, η² = ${apaBounded(eff,2)}`:'');
+    case 'chi2':
+      return `χ²(${apaDf(o.df)}${o.apaN?`, N = ${o.apaN}`:''}) = ${apaNum(o.stat,2)}, ${apaP(o.p)}`+(eff!==null?`, V = ${apaBounded(eff,2)}`:'');
+    case 'r':
+      return eff===null?null:`${o.apaLabel||'r'}(${apaDf(o.df)}) = ${apaBounded(eff,2)}, ${apaP(o.p)}`;
+    case 'U':
+      return `U = ${apaNum(o.apaStat,2)}, z = ${apaNum(o.stat,2)}, ${apaP(o.p)}`+(eff!==null?`, r = ${apaBounded(eff,2)}`:'');
+    case 'H':
+      return `H(${apaDf(o.df)}) = ${apaNum(o.stat,2)}, ${apaP(o.p)}`+(eff!==null?`, ε² = ${apaBounded(eff,2)}`:'');
+    default:return null;
+  }
+}
+if(typeof module!=='undefined'&&module.exports){module.exports={lgamma,gammaP,gammaQ,normCdf,normSf,normPdf,normInv,betainc,tCdf,tSf,tInv,chi2Cdf,chi2Sf,chi2Inv,fCdf,fSf,sum,mean,vari,sd,quantile,describe,ranks,pearson,olsFit,vifValues,swilk,ptukey,qtukey,apaResult,apaP,apaDf,rng,fmt,fmtP};}
 </script>
 
 <script>
@@ -873,14 +926,88 @@ function discInv(D,q,p){const hi=D.support(p)[1]*2+10;for(let k=0;k<=hi;k++)if(D
 
 /* ================= CHARTS ================= */
 const CH={};let chN=0;
-function chart(fn){const id=++chN;CH[id]=fn;return `<div class="chart" data-ch="${id}"></div>`;}
+function chart(fn,name){const id=++chN;CH[id]={fn,name:name||''};return `<div class="chart" data-ch="${id}"></div>`;}
 function drawCharts(root){
   $$('.chart',root).forEach(el=>{
-    const fn=CH[el.dataset.ch];if(!fn)return;
+    const c=CH[el.dataset.ch];if(!c)return;
     const w=Math.floor(el.clientWidth);if(w<60)return;
-    try{el.innerHTML=fn(w);}catch(e){el.innerHTML='';console.error(e);}
+    try{
+      el.innerHTML=c.fn(w);
+      if(el.querySelector('svg'))el.insertAdjacentHTML('beforeend',
+        `<div class="ch-dl"><button type="button" class="ch-dl-btn" aria-haspopup="true" aria-expanded="false" aria-label="Download this chart as SVG or PNG">↓ Save</button>`+
+        `<div class="ch-dl-menu" hidden role="menu"><button type="button" role="menuitem" data-chfmt="svg">SVG</button><button type="button" role="menuitem" data-chfmt="png">PNG</button></div></div>`);
+    }catch(e){el.innerHTML='';console.error(e);}
   });
 }
+/* ---- chart download: standalone SVG (styles + theme variables inlined,
+   so the file looks right outside the app) and PNG rendered from it ---- */
+const CH_VARS=['--surface','--ink','--ink2','--line','--grid','--accent','--accent-soft','--signal','--signal-ink','--c1','--c2','--c3','--c4','--c5','--c6','--c7','--c8'];
+const CH_CSS='text{fill:var(--ink2);font:11px ui-monospace,Menlo,Consolas,monospace}'+
+'.gl{stroke:var(--grid);stroke-width:1}.ax{stroke:var(--line);stroke-width:1}'+
+'.bar{fill:var(--accent);opacity:.72}.bar.hot{fill:var(--signal);opacity:.85}'+
+'.curve{fill:none;stroke:var(--accent);stroke-width:2}.curve2{fill:none;stroke:var(--signal);stroke-width:1.8}'+
+'.shade{fill:var(--signal);opacity:.4}.mk{stroke:var(--signal);stroke-width:1.5;stroke-dasharray:4 3}'+
+'.mk-t{fill:var(--signal-ink);font-weight:500}.pt{fill:var(--accent);opacity:.65}'+
+'.band{fill:var(--accent);opacity:.14}.band2{fill:var(--accent);opacity:.07}'+
+'.bx{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.3}.md{stroke:var(--signal);stroke-width:2}'+
+'.wk{stroke:var(--accent);stroke-width:1.3;fill:none}.dm{fill:var(--ink)}'+
+'.cib{stroke:var(--accent);stroke-width:3;stroke-linecap:round}.cip{fill:var(--signal)}'+
+'.tt{fill:var(--ink);font-weight:500;font-size:12px;font-family:system-ui,sans-serif}';
+function chartSlug(s){return String(s||'chart').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'chart';}
+/* Pure string step (unit-tested): take the chart's <svg> markup plus the
+   current theme variable values and return a self-contained SVG document. */
+function standaloneSVG(svgMarkup,vars){
+  const decls=CH_VARS.filter(k=>vars&&vars[k]).map(k=>`${k}:${vars[k]}`).join(';');
+  const open=svgMarkup.replace(/^<svg\b[^>]*>/,m=>{
+    let t=m;
+    if(!/\bxmlns=/.test(t))t=t.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');
+    return t+`<style>:root{${decls}}${CH_CSS}</style><rect width="100%" height="100%" fill="var(--surface)"/>`;
+  });
+  return '<?xml version="1.0" encoding="UTF-8"?>\n'+open;
+}
+function chartThemeVars(){
+  const cs=getComputedStyle(document.documentElement),o={};
+  CH_VARS.forEach(k=>{o[k]=cs.getPropertyValue(k).trim();});
+  return o;
+}
+function saveBlob(name,blob){
+  if(typeof framed!=='undefined'&&framed||window.Capacitor){toast('This viewer cannot download files. Open Statbook in a browser to save charts.');return;}
+  try{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast(`Saved ${name}. Check your downloads folder.`);}
+  catch(e){toast('Download failed in this browser.');}
+}
+function downloadChart(el,fmt){
+  const svg=el.querySelector('svg');if(!svg)return;
+  const c=CH[el.dataset.ch]||{};
+  const base='statbook-'+chartSlug(c.name||svg.getAttribute('aria-label')||'chart');
+  const text=standaloneSVG(new XMLSerializer().serializeToString(svg),chartThemeVars());
+  if(fmt==='svg'){saveBlob(base+'.svg',new Blob([text],{type:'image/svg+xml'}));return;}
+  const w=+svg.getAttribute('width')||600,h=+svg.getAttribute('height')||400,scale=2;
+  const url=URL.createObjectURL(new Blob([text],{type:'image/svg+xml'}));
+  const img=new Image();
+  img.onload=()=>{
+    try{
+      const cv=document.createElement('canvas');cv.width=w*scale;cv.height=h*scale;
+      cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+      cv.toBlob(b=>{URL.revokeObjectURL(url);if(b)saveBlob(base+'.png',b);else toast('PNG export failed in this browser. Try SVG.');},'image/png');
+    }catch(e){URL.revokeObjectURL(url);toast('PNG export failed in this browser. Try SVG.');}
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);toast('PNG export failed in this browser. Try SVG.');};
+  img.src=url;
+}
+if(typeof document!=='undefined'){
+  document.addEventListener('click',e=>{
+    const btn=e.target.closest?e.target.closest('.ch-dl-btn'):null;
+    const item=e.target.closest?e.target.closest('[data-chfmt]'):null;
+    if(item){const el=item.closest('.chart');const menu=item.closest('.ch-dl-menu');if(menu)menu.hidden=true;if(el)downloadChart(el,item.dataset.chfmt);return;}
+    $$('.ch-dl-menu').forEach(m=>{if(!btn||m!==btn.nextElementSibling)m.hidden=true;});
+    $$('.ch-dl-btn').forEach(b=>b.setAttribute('aria-expanded','false'));
+    if(btn){const menu=btn.nextElementSibling;menu.hidden=!menu.hidden;btn.setAttribute('aria-expanded',String(!menu.hidden));}
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape')$$('.ch-dl-menu').forEach(m=>{m.hidden=true;});
+  });
+}
+if(typeof module!=='undefined'&&module.exports){module.exports={standaloneSVG,chartSlug,CH_VARS};}
 function niceTicks(min,max,target){
   if(min===max){min-=1;max+=1;}
   const raw=(max-min)/target,mg=Math.pow(10,Math.floor(Math.log10(raw))),nm=raw/mg,step=(nm<1.5?1:nm<3?2:nm<7?5:10)*mg;
@@ -1018,6 +1145,76 @@ function sampleCSV(){
   }
   return L.join('\n');
 }
+/* Built-in practice datasets. All synthetic (made up by these seeded
+   generators, so every load is identical) and labelled as samples. */
+const gaussOf=r=>()=>{let u=0;while(u===0)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r());};
+const csvQ=s=>/[",\n]/.test(s)?'"'+String(s).replace(/"/g,'""')+'"':String(s);
+function sampleStudentSurvey(){
+  const r=rng(20270102),g=gaussOf(r);
+  const fac=[['Science',.08],['Arts',-.05],['Business',0],['Engineering',.12]];
+  const L=['gender,faculty,year,study_hours_per_week,sleep_hours,screen_hours,stress_score,attendance_pct,gpa'];
+  for(let i=0;i<180;i++){
+    const [fname,foff]=fac[Math.floor(r()*4)],year=1+Math.floor(r()*4);
+    const study=Math.max(1,Math.round((11+4.5*g())*10)/10),sleep=Math.round(clamp(7+.9*g(),4.5,9.5)*10)/10;
+    const screen=Math.max(.5,Math.round((4.6+1.8*g())*10)/10);
+    const stress=Math.round(clamp(5.6+.16*study-.55*sleep+1.4*g(),1,10));
+    const attend=Math.round(clamp(82+9*g()-1.2*screen,45,100));
+    const gpa=Math.round(clamp(2.55+.028*study+.09*sleep-.045*screen-.05*stress+.006*attend+foff+.28*g(),1.2,4)*100)/100;
+    L.push([r()<.54?'Female':'Male',fname,year,study,i%37===13?'':sleep,screen,i%29===7?'NA':stress,attend,gpa].join(','));
+  }
+  return L.join('\n');
+}
+function sampleAgriWeather(){
+  const r=rng(20270103),g=gaussOf(r),L=['week_start,rainfall_mm,temp_max_c,temp_min_c,humidity_pct,soil_moisture_pct,fertilizer_kg,pest_incidents,yield_kg'];
+  const start=Date.UTC(2022,0,3);
+  for(let i=0;i<208;i++){
+    const wk=i%52,season=Math.sin((wk-14)/52*2*Math.PI); /* monsoon peak near week 27 */
+    let rain=Math.max(0,Math.round((26+34*Math.max(0,season)+13*g())*10)/10);
+    if(i===63||i===171)rain=Math.round(rain*3.4+120); /* storm weeks: outliers */
+    const tmax=Math.round((32.5-2.6*Math.max(0,season)+1.5*g()+(i===98?6.5:0))*10)/10;
+    const tmin=Math.round((tmax-8.5+1.1*g())*10)/10;
+    const hum=Math.round(clamp(64+17*Math.max(0,season)+6*g(),35,98));
+    const soil=Math.round(clamp(21+.34*rain+4*g(),6,58)*10)/10;
+    const fert=Math.round(clamp(46+14*g(),8,90));
+    const pest=Math.max(0,Math.round(3+2.2*g()+(hum>85?4:0)));
+    let yld=Math.round(clamp(880+7.5*rain+6*fert-26*pest-9*Math.max(0,tmax-35)+95*g(),180,2600));
+    if(i===63||i===171)yld=Math.round(yld*.42); /* flood damage */
+    const d=new Date(start+i*7*864e5).toISOString().slice(0,10);
+    L.push([d,rain,tmax,tmin,hum,i%41===19?'':soil,fert,pest,yld].join(','));
+  }
+  return L.join('\n');
+}
+function sampleMessySales(){
+  const r=rng(20270104),g=gaussOf(r);
+  const regions=['Yangon','Mandalay','Naypyidaw','Bago','Mawlamyine'];
+  const products=[['Rice cooker',42000],['Electric fan',68500],['Water pump',145000],['Solar lamp',23500],['Phone charger',9800],['Cooking oil 5L',31000]];
+  const money=v=>Math.round(v).toLocaleString('en-US')+' MMK';
+  const L=['order_id,order_date,region,product,quantity,unit_price,discount,total,payment'];
+  for(let i=0;i<220;i++){
+    const [prod,base]=products[Math.floor(r()*products.length)];
+    const price=Math.round(base*(1+.07*g())/100)*100,qty=1+Math.floor(Math.pow(r(),1.6)*38);
+    const disc=r()<.45?0:[5,10,15,20][Math.floor(r()*4)];
+    const total=price*qty*(1-disc/100);
+    let region=regions[Math.floor(r()*regions.length)];
+    const casing=r();if(casing<.18)region=region.toLowerCase();else if(casing<.3)region=region.toUpperCase();
+    const day=1+Math.floor(r()*28),mon=1+Math.floor(r()*12),fmtD=r();
+    const date=fmtD<.55?`2025-${String(mon).padStart(2,'0')}-${String(day).padStart(2,'0')}`
+      :fmtD<.82?`${String(day).padStart(2,'0')}/${String(mon).padStart(2,'0')}/2025`
+      :`${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][mon-1]} ${day} 2025`;
+    L.push(['ORD-'+(1001+i),date,region,prod,qty,money(price),
+      i%23===5?'':disc+'%',i%31===11?'N/A':money(total),
+      i%27===9?'':['Cash','KBZPay','Card','WavePay'][Math.floor(r()*4)]].map(csvQ).join(','));
+  }
+  return L.join('\n');
+}
+const SAMPLE_SETS=[
+ {id:'survey',label:'Student Survey',file:'sample_student_survey.csv',rows:180,
+  desc:'180 students: faculty, study / sleep / screen hours, stress, GPA. A few missing values.',gen:sampleStudentSurvey},
+ {id:'agri',label:'Agriculture / Weather',file:'sample_agriculture_weather.csv',rows:208,
+  desc:'208 weeks of rainfall, temperature, soil moisture and yield, with storm-week outliers.',gen:sampleAgriWeather},
+ {id:'sales',label:'Messy Sales',file:'sample_messy_sales.csv',rows:220,
+  desc:'220 orders with formatted MMK prices, % discounts, mixed date formats, inconsistent region spelling and missing cells.',gen:sampleMessySales}
+];
 
 /* ================= TABS ================= */
 const TABS=[['guide','How to use'],['report','Auto report'],['data','Data'],['eda','EDA'],['explore','Explore'],['charts','Charts'],['prob','Probability'],['tests','Hypothesis tests'],['ci','Confidence intervals'],['reg','Regression'],['adv','Advanced'],['ai','AI assistant'],['sci','Physics & Chemistry']];
@@ -1101,7 +1298,8 @@ function makeLab(pre,specs,render){
     return v;
   }
   function run(){
-    try{const v=read(),o=spec.run(v);out.innerHTML=render(o,v,spec);addAIBtn(out);}
+    try{const v=read(),o=spec.run(v);out.innerHTML=render(o,v,spec);addAIBtn(out);
+      const ab=out.querySelector('.apa-copy');if(ab)ab.addEventListener('click',()=>copyText(ab.dataset.apa,'APA result copied.'));}
     catch(e){out.innerHTML=`<div class="card"><p class="err">${esc(e.message)}</p></div>`;}
     drawCharts(out);
   }
@@ -1134,7 +1332,7 @@ const TESTS=[
     const a=numVals(v.x);need(a.length>=3,'Need at least 3 non-missing values.');
     const n=a.length,m=mean(a),s=sd(a);need(s>0,'All values are identical, so the test is undefined.');
     const se=s/Math.sqrt(n),t=(m-v.mu0)/se,df=n-1,p=pT(t,df,v.alt),d=(m-v.mu0)/s,tc=tInv(1-v.alpha/2,df),nm=colName(v.x);
-    return {name:'One-sample t-test',h0:`μ = ${v.mu0}`,h1:altSym(v.alt,'μ',v.mu0),statLabel:'t',stat:t,df,p,alpha:v.alpha,effect:{label:"Cohen's d",value:d,note:mag(d,[.2,.5,.8])},
+    return {apa:'t',name:'One-sample t-test',h0:`μ = ${v.mu0}`,h1:altSym(v.alt,'μ',v.mu0),statLabel:'t',stat:t,df,p,alpha:v.alpha,effect:{label:"Cohen's d",value:d,note:mag(d,[.2,.5,.8])},
       details:[['Column',esc(nm)],['n',n],['Sample mean x̄',fmt(m)],['Std. deviation s',fmt(s)],['Std. error',fmt(se)],[`${fmt((1-v.alpha)*100,3)}% CI for μ`,`${fmt(m-tc*se)} to ${fmt(m+tc*se)}`]],
       plot:{dist:'t',params:{df},stat:t,alt:v.alt},hist:a,
       sig:`The mean of ${esc(nm)} ${dirWord[v.alt]} ${v.mu0} by more than random sampling would usually produce.`,ns:`There is not enough evidence that the mean of ${esc(nm)} ${dirWord[v.alt]} ${v.mu0}.`};
@@ -1144,7 +1342,7 @@ const TESTS=[
   run(v){
     const {A,B}=twoGroups(v,2),w=welch(A,B,v.eq==='pooled');need(isFinite(w.t),'Both groups have zero variance, so the test is undefined.');
     const p=pT(w.t,w.df,v.alt),tc=tInv(1-v.alpha/2,w.df),nm=colName(v.y);
-    return {name:v.eq==='pooled'?"Student's two-sample t-test":"Welch's two-sample t-test",h0:`μ(${esc(v.a)}) = μ(${esc(v.b)})`,h1:altSym(v.alt,`μ(${esc(v.a)})`,`μ(${esc(v.b)})`),statLabel:'t',stat:w.t,df:w.df,p,alpha:v.alpha,
+    return {apa:'t',apaLabel:v.eq==='pooled'?"Student's":"Welch's",name:v.eq==='pooled'?"Student's two-sample t-test":"Welch's two-sample t-test",h0:`μ(${esc(v.a)}) = μ(${esc(v.b)})`,h1:altSym(v.alt,`μ(${esc(v.a)})`,`μ(${esc(v.b)})`),statLabel:'t',stat:w.t,df:w.df,p,alpha:v.alpha,
       effect:{label:"Cohen's d",value:w.d,note:mag(w.d,[.2,.5,.8])},
       details:[['Mean difference',fmt(w.diff)],['Std. error of difference',fmt(w.se)],[`${fmt((1-v.alpha)*100,3)}% CI for difference`,`${fmt(w.diff-tc*w.se)} to ${fmt(w.diff+tc*w.se)}`]],
       html:groupStatsTable([[v.a,A],[v.b,B]]),plot:{dist:'t',params:{df:w.df},stat:w.t,alt:v.alt},groups:[{name:v.a,values:A},{name:v.b,values:B}],
@@ -1157,7 +1355,7 @@ const TESTS=[
     const [x,y]=pairVals(v.x,v.y);need(x.length>=3,'Need at least 3 complete pairs.');
     const d=y.map((q,i)=>q-x[i]),n=d.length,m=mean(d),s=sd(d);need(s>0,'All differences are identical, so the test is undefined.');
     const se=s/Math.sqrt(n),t=m/se,df=n-1,p=pT(t,df,v.alt),tc=tInv(1-v.alpha/2,df),dz=m/s;
-    return {name:'Paired t-test',h0:'mean difference = 0',h1:altSym(v.alt,'mean difference',0)+` (${esc(colName(v.y))} − ${esc(colName(v.x))})`,statLabel:'t',stat:t,df,p,alpha:v.alpha,effect:{label:"Cohen's d_z",value:dz,note:mag(dz,[.2,.5,.8])},
+    return {apa:'t',name:'Paired t-test',h0:'mean difference = 0',h1:altSym(v.alt,'mean difference',0)+` (${esc(colName(v.y))} − ${esc(colName(v.x))})`,statLabel:'t',stat:t,df,p,alpha:v.alpha,effect:{label:"Cohen's d_z",value:dz,note:mag(dz,[.2,.5,.8])},
       details:[['Complete pairs',n],[`Mean change (${esc(colName(v.y))} − ${esc(colName(v.x))})`,fmt(m)],['Std. deviation of changes',fmt(s)],[`${fmt((1-v.alpha)*100,3)}% CI for change`,`${fmt(m-tc*se)} to ${fmt(m+tc*se)}`]],
       plot:{dist:'t',params:{df},stat:t,alt:v.alt},hist:d,
       sig:`The average change from ${esc(colName(v.x))} to ${esc(colName(v.y))} is not zero (mean change ${fmt(m)}).`,ns:`The average change is consistent with zero.`};
@@ -1174,7 +1372,7 @@ const TESTS=[
       pairs=`<h3 style="margin-top:6px">Pairwise comparisons (Tukey HSD)</h3>`+tbl(['Pair','Mean diff.',`${fmt((1-v.alpha)*100,3)}% CI of difference`,'Adj. p'],rows);}
     else if(items.length>2){const K=items.length*(items.length-1)/2,rows=[];for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){const w=welch(items[i][1],items[j][1],false),pp=Math.min(1,pT(w.t,w.df,'two')*K);rows.push([`${esc(items[i][0])} vs ${esc(items[j][0])}`,fmt(w.diff),fmt(w.d,3),{h:fmtP(pp),c:pp<v.alpha?'s':''}]);}
       pairs=`<h3 style="margin-top:6px">Pairwise comparisons (Welch, Bonferroni-adjusted)</h3>`+tbl(['Pair','Mean diff.','Cohen\'s d','Adj. p'],rows);}
-    return {name:'One-way ANOVA',h0:'all group means are equal',h1:'at least one group mean differs',statLabel:'F',stat:r.F,df:[r.df1,r.df2],p:r.p,alpha:v.alpha,effect:{label:'η² (eta squared)',value:r.eta2,note:mag(r.eta2,[.01,.06,.14])},
+    return {apa:'F',name:'One-way ANOVA',h0:'all group means are equal',h1:'at least one group mean differs',statLabel:'F',stat:r.F,df:[r.df1,r.df2],p:r.p,alpha:v.alpha,effect:{label:'η² (eta squared)',value:r.eta2,note:mag(r.eta2,[.01,.06,.14])},
       details:[['Groups',r.k],['Total n',r.N],['Between-group SS',fmt(r.ssb)],['Within-group SS',fmt(r.ssw)]],html:groupStatsTable(items)+pairs,
       plot:{dist:'f',params:{d1:r.df1,d2:r.df2},stat:r.F,alt:'right'},groups:items.map(([n,a])=>({name:n,values:a})),
       sig:`${esc(nm)} is not the same across all groups (η² = ${fmt(r.eta2,3)}: about ${fmt(r.eta2*100,3)}% of the variation is between groups). See the pairwise table to find which groups differ.`,ns:`${esc(nm)} does not differ detectably across the groups.`};
@@ -1186,7 +1384,7 @@ const TESTS=[
     const cnt=new Map();all.forEach(x=>cnt.set(x,(cnt.get(x)||0)+1));let tie=0;cnt.forEach(c=>{tie+=c**3-c;});
     const mu=n1*n2/2,sg=Math.sqrt(n1*n2/12*((N+1)-tie/(N*(N-1))));need(sg>0,'All values are identical.');
     const dlt=U1-mu,cc=v.alt==='two'?0.5*Math.sign(dlt):(v.alt==='greater'?0.5:-0.5),z=(dlt-cc)/sg,p=Math.min(1,pZ(z,v.alt)),rb=2*U1/(n1*n2)-1,nm=colName(v.y);
-    return {name:'Mann–Whitney U test (normal approximation)',h0:`${esc(nm)} distributions of ${esc(v.a)} and ${esc(v.b)} are the same`,h1:`${esc(v.a)} tends to be ${v.alt==='two'?'different from':v.alt==='greater'?'larger than':'smaller than'} ${esc(v.b)}`,statLabel:'z',stat:z,df:null,p,alpha:v.alpha,
+    return {apa:'U',apaStat:U1,name:'Mann–Whitney U test (normal approximation)',h0:`${esc(nm)} distributions of ${esc(v.a)} and ${esc(v.b)} are the same`,h1:`${esc(v.a)} tends to be ${v.alt==='two'?'different from':v.alt==='greater'?'larger than':'smaller than'} ${esc(v.b)}`,statLabel:'z',stat:z,df:null,p,alpha:v.alpha,
       effect:{label:'Rank-biserial r',value:rb,note:mag(rb,[.1,.3,.5])},details:[['U (group 1)',fmt(U1)],['Median group 1',fmt(describe(A).median)],['Median group 2',fmt(describe(B).median)],['Ties corrected','yes']],
       html:groupStatsTable([[v.a,A],[v.b,B]]),plot:{dist:'z',stat:z,alt:v.alt},groups:[{name:v.a,values:A},{name:v.b,values:B}],
       sig:`Values of ${esc(nm)} in ${esc(v.a)} and ${esc(v.b)} are shifted relative to each other.`,ns:`No reliable shift in ${esc(nm)} between ${esc(v.a)} and ${esc(v.b)}.`};
@@ -1207,7 +1405,7 @@ const TESTS=[
     need(v.a!==v.b,'Pick two different columns.');
     const c=contingency(v.a,v.b);need(c.ra.length>=2&&c.cb.length>=2,'Each variable needs at least 2 levels.');
     const r=chiSq(c.t);const rows=c.t.map((row,i)=>[esc(c.ra[i]),...row.map((o,j)=>`${o} <small>(${fmt(r.E[i][j],3)})</small>`)]);
-    return {name:'Chi-square test of independence',h0:'the two variables are independent',h1:'the two variables are associated',statLabel:'χ²',stat:r.x2,df:r.df,p:r.p,alpha:v.alpha,effect:{label:"Cramér's V",value:r.V,note:mag(r.V,[.1,.3,.5])},
+    return {apa:'chi2',apaN:r.N,name:'Chi-square test of independence',h0:'the two variables are independent',h1:'the two variables are associated',statLabel:'χ²',stat:r.x2,df:r.df,p:r.p,alpha:v.alpha,effect:{label:"Cramér's V",value:r.V,note:mag(r.V,[.1,.3,.5])},
       details:[['Observations',r.N],['Smallest expected count',fmt(r.minE,3)]],html:`<h3>Observed counts (expected)</h3>`+tbl([esc(colName(v.a))+' ↓ / '+esc(colName(v.b))+' →',...c.cb.map(esc)],rows),
       plot:{dist:'chisq',params:{df:r.df},stat:r.x2,alt:'right'},note:r.minE<5?'Some expected counts are below 5, so the chi-square approximation may be unreliable. Consider merging rare categories.':'',
       sig:`${esc(colName(v.a))} and ${esc(colName(v.b))} are associated; the pattern of counts is unlikely under independence.`,ns:`No evidence that ${esc(colName(v.a))} and ${esc(colName(v.b))} are related.`};
@@ -1220,7 +1418,7 @@ const TESTS=[
     const raw=[x,y];if(v.m==='spearman'){x=ranks(x);y=ranks(y);}
     const n=x.length,r=pearson(x,y);need(isFinite(r),'One of the variables has no variation.');
     const df=n-2,t=Math.abs(r)>=1?Infinity:r*Math.sqrt(df/(1-r*r)),p=Math.abs(r)>=1?0:pT(t,df,v.alt),z=Math.atanh(Math.min(.999999,Math.abs(r)))*Math.sign(r),zc=normInv(1-v.alpha/2),se=1/Math.sqrt(n-3);
-    return {name:`${v.m==='pearson'?'Pearson':'Spearman'} correlation test`,h0:'ρ = 0 (no correlation)',h1:altSym(v.alt,'ρ',0),statLabel:'t',stat:t,df,p,alpha:v.alpha,effect:{label:`r (${v.m})`,value:r,note:mag(r,[.1,.3,.5])},
+    return {apa:'r',apaLabel:v.m==='pearson'?'r':'r_s',name:`${v.m==='pearson'?'Pearson':'Spearman'} correlation test`,h0:'ρ = 0 (no correlation)',h1:altSym(v.alt,'ρ',0),statLabel:'t',stat:t,df,p,alpha:v.alpha,effect:{label:`r (${v.m})`,value:r,note:mag(r,[.1,.3,.5])},
       details:[['Complete pairs',n],['r²',fmt(r*r)],[`${fmt((1-v.alpha)*100,3)}% CI for ρ (Fisher z)`,n>3?`${fmt(Math.tanh(z-zc*se))} to ${fmt(Math.tanh(z+zc*se))}`:'—']],
       plot:isFinite(t)?{dist:'t',params:{df},stat:t,alt:v.alt}:null,scatter:{x:raw[0],y:raw[1],xl:colName(v.x),yl:colName(v.y)},
       sig:`${esc(colName(v.x))} and ${esc(colName(v.y))} are ${r>0?'positively':'negatively'} related (r = ${fmt(r,3)}). Correlation does not show cause.`,ns:`No reliable ${v.m==='pearson'?'linear ':''}relationship between ${esc(colName(v.x))} and ${esc(colName(v.y))}.`};
@@ -1275,7 +1473,7 @@ const TESTS=[
     const cnt=new Map();all.forEach(x=>cnt.set(x,(cnt.get(x)||0)+1));let tie=0;cnt.forEach(c=>{tie+=c**3-c;});
     const corr=1-tie/(N**3-N);need(corr>0,'All values are identical.');H/=corr;
     const df=items.length-1,p=chi2Sf(H,df),eps=H/(N-1);
-    return {name:'Kruskal–Wallis test',h0:'all groups come from the same distribution',h1:'at least one group tends to have larger or smaller values',statLabel:'H',stat:H,df,p,alpha:v.alpha,effect:{label:'ε² (epsilon squared)',value:eps,note:mag(eps,[.01,.08,.26])},
+    return {apa:'H',name:'Kruskal–Wallis test',h0:'all groups come from the same distribution',h1:'at least one group tends to have larger or smaller values',statLabel:'H',stat:H,df,p,alpha:v.alpha,effect:{label:'ε² (epsilon squared)',value:eps,note:mag(eps,[.01,.08,.26])},
       details:[['Groups',items.length],['Total n',N],['Tie correction factor',fmt(corr)]],
       html:tbl(['Group','n','Median','Mean rank'],gs.map(([n,a,r])=>[esc(n),a.length,fmt(describe(a).median),fmt(r/a.length)])),
       plot:{dist:'chisq',params:{df},stat:H,alt:'right'},groups:items.map(([n,a])=>({name:n,values:a})),
@@ -1337,13 +1535,13 @@ const TESTS=[
     if(v.eq==='pooled'){se=sp*Math.sqrt(1/v.n1+1/v.n2);df=v.n1+v.n2-2;}else{se=Math.sqrt(q1+q2);df=(q1+q2)**2/(q1*q1/(v.n1-1)+q2*q2/(v.n2-1));}
     need(se>0,'Both standard deviations are zero.');
     const diff=v.m1-v.m2,t=diff/se,p=pT(t,df,v.alt),tc=tInv(1-v.alpha/2,df),d=diff/sp;
-    return {name:v.eq==='pooled'?"Student's two-sample t-test":"Welch's two-sample t-test",h0:'μ₁ = μ₂',h1:altSym(v.alt,'μ₁','μ₂'),statLabel:'t',stat:t,df,p,alpha:v.alpha,effect:{label:"Cohen's d",value:d,note:mag(d,[.2,.5,.8])},
+    return {apa:'t',apaLabel:v.eq==='pooled'?"Student's":"Welch's",name:v.eq==='pooled'?"Student's two-sample t-test":"Welch's two-sample t-test",h0:'μ₁ = μ₂',h1:altSym(v.alt,'μ₁','μ₂'),statLabel:'t',stat:t,df,p,alpha:v.alpha,effect:{label:"Cohen's d",value:d,note:mag(d,[.2,.5,.8])},
       details:[['Mean difference',fmt(diff)],['Std. error',fmt(se)],[`${fmt((1-v.alpha)*100,3)}% CI for difference`,`${fmt(diff-tc*se)} to ${fmt(diff+tc*se)}`]],plot:{dist:'t',params:{df},stat:t,alt:v.alt},
       sig:'The two group means differ by more than sampling variation would usually produce.',ns:'The data do not show a reliable difference between the group means.'};
   }}
 ];
 function renderTest(o){
-  const sig=o.p<o.alpha;
+  const sig=o.p<o.alpha,apa=apaResult(o);
   const kp=[[o.statLabel,fmt(o.stat,4)]];
   if(o.df!==null&&o.df!==undefined)kp.push(['df',Array.isArray(o.df)?o.df.map(d=>fmt(d,4)).join(', '):fmt(o.df,4)]);
   kp.push(['p-value',fmtP(o.p)]);
@@ -1354,10 +1552,11 @@ function renderTest(o){
     <div class="kpis">${kp.map(k=>`<div class="kpi"><span>${k[0]}</span><b>${k[1]}</b>${k[2]?`<em>${k[2]}</em>`:''}</div>`).join('')}</div>
     <div class="verdict ${sig?'sig':''}"><p><b>${sig?(o.p<1e-4?`p < 0.0001, below α = ${o.alpha}.`:`p = ${fmtP(o.p)} < α = ${o.alpha}.`):`p = ${fmtP(o.p)} ≥ α = ${o.alpha}.`}</b> ${sig?o.sig:o.ns}</p>
     <p class="muted" style="margin-top:4px">Statistical significance is not the same as practical importance. Check the effect size and the context.</p></div>
-    ${o.plot?`<div><div class="eyebrow">Null distribution · shaded area = p-value</div>${chart(w=>distSVG(nullSpec(o.plot),w))}</div>`:''}
-    ${o.groups?`<div><div class="eyebrow">Distribution by group · box = IQR, line = median, ◆ = mean</div>${chart(w=>boxSVG(o.groups,w))}</div>`:''}
-    ${o.hist?`<div><div class="eyebrow">Data distribution</div>${chart(w=>histSVG(o.hist,w))}</div>`:''}
-    ${o.qq?`<div><div class="eyebrow">Normal Q–Q plot · points close to the line = roughly normal</div>${chart(w=>qqSVG(o.qq,w))}</div>`:''}
+    ${apa?`<div class="apa-row"><div><div class="eyebrow">APA style</div><code class="apa-text">${esc(apa)}</code></div><button class="btn apa-copy" type="button" data-apa="${esc(apa)}">Copy APA</button></div>`:''}
+    ${o.plot?`<div><div class="eyebrow">Null distribution · shaded area = p-value</div>${chart(w=>distSVG(nullSpec(o.plot),w),o.name+' null distribution')}</div>`:''}
+    ${o.groups?`<div><div class="eyebrow">Distribution by group · box = IQR, line = median, ◆ = mean</div>${chart(w=>boxSVG(o.groups,w),o.name+' by group')}</div>`:''}
+    ${o.hist?`<div><div class="eyebrow">Data distribution</div>${chart(w=>histSVG(o.hist,w),o.name+' data distribution')}</div>`:''}
+    ${o.qq?`<div><div class="eyebrow">Normal Q–Q plot · points close to the line = roughly normal</div>${chart(w=>qqSVG(o.qq,w),o.name+' Q-Q plot')}</div>`:''}
     ${o.scatter?`<div>${chart(w=>scatterSVG({...o.scatter,line:(()=>{const r=regress(o.scatter.x,o.scatter.y);return {b0:r.b0,b1:r.b1};})()},w))}</div>`:''}
     ${o.html||''}
     ${tbl(['Detail','Value'],o.details.map(d=>[d[0],String(d[1])]))}
@@ -1750,6 +1949,7 @@ function wireCalcs(root){
   root.addEventListener('change',e=>{const c=e.target.closest('.calc');if(c)runCalc(c);});
 }
 
+if(typeof module!=='undefined'&&module.exports){module.exports={SAMPLE_SETS,sampleCSV};}
 /* ================= PANEL BUILDERS ================= */
 const TF={log:['Natural log',v=>v>0?Math.log(v):null],log1p:['log(1 + x) (keeps zeros)',v=>v>-1?Math.log1p(v):null],log10:['Log base 10',v=>v>0?Math.log10(v):null],sqrt:['Square root',v=>v>=0?Math.sqrt(v):null],sq:['Square',v=>v*v],recip:['Reciprocal (1/x)',v=>v!==0?1/v:null],z:['Standardize (z-score)'],mm:['Scale to 0–1'],center:['Center (subtract mean)'],rank:['Rank (1 = smallest)']};
 function addColumn(name,vals){
@@ -1765,12 +1965,15 @@ BUILD.data=function(){
   pn.innerHTML=header('Data','Load a CSV, TSV, semicolon-separated or Excel file. Column types are detected automatically and you can correct them here. Clean, filter and save the data below.')+
   `<div class="card"><label class="drop"><b>Tap to choose a file</b> or drop it anywhere on this page<br><span class="muted">CSV, TSV or Excel. First row = column names. Text such as NA, null or blank counts as missing.</span><input type="file" aria-label="Choose a data file"></label>
    <p class="eyebrow" style="margin-top:16px">Or paste CSV text</p><textarea id="pasteBox" placeholder="name,score,group&#10;Ann,82,A&#10;Ben,75,B" spellcheck="false"></textarea>
-   <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn primary" id="pasteGo" type="button">Analyze pasted data</button><button class="btn" id="sampleGo" type="button">Reload sample data</button></div></div>
+   <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn primary" id="pasteGo" type="button">Analyze pasted data</button></div></div>
+   <div class="card"><h3>Sample datasets <span class="muted">synthetic practice data</span></h3>
+   <p class="muted" style="margin-top:4px">Made-up data built into Statbook for practice — not real measurements. One tap loads it (replacing the current dataset) and opens the Auto report.</p>
+   <div class="sample-grid">${SAMPLE_SETS.map(s=>`<button class="btn sample-btn" type="button" data-sample="${s.id}"><b>${esc(s.label)}</b><span>${esc(s.desc)}</span></button>`).join('')}</div></div>
    ${sheetCard()}${dataCards()}
    <div class="card"><h3>Columns</h3><div style="margin-top:8px">${cols.map((c,i)=>`<div class="colrow"><b>${esc(c.name)}</b><select data-type="${i}" aria-label="Type of ${esc(c.name)}"><option value="num"${c.type==='num'?' selected':''}>Numeric</option><option value="cat"${c.type==='cat'?' selected':''}>Category</option></select><span class="mono">${c.uniq} unique</span><span class="mono">${c.missing} missing</span><span class="mono">${esc(c.raw.filter(v=>!isMissing(v)).slice(0,4).join(', '))}</span></div>`).join('')}</div></div>
    <div class="card"><h3>Preview <span class="muted">first ${Math.min(30,DS.n)} of ${DS.n} rows</span></h3><div class="tw" style="margin-top:8px;max-height:420px;overflow:auto"><table class="tbl"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div></div>`;
   $('#pasteGo').addEventListener('click',()=>{const t=$('#pasteBox').value.trim();if(!t){toast('Paste some CSV text first.');return;}handleText('pasted data',t);});
-  $('#sampleGo').addEventListener('click',()=>loadText('sample_students.csv',sampleCSV()));
+  $$('[data-sample]',pn).forEach(b=>b.addEventListener('click',()=>{const s=SAMPLE_SETS.find(x=>x.id===b.dataset.sample);if(s)loadText(s.file,s.gen());}));
   dataHandlers();
   pn.addEventListener('change',e=>{const i=e.target.dataset.type;if(i===undefined)return;DS.cols[+i].type=e.target.value;applyType(DS.cols[+i],DS.delim);['report','eda','explore','charts','tests','ci','reg','adv'].forEach(id=>{delete $('#p-'+id).dataset.ready;});BUILD.data.keep=true;toast(`${DS.cols[+i].name} is now ${e.target.value==='num'?'numeric':'a category'}. Reports will use this.`);});
 };
@@ -1813,9 +2016,9 @@ BUILD.report=function(){
   // numeric table
   if(numRows.length){
     html+=`<div class="card"><h3>Numeric columns</h3><div style="margin-top:8px">${tbl(['Column','n','Missing','Mean','Std. dev.','Min','Q1','Median','Q3','Max','Skew','Normality p'],numRows.map(r=>[esc(colName(r.i)),r.d.n,r.miss,fmt(r.d.mean),fmt(r.d.sd),fmt(r.d.min),fmt(r.d.q1),fmt(r.d.median),fmt(r.d.q3),fmt(r.d.max),fmt(r.d.skew,3),{h:fmtP(r.jb),c:r.jb<.05?'s':''}]))}</div><p class="note">Normality p is from the Shapiro–Wilk test (Jarque–Bera above 5000 values). Highlighted values suggest the column is not bell-shaped.</p></div>`;
-    html+=`<div class="sec">Distributions</div><div class="grid">${numRows.slice(0,12).map(r=>`<div class="card"><h3 style="font-size:15px">${esc(colName(r.i))}</h3><p class="muted">mean ${fmt(r.d.mean,4)} · sd ${fmt(r.d.sd,3)} · orange line = matching normal curve</p>${chart(w=>histSVG(numVals(r.i),w))}</div>`).join('')}</div>`;
+    html+=`<div class="sec">Distributions</div><div class="grid">${numRows.slice(0,12).map(r=>`<div class="card"><h3 style="font-size:15px">${esc(colName(r.i))}</h3><p class="muted">mean ${fmt(r.d.mean,4)} · sd ${fmt(r.d.sd,3)} · orange line = matching normal curve</p>${chart(w=>histSVG(numVals(r.i),w),colName(r.i)+' histogram')}</div>`).join('')}</div>`;
   }
-  if(cc.length)html+=`<div class="sec">Categories</div><div class="grid">${cc.slice(0,6).map(i=>{const cnt=new Map();DS.cols[i].cat.forEach(v=>{if(v!==null)cnt.set(v,(cnt.get(v)||0)+1);});const items=Array.from(cnt.entries()).sort((a,b)=>b[1]-a[1]);return `<div class="card"><h3 style="font-size:15px">${esc(colName(i))}</h3><p class="muted">${items.length} levels</p>${chart(w=>barsSVG(items,w))}</div>`;}).join('')}</div>`;
+  if(cc.length)html+=`<div class="sec">Categories</div><div class="grid">${cc.slice(0,6).map(i=>{const cnt=new Map();DS.cols[i].cat.forEach(v=>{if(v!==null)cnt.set(v,(cnt.get(v)||0)+1);});const items=Array.from(cnt.entries()).sort((a,b)=>b[1]-a[1]);return `<div class="card"><h3 style="font-size:15px">${esc(colName(i))}</h3><p class="muted">${items.length} levels</p>${chart(w=>barsSVG(items,w),colName(i)+' counts')}</div>`;}).join('')}</div>`;
   if(cn.length>=2&&pairsR.length){
     html+=`<div class="sec">Correlations</div><div class="card"><div class="tw"><table class="tbl heat"><thead><tr><th></th>${cn.map(i=>`<th>${esc(colName(i))}</th>`).join('')}</tr></thead><tbody>${cn.map(a=>`<tr><td>${esc(colName(a))}</td>${cn.map(b=>{if(a===b)return `<td style="background:var(--surface2)">1</td>`;const r=rm[a+'-'+b];return r===undefined?'<td>—</td>':`<td class="${r>=0?'pos':'neg'}" style="--a:${Math.round(Math.min(.7,Math.abs(r))*100)}%">${r.toFixed(2)}</td>`;}).join('')}</tr>`).join('')}</tbody></table></div><p class="note">Teal = positive, orange = negative. Pearson r on complete pairs.</p>
     <div style="margin-top:12px">${tbl(['Pair','n','r','p'],pairsR.slice().sort((a,b)=>Math.abs(b.r)-Math.abs(a.r)).slice(0,8).map(q=>[`${esc(colName(q.a))} × ${esc(colName(q.b))}`,q.n,fmt(q.r,3),{h:fmtP(q.p),c:q.p<.05?'s':''}]))}</div></div>`;
@@ -1862,7 +2065,7 @@ const CHARTS=[
   fields:[{id:'y',type:'num',label:'Value (numeric)',def:'last'},{id:'g',type:'grp',label:'Grouped by',def:'two'},F.lvl],
   run(v){const items=Array.from(byGroup(v.y,v.g).entries()).filter(([,a])=>a.length>=2).sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true}));need(items.length>=1,'No group has 2 or more values.');const rows=items.map(([n,a])=>{const d=describe(a),me=tInv(1-(1-v.lvl)/2,d.n-1)*d.se;return {method:`${n} (n = ${d.n})`,lo:d.mean-me,hi:d.mean+me,est:d.mean};});return {title:`Mean ${colName(v.y)} by ${colName(v.g)}, ${fmt(v.lvl*100,3)}% CI`,build:w=>ciSVG(rows,undefined,w),note:'Dots are group means; bars are confidence intervals.'};}}
 ];
-function renderChart(o){return `<div class="card res"><div><div class="eyebrow">Chart</div><h3>${esc(o.title)}</h3></div>${chart(o.build)}${o.note?`<p class="note">${esc(o.note)}</p>`:''}</div>`;}
+function renderChart(o){return `<div class="card res"><div><div class="eyebrow">Chart</div><h3>${esc(o.title)}</h3></div>${chart(o.build,o.title)}${o.note?`<p class="note">${esc(o.note)}</p>`:''}</div>`;}
 BUILD.charts=function(){$('#p-charts').innerHTML=labShell('g','Charts','Pick a chart type and columns. The chart redraws as you change the choices.',CHARTS,false);makeLab('g',CHARTS,renderChart);};
 BUILD.tests=function(){$('#p-tests').innerHTML=labShell('t','Hypothesis tests','Pick a test, choose columns, and the result updates instantly. Each result shows the null distribution, p-value, effect size and a plain-language reading.',TESTS,true);makeLab('t',TESTS,renderTest);};
 BUILD.ci=function(){$('#p-ci').innerHTML=labShell('c','Confidence intervals','Estimates with their uncertainty, plus sample-size planning. Change the confidence level to see how the interval widens.',CIS,false);makeLab('c',CIS,renderCI);};

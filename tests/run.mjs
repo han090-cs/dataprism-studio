@@ -9,6 +9,9 @@ const M = require('../src/math.js');
 Object.assign(globalThis, M);           // eda-math.js reads math helpers as globals, as in the browser
 const P = require('../src/parser.js');
 const E = require('../src/eda-math.js');
+const C = require('../src/charts.js');
+globalThis.clamp = (x, a, b) => Math.min(b, Math.max(a, x));  // core.js helper ui.js generators use
+const U = require('../src/ui.js');
 
 let pass = 0, fail = 0;
 function ok(name, cond, extra = '') {
@@ -103,6 +106,63 @@ ok('parseNum text null', P.parseNum('hello', ',') === null);
 ok('parseNum empty null', P.parseNum('', ',') === null);
 ok('isMissing NA', P.isMissing('N/A') && P.isMissing('') && !P.isMissing('0'));
 ok('normDigits myanmar', P.normDigits('၂၀၂၇') === '2027');
+
+/* ---- APA reporting format ---- */
+const apaEq = (name, got, want) => ok(name, got === want, `got "${got}" want "${want}"`);
+apaEq('apa Welch example', M.apaResult({ apa: 't', apaLabel: "Welch's", stat: 3.181, df: 74.24, p: 0.0021, effect: { value: 0.714 } }),
+  "Welch's t(74.2) = 3.18, p = .002, d = 0.71");
+apaEq('apa Student integer df', M.apaResult({ apa: 't', apaLabel: "Student's", stat: -1.5, df: 38, p: 0.142, effect: { value: -0.49 } }),
+  "Student's t(38) = -1.50, p = .142, d = -0.49");
+apaEq('apa paired p<.001', M.apaResult({ apa: 't', stat: 5.204, df: 24, p: 0.00003, effect: { value: 1.04 } }),
+  't(24) = 5.20, p < .001, d = 1.04');
+apaEq('apa p boundary .001', M.apaP(0.001), 'p = .001');
+apaEq('apa p just below .001', M.apaP(0.0009), 'p < .001');
+apaEq('apa p near 1', M.apaP(0.9997), 'p > .999');
+apaEq('apa df fractional rounds to 1dp', M.apaDf(74.26), '74.3');
+apaEq('apa df integer stays integer', M.apaDf(74), '74');
+apaEq('apa ANOVA F', M.apaResult({ apa: 'F', stat: 4.567, df: [2, 87], p: 0.013, effect: { value: 0.095 } }),
+  'F(2, 87) = 4.57, p = .013, η² = .10');
+apaEq('apa chi-square with N', M.apaResult({ apa: 'chi2', apaN: 180, stat: 9.876, df: 2, p: 0.0072, effect: { value: 0.234 } }),
+  'χ²(2, N = 180) = 9.88, p = .007, V = .23');
+apaEq('apa correlation r', M.apaResult({ apa: 'r', apaLabel: 'r', stat: 3.1, df: 38, p: 0.0036, effect: { value: 0.449 } }),
+  'r(38) = .45, p = .004');
+apaEq('apa Spearman negative r_s', M.apaResult({ apa: 'r', apaLabel: 'r_s', stat: -2.2, df: 28, p: 0.036, effect: { value: -0.392 } }),
+  'r_s(28) = -.39, p = .036');
+apaEq('apa Mann-Whitney U', M.apaResult({ apa: 'U', apaStat: 123.5, stat: -2.876, df: null, p: 0.004, effect: { value: -0.42 } }),
+  'U = 123.50, z = -2.88, p = .004, r = -.42');
+apaEq('apa Kruskal H', M.apaResult({ apa: 'H', stat: 11.234, df: 3, p: 0.0106, effect: { value: 0.061 } }),
+  'H(3) = 11.23, p = .011, ε² = .06');
+ok('apa null when not applicable', M.apaResult({ stat: 1.2, df: 5, p: 0.3 }) === null);
+ok('apa null on non-finite stat', M.apaResult({ apa: 't', stat: Infinity, df: 5, p: 0 }) === null);
+
+/* ---- chart download: standalone SVG + filename slug ---- */
+const svgOut = C.standaloneSVG('<svg viewBox="0 0 100 50" width="100" height="50" role="img" aria-label="Histogram"><rect class="bar" x="1" y="2" width="3" height="4"/></svg>',
+  { '--accent': '#0b6e8a', '--surface': '#ffffff', '--ink2': '#52627a' });
+ok('standalone svg has xmlns', svgOut.includes('xmlns="http://www.w3.org/2000/svg"'));
+ok('standalone svg inlines theme vars', svgOut.includes('--accent:#0b6e8a') && svgOut.includes('--surface:#ffffff'));
+ok('standalone svg inlines chart css', svgOut.includes('.bar{fill:var(--accent)'));
+ok('standalone svg has background rect', svgOut.includes('<rect width="100%" height="100%" fill="var(--surface)"/>'));
+ok('standalone svg keeps viewBox', svgOut.includes('viewBox="0 0 100 50"'));
+ok('chart slug', C.chartSlug('Histogram of posttest!') === 'histogram-of-posttest' && C.chartSlug('') === 'chart');
+
+/* ---- built-in sample datasets (synthetic, seeded) ---- */
+ok('three sample sets', U.SAMPLE_SETS.length === 3);
+for (const s of U.SAMPLE_SETS) {
+  const csv = s.gen(), lines = csv.split('\n');
+  ok(`sample ${s.id} row count`, lines.length - 1 === s.rows && s.rows >= 100 && s.rows <= 300, `rows ${lines.length - 1}`);
+  ok(`sample ${s.id} deterministic`, csv === s.gen());
+  const parsed = P.parseCSV(csv);
+  ok(`sample ${s.id} parses to grid`, parsed.rows.length === s.rows + 1 && parsed.rows.every(r => r.length === parsed.rows[0].length));
+}
+const sales = P.parseCSV(U.SAMPLE_SETS.find(s => s.id === 'sales').gen());
+const priceI = sales.rows[0].indexOf('unit_price'), totalI = sales.rows[0].indexOf('total');
+ok('messy sales prices all parse as numbers', sales.rows.slice(1).every(r => P.parseNum(r[priceI], ',') !== null));
+ok('messy sales has missing totals', sales.rows.slice(1).some(r => P.isMissing(r[totalI])));
+const agri = P.parseCSV(U.SAMPLE_SETS.find(s => s.id === 'agri').gen());
+const rainI = agri.rows[0].indexOf('rainfall_mm');
+const rains = agri.rows.slice(1).map(r => +r[rainI]).sort((a, b) => a - b);
+ok('agri weather has rainfall outliers', rains[rains.length - 1] > 3 * rains[Math.floor(rains.length / 2)],
+  `max ${rains[rains.length - 1]} median ${rains[Math.floor(rains.length / 2)]}`);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

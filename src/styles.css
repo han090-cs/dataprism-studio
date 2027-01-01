@@ -66,6 +66,13 @@ textarea{min-height:130px;resize:vertical}
 .res-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .hyp{display:grid;gap:4px;font-size:14px}
 .hyp b{font-family:var(--mono);color:var(--accent);margin-right:8px}
+.sample-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:12px}
+.sample-btn{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;min-height:64px;padding:12px 14px;white-space:normal}
+.sample-btn b{font-size:15px}
+.sample-btn span{color:var(--ink2);font-size:13px;line-height:1.45}
+.apa-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--surface2);border-radius:8px;padding:10px 12px}
+.apa-text{font:13.5px var(--mono);overflow-wrap:anywhere}
+.apa-copy{min-height:44px;flex:none}
 .verdict{border-left:3px solid var(--line);padding:2px 0 2px 12px}
 .verdict.sig{border-left-color:var(--signal)}
 .tw{overflow-x:auto}
@@ -79,8 +86,15 @@ table{border-collapse:collapse;width:100%;font-size:13px}
 .heat td{text-align:center!important;min-width:54px}
 .heat td.pos{background:color-mix(in srgb,var(--accent) var(--a),var(--surface))}
 .heat td.neg{background:color-mix(in srgb,var(--signal) var(--a),var(--surface))}
-.chart{min-height:40px}
+.chart{min-height:40px;position:relative}
 .chart svg{display:block}
+.ch-dl{position:absolute;top:2px;right:2px;z-index:3}
+.ch-dl-btn{font:500 12.5px var(--body);color:var(--ink2);background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid var(--line);border-radius:7px;padding:0 12px;min-height:40px;min-width:64px;cursor:pointer}
+.ch-dl-btn:hover{color:var(--ink);border-color:var(--accent)}
+.ch-dl-menu{position:absolute;top:calc(100% + 4px);right:0;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgb(0 0 0/.16);overflow:hidden;min-width:96px}
+.ch-dl-menu[hidden]{display:none}
+.ch-dl-menu button{font:500 14px var(--body);color:var(--ink);background:none;border:0;padding:0 16px;min-height:44px;text-align:left;cursor:pointer}
+.ch-dl-menu button:hover{background:var(--surface2)}
 .chart text{fill:var(--ink2);font:11px var(--mono)}
 .chart .gl{stroke:var(--grid);stroke-width:1}
 .chart .ax{stroke:var(--line);stroke-width:1}

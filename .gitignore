@@ -1,0 +1,6 @@
+backup/
+verify/
+statbook-native/mobile/www/
+statbook-native/mobile/android/
+statbook-native/release/
+node_modules/

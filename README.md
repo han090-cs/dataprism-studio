@@ -17,3 +17,24 @@ Offline statistics, guided EDA, dataset drift check, and Python/Jupyter notebook
 cd statbook-app
 python3 serve.py --lan
 ```
+
+## Develop (source layout)
+The app is built from modules in `src/` — never edit `statbook-app/index.html`
+or `statbook-native/app/index.html` by hand.
+
+- `src/styles.css`, `src/head.html`, `src/body.html`, `src/pwa.js` — shell
+- `src/math.js` — pure statistics (distributions, OLS, VIF, Shapiro–Wilk, Tukey)
+- `src/parser.js` — CSV + number parsing (currency, Myanmar/Arabic/full-width digits)
+- `src/dataset.js`, `src/charts.js`, `src/ui.js`, `src/panels.js`, `src/guide.js`,
+  `src/ai.js`, `src/advanced.js`, `src/data.js` — app sections, in build order
+- `src/eda-math.js` — pure EDA math (KS drift, chi-square, Spearman, Kruskal, BH)
+- `src/eda.js`, `src/export.js`, `src/boot.js` — EDA stages, Findings/.py/.ipynb
+  export + drift, shell/boot
+- `src/sw.js` — service worker template; `src/assets/` — manifest + icons
+- `vendor/xlsx.full.min.js` — SheetJS 0.18.5 (Apache-2.0, see `vendor/LICENSE`),
+  vendored so Excel import works offline; loaded on demand, precached by the SW
+
+```bash
+node build.mjs       # regenerate both app folders; SW cache version auto-bumps (content hash)
+node tests/run.mjs   # unit/golden tests vs SciPy reference values
+```

@@ -1,0 +1,23 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Unit / golden tests (math + parser vs SciPy references)
+        run: node tests/run.mjs
+      - name: Build is reproducible and in sync
+        run: |
+          node build.mjs
+          git diff --exit-code -- statbook-app statbook-native/app
+      - name: No legacy name in published tree
+        run: |
+          ! grep -rIi "statbench" statbook-app statbook-native/app src

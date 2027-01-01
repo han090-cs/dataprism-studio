@@ -1,0 +1,7 @@
+{
+  "appId": "app.dataprism.mobile",
+  "appName": "DataPrism Studio",
+  "webDir": "www",
+  "server": { "androidScheme": "http", "cleartext": true },
+  "android": { "allowMixedContent": true }
+}

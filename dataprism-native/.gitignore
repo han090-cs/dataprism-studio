@@ -1,0 +1,5 @@
+node_modules/
+release/
+mobile/www/
+mobile/android/
+mobile/node_modules/

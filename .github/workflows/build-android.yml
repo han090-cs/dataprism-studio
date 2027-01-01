@@ -29,14 +29,20 @@ jobs:
           npx cap sync android
       - name: Set DataPrism icon and app name
         run: |
-          for spec in 'mdpi 48' 'hdpi 72' 'xhdpi 96' 'xxhdpi 144' 'xxxhdpi 192'; do
-            set -- $spec
-            dir=dataprism-native/mobile/android/app/src/main/res/mipmap-$1
-            convert dataprism-app/icon-512.png -resize ${2}x${2} $dir/ic_launcher.png
-            convert dataprism-app/icon-512.png -resize ${2}x${2} $dir/ic_launcher_round.png
-            fg=$(( $2 * 108 / 48 ))
-            convert dataprism-app/icon-512.png -resize ${fg}x${fg} $dir/ic_launcher_foreground.png
-          done
+          python3 -m pip install --quiet pillow
+          python3 - <<'EOF'
+          from PIL import Image
+          import os
+          src = Image.open('dataprism-app/icon-512.png').convert('RGBA')
+          for name, size in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)]:
+              d = f'dataprism-native/mobile/android/app/src/main/res/mipmap-{name}'
+              os.makedirs(d, exist_ok=True)
+              src.resize((size,size)).save(f'{d}/ic_launcher.png')
+              src.resize((size,size)).save(f'{d}/ic_launcher_round.png')
+              fg = size*108//48
+              src.resize((fg,fg)).save(f'{d}/ic_launcher_foreground.png')
+          print('icons done')
+          EOF
       - name: Build debug APK
         working-directory: dataprism-native/mobile/android
         run: ./gradlew assembleDebug

@@ -240,7 +240,7 @@ details.card>summary .muted{margin-left:8px}
 .heat th{text-transform:none}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 html{color-scheme:light dark}body{margin:0}
-/* ================= DATAPRISM v9 MODERN ALL-DEVICE UI/UX LAYER ================= */
+/* ================= DATAPRISM MODERN ALL-DEVICE UI/UX LAYER ================= */
 :root{
   --bg:#f4f7fb; --surface:#ffffff; --surface2:#f8fafc; --ink:#0f172a; --ink2:#475569;
   --line:#e2e8f0; --grid:#edf2f7; --accent:#0284c7; --accent-soft:#e0f2fe; --on-accent:#ffffff;
@@ -420,7 +420,7 @@ body{background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;pa
         <path d="M7 24 C12 24 14 9 19 9 S24 23 29 23" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round"/>
       </svg>
       <span class="dp-brand-stack">
-        <span class="dp-brand-name">DataPrism <em class="dp-ver">v9</em></span>
+        <span class="dp-brand-name">DataPrism</span>
         <span class="dp-brand-sub">Offline EDA · Stats · ML Studio</span>
       </span>
     </a>
@@ -1016,7 +1016,7 @@ function showTab(id,push){
   $$('.panel').forEach(p=>{p.hidden=p.id!=='p-'+id;});
   $$('#tabs button').forEach(b=>{const on=b.dataset.t===id;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);});
   const pn=$('#p-'+id);
-  if(!pn.dataset.ready){pn.dataset.ready='1';BUILD[id]();}
+  if(!pn.dataset.ready){try{BUILD[id]();pn.dataset.ready='1';}catch(e){console.error(e);delete pn.dataset.ready;pn.innerHTML='<div class="card"><h3>This tab could not load</h3><p class="muted">Something went wrong while building this view. Your data is still loaded.</p><p class="muted" style="font-family:monospace;font-size:12px">'+esc(e&&e.message?e.message:String(e))+'</p><button type="button" class="btn primary" data-panel-retry>Try again</button></div>';const rb=pn.querySelector('[data-panel-retry]');if(rb)rb.addEventListener('click',()=>showTab(id,false));}}
   drawCharts(pn);
   if(push){try{history.replaceState(null,'','#'+id);}catch(e){}window.scrollTo(0,0);}
 }
@@ -4420,7 +4420,7 @@ function stKs2(a,b){
 
 function stSpearman(xs,ys){
   const n=xs.length;if(n<3)return {r:0,p:1};
-  const rx=ranks(xs).r,ry=ranks(ys).r;
+  const rx=ranks(xs),ry=ranks(ys);
   const r=pearson(rx,ry);
   if(!isFinite(r))return {r:0,p:1};
   if(Math.abs(r)>=0.999999)return {r,p:0};
@@ -4516,8 +4516,8 @@ function stComputeVIF(){
   for(let i=0;i<k;i++){
     R[i][i]=1;
     for(let j=i+1;j<k;j++){
-      const pv=pairVals(idxs[i],idxs[j]);
-      const r=pv.x.length>=3?pearson(pv.x,pv.y):0;
+      const [px,py]=pairVals(idxs[i],idxs[j]);
+      const r=px.length>=3?pearson(px,py):0;
       R[i][j]=R[j][i]=isFinite(r)?r:0;
     }
   }
@@ -4548,7 +4548,7 @@ function stAnalyzeTarget(tIdx){
     if(ci===ti||c.uniq<=1||stIsTextCol(c))return;
     let metric='-',score=0,p=null;
     if(isReg&&c.type==='num'){
-      const pv=pairVals(ci,ti);const sp=stSpearman(pv.x,pv.y);
+      const [px,py]=pairVals(ci,ti);const sp=stSpearman(px,py);
       metric='|Spearman ρ|';score=Math.abs(sp.r);p=sp.p;
     }else if(isReg&&c.type!=='num'&&c.uniq<=30){
       const gs=[...byGroup(ti,ci).values()],an=stAnovaEta(gs);
@@ -4573,7 +4573,7 @@ function stGenQuestions(){
   if(nums.length>=2){
     let best=null;
     for(let i=0;i<nums.length;i++)for(let j=i+1;j<nums.length;j++){
-      const pv=pairVals(nums[i],nums[j]),sp=stSpearman(pv.x,pv.y);
+      const [px,py]=pairVals(nums[i],nums[j]),sp=stSpearman(px,py);
       if(!best||Math.abs(sp.r)>Math.abs(best.r))best={a:nums[i],b:nums[j],r:sp.r,p:sp.p};
     }
     if(best)qs.push({q:`Is "${colName(best.a)}" strongly correlated with "${colName(best.b)}"?`,meta:`Spearman ρ = ${best.r.toFixed(2)} (p = ${best.p<0.0001?'<0.0001':best.p.toFixed(4)})`,go:'charts'});
@@ -4812,6 +4812,9 @@ function stStandaloneHtml(){
 }
 
 function stRender(){
+  try{stRenderInner();}catch(e){console.error(e);const pn=$('#p-studio');if(pn)pn.innerHTML='<div class="card"><h3>Studio could not load</h3><p class="muted">Something went wrong while building this view. Your data is still loaded.</p><p class="muted" style="font-family:monospace;font-size:12px">'+esc(e&&e.message?e.message:String(e))+'</p><button type="button" class="btn primary" id="st-retry">Try again</button></div>';}
+}
+function stRenderInner(){
   const pn=$('#p-studio');if(!pn||!DS)return;
   const sub=ST.sub,q=stComputeQuality(),vifs=stComputeVIF(),nums=numCols();
   const highVif=vifs.filter(v=>v.vif>=10).length;
@@ -4830,7 +4833,7 @@ function stRender(){
     const tiles=[];
     if(nums.length>=2){
       let best=null;
-      for(let i=0;i<nums.length;i++)for(let j=i+1;j<nums.length;j++){const pv=pairVals(nums[i],nums[j]),sp=stSpearman(pv.x,pv.y);if(!best||Math.abs(sp.r)>Math.abs(best.r))best={a:colName(nums[i]),b:colName(nums[j]),r:sp.r};}
+      for(let i=0;i<nums.length;i++)for(let j=i+1;j<nums.length;j++){const [px,py]=pairVals(nums[i],nums[j]),sp=stSpearman(px,py);if(!best||Math.abs(sp.r)>Math.abs(best.r))best={a:colName(nums[i]),b:colName(nums[j]),r:sp.r};}
       if(best)tiles.push({k:'Strongest Correlation',t:`${best.a} × ${best.b} (ρ = ${best.r.toFixed(2)})`,d:'Spearman rank correlation across numeric pairs.'});
     }
     if(q.numCount)tiles.push({k:'Normality (Shapiro-Wilk)',t:`${q.numCount-q.nonNorm} of ${q.numCount} numeric appear Normal`,d:q.nonNorm?`${q.nonNorm} non-normal (p < 0.05) — prefer median & non-parametric tests.`:'Parametric tests look safe.'});
@@ -4981,7 +4984,8 @@ BUILD.studio=function(){
       const unp=e.target.closest('[data-st-unpin]');
       if(unp){ST.pins.splice(+unp.dataset.stUnpin,1);stRender();return;}
       const id=e.target.id;
-      if(id==='st-fe-go'){try{stApplyFeature();}catch(err){toast(err.message);}}
+      if(id==='st-retry'){stRender();}
+      else if(id==='st-fe-go'){try{stApplyFeature();}catch(err){toast(err.message);}}
       else if(id==='st-fe-undo'){if(popUndo()){if(ST.features.length)ST.features.pop();refreshData('Undid last step.','studio');}}
       else if(id==='st-drift-clear'){ST.drift=null;ST.driftName='';stRender();}
       else if(id==='st-pin-add'){

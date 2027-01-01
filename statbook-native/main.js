@@ -1,5 +1,5 @@
 'use strict';
-/* DataPrism desktop shell (Electron). It starts the bundled server on this computer and shows the app in a window. */
+/* Statbook desktop shell (Electron). It starts the bundled server on this computer and shows the app in a window. */
 const { app, BrowserWindow, shell, dialog } = require('electron');
 const path = require('path');
 const { start } = require('./server');
@@ -13,13 +13,13 @@ if (!app.requestSingleInstanceLock()) {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
   app.whenReady().then(async () => {
     try {
-      srv = await start({ root: path.join(__dirname, 'app'), port: PORT, fallbackRandom: true, ai: process.env.DATAPRISM_AI || null });
+      srv = await start({ root: path.join(__dirname, 'app'), port: PORT, fallbackRandom: true, ai: process.env.STATBOOK_AI || null });
     } catch (e) {
-      dialog.showErrorBox('DataPrism could not start', String((e && e.message) || e));
+      dialog.showErrorBox('Statbook could not start', String((e && e.message) || e));
       app.quit(); return;
     }
     win = new BrowserWindow({
-      width: 1280, height: 860, minWidth: 420, minHeight: 600, title: 'DataPrism', backgroundColor: '#ffffff', autoHideMenuBar: true,
+      width: 1280, height: 860, minWidth: 420, minHeight: 600, title: 'Statbook', backgroundColor: '#ffffff', autoHideMenuBar: true,
       icon: path.join(__dirname, 'build', 'icon.png'),
       webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true }
     });

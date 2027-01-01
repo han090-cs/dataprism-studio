@@ -1,6 +1,6 @@
-# DataPrism native kit
+# Statbook native kit
 
-Three ways to run DataPrism without opening a browser tab by hand. The web app in `app/` is the same everywhere.
+Three ways to run Statbook without opening a browser tab by hand. The web app in `app/` is the same everywhere.
 
 **Status:** the web app and `server.js` were tested here. The Electron window, the Windows/Mac/Linux installers and the Android APK could not be built in the environment where this kit was written (their tools could not be downloaded), so those parts are untested. If a build fails, copy the error text from the GitHub Actions log or your terminal and ask for a fix.
 
@@ -32,7 +32,7 @@ The programs are not code-signed. Windows shows "Windows protected your PC" (Mor
 
 ### C. Android APK
 1. Put the folder on GitHub as above.
-2. **Actions**, **Build Android APK**, **Run workflow**. Download `dataprism-android-apk` from Artifacts and unzip it.
+2. **Actions**, **Build Android APK**, **Run workflow**. Download `statbook-android-apk` from Artifacts and unzip it.
 3. Copy `app-debug.apk` to the phone and open it (allow "Install unknown apps" when asked).
 
 It is a debug build with the default Capacitor icon. It is fine for your own use but cannot go on Google Play. Making a release build needs your own signing key.
@@ -72,7 +72,7 @@ Program တွေမှာ code signing မပါပါဘူး။ Windows က 
 
 ### ဂ။ Android APK
 1. အပေါ်ကလို folder ကို GitHub ပေါ်တင်ပါ။
-2. **Actions**၊ **Build Android APK**၊ **Run workflow**။ Artifacts ထဲက `dataprism-android-apk` ကိုဒေါင်းပြီး unzip လုပ်ပါ။
+2. **Actions**၊ **Build Android APK**၊ **Run workflow**။ Artifacts ထဲက `statbook-android-apk` ကိုဒေါင်းပြီး unzip လုပ်ပါ။
 3. `app-debug.apk` ကို ဖုန်းထဲကူးပြီး ဖွင့်ပါ ("Install unknown apps" ကို ခွင့်ပြုပေးပါ)။
 
 ဒါက debug build ဖြစ်ပြီး Capacitor icon မူရင်းပါ။ ကိုယ်တိုင်သုံးဖို့ရပေမဲ့ Google Play မှာ မတင်နိုင်ပါ။ release build အတွက် ကိုယ်ပိုင် signing key လိုပါတယ်။

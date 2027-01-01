@@ -18,24 +18,24 @@ jobs:
           distribution: temurin
           java-version: 17
       - name: Copy web files
-        run: node dataprism-native/scripts/prepare-www.js
+        run: node statbook-native/scripts/prepare-www.js
       - name: Install Capacitor
-        working-directory: dataprism-native/mobile
+        working-directory: statbook-native/mobile
         run: npm install
       - name: Create the Android project
-        working-directory: dataprism-native/mobile
+        working-directory: statbook-native/mobile
         run: |
           npx cap add android
           npx cap sync android
-      - name: Set DataPrism icon and app name
+      - name: Set Statbook icon and app name
         run: |
           python3 -m pip install --quiet pillow
           python3 - <<'EOF'
           from PIL import Image
           import os
-          src = Image.open('dataprism-app/icon-512.png').convert('RGBA')
+          src = Image.open('statbook-app/icon-512.png').convert('RGBA')
           for name, size in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)]:
-              d = f'dataprism-native/mobile/android/app/src/main/res/mipmap-{name}'
+              d = f'statbook-native/mobile/android/app/src/main/res/mipmap-{name}'
               os.makedirs(d, exist_ok=True)
               src.resize((size,size)).save(f'{d}/ic_launcher.png')
               src.resize((size,size)).save(f'{d}/ic_launcher_round.png')
@@ -44,11 +44,11 @@ jobs:
           print('icons done')
           EOF
       - name: Build debug APK
-        working-directory: dataprism-native/mobile/android
+        working-directory: statbook-native/mobile/android
         run: ./gradlew assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: dataprism-android-apk
-          path: dataprism-native/mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          name: statbook-android-apk
+          path: statbook-native/mobile/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* DataPrism launcher for Node.js (no packages needed).
+/* Statbook launcher for Node.js (no packages needed).
  * Serves the app from ./app and forwards /ai/v1/* to a local AI server (Ollama, LM Studio, llama.cpp),
  * so the browser needs no special settings. Same behaviour as serve.py.
  *
@@ -127,7 +127,7 @@ if (require.main === module) {
   const root = arg('--root') || path.join(__dirname, 'app');
   if (!fs.existsSync(path.join(root, 'index.html'))) { console.error('Cannot find index.html in ' + root); process.exit(1); }
   start({ root, port, lan, ai: arg('--ai') }).then(async s => {
-    console.log('\nDataPrism is running.\n');
+    console.log('\nStatbook is running.\n');
     console.log('  On this computer:  http://localhost:' + s.port + '/');
     if (lan) {
       const ip = lanIp(); if (ip) console.log('  On your phone:     http://' + ip + ':' + s.port + '/   (same Wi-Fi)');

@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>DataPrism — Offline EDA, Statistics &amp; ML Studio</title>
-<meta name="claude:search" content="DataPrism: All-device offline statistics, guided EDA, feature engineering, drift check, and ML notebook export workbench that runs in the browser. Drop or paste a CSV or Excel file to get an automatic report, then work through a six-step EDA tab (overview, quality fixes, distributions, relationships, target, findings). Run hypothesis tests, confidence intervals, regression, probability, advanced tools and physics and chemistry calculators. Guide in English and Burmese. Optional offline AI assistant. Similar to SPSS, JASP or Jamovi in a single page.">
+<title>Statbook</title>
+<meta name="claude:search" content="Statbook: offline statistics, guided EDA, dataset drift check, and Python/Jupyter notebook workbench in the browser. Drop or paste a CSV or Excel file to get an automatic report, then work through a six-step EDA tab (overview, quality fixes, distributions, relationships, target, findings). Run hypothesis tests, confidence intervals, regression, probability, advanced tools and physics and chemistry calculators. Guide in English and Burmese. Optional offline AI assistant. Similar to SPSS, JASP or Jamovi in a single page.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="theme-color" content="#0284c7">
+<meta name="theme-color" content="#14191f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="DataPrism">
+<meta name="apple-mobile-web-app-title" content="Statbook">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+Myanmar:wght@400;600&display=swap">
@@ -240,163 +240,147 @@ details.card>summary .muted{margin-left:8px}
 .heat th{text-transform:none}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 html{color-scheme:light dark}body{margin:0}
-/* ================= DATAPRISM MODERN ALL-DEVICE UI/UX LAYER ================= */
+/* ================= STATBOOK — CLEAN LEFT-SIDEBAR WORKBENCH UI ================= */
 :root{
-  --bg:#f4f7fb; --surface:#ffffff; --surface2:#f8fafc; --ink:#0f172a; --ink2:#475569;
-  --line:#e2e8f0; --grid:#edf2f7; --accent:#0284c7; --accent-soft:#e0f2fe; --on-accent:#ffffff;
-  --signal:#ea580c; --signal-soft:#ffedd5; --signal-ink:#9a3412;
-  --dp-ok-bg:#f0fdf4; --dp-ok-ink:#166534; --dp-ok-line:#bbf7d0;
-  --dp-warn-bg:#fffbeb; --dp-warn-ink:#92400e; --dp-warn-line:#fde68a;
-  --dp-bad-bg:#fef2f2; --dp-bad-ink:#991b1b; --dp-bad-line:#fecaca;
-  --dp-shadow:0 1px 3px rgba(15,23,42,.05),0 6px 18px rgba(15,23,42,.03);
-  --dp-shadow-sm:0 1px 2px rgba(15,23,42,.04);
+  --bg:#f6f7f9; --surface:#ffffff; --surface2:#f2f4f7; --ink:#14191f; --ink2:#556274;
+  --line:#e2e5ea; --grid:#eceff3; --accent:#0f5c73; --accent-soft:#e8f2f5; --on-accent:#ffffff;
+  --signal:#c2410c; --signal-soft:#ffedd5; --signal-ink:#9a3412;
+  --sidebar-w:252px;
 }
 :root[data-theme="dark"]{
-  --bg:#0b1220; --surface:#111b2e; --surface2:#172338; --ink:#e2e8f0; --ink2:#94a3b8;
-  --line:#24324a; --grid:#1c2940; --accent:#38bdf8; --accent-soft:#0c2d48; --on-accent:#062033;
-  --signal:#fb923c; --signal-soft:#3b1e0c; --signal-ink:#fdba74;
-  --dp-ok-bg:#052e16; --dp-ok-ink:#86efac; --dp-ok-line:#14532d;
-  --dp-warn-bg:#422006; --dp-warn-ink:#fde68a; --dp-warn-line:#713f12;
-  --dp-bad-bg:#450a0a; --dp-bad-ink:#fca5a5; --dp-bad-line:#7f1d1d;
-  --dp-shadow:0 2px 10px rgba(0,0,0,.28); --dp-shadow-sm:0 1px 3px rgba(0,0,0,.22);
+  --bg:#0e1217; --surface:#151b23; --surface2:#1b232e; --ink:#e6ebf2; --ink2:#93a1b5;
+  --line:#252e3b; --grid:#1f2733; --accent:#56b4d3; --accent-soft:#15313e; --on-accent:#0a1921;
+  --signal:#f97316; --signal-soft:#381e0e; --signal-ink:#fdba74; color-scheme:dark;
 }
-body{background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom,0px)}
-.wrap{max-width:1260px;padding-inline:clamp(12px,2.4vw,28px)}
-.dp-topbar{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-  padding:14px 0 10px;border-bottom:1px solid transparent;
+body{
+  background:var(--bg);color:var(--ink);font:14.5px/1.55 var(--body);
+  padding:0;margin:0;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom,0px);
 }
-.dp-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);margin-right:auto}
-.dp-logo{flex-shrink:0;border-radius:9px;box-shadow:0 2px 8px rgba(2,132,199,.22)}
-.dp-brand-stack{display:flex;flex-direction:column;line-height:1.15}
-.dp-brand-name{font:700 20px var(--display);letter-spacing:-.025em;display:inline-flex;align-items:center;gap:6px}
-.dp-ver{font:700 10.5px var(--mono);font-style:normal;padding:2px 6px;border-radius:999px;background:var(--accent-soft);color:var(--accent);letter-spacing:.02em}
-.dp-brand-sub{font:500 11.5px var(--body);color:var(--ink2);margin-top:1px}
-.dp-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.chip{background:var(--surface);border:1px solid var(--line);box-shadow:var(--dp-shadow-sm);font-size:12px;padding:6px 12px}
-.btn{
-  border-radius:9px;padding:8px 14px;font-weight:600;transition:all .15s ease;
-  box-shadow:var(--dp-shadow-sm);
-}
-.btn:hover:not(:disabled){transform:translateY(-1px);border-color:var(--accent)}
-.btn.primary{box-shadow:0 2px 8px rgba(2,132,199,.22)}
-.btn.dp-theme-btn{background:var(--surface2);color:var(--ink2);font-size:12.5px;padding:7px 11px}
+.app-shell{display:flex;min-height:100vh}
 
-/* Modern Pill Tab Strip */
-.tabs{
-  background:color-mix(in srgb,var(--bg) 88%,transparent);
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  padding:8px 2px;gap:6px;border-bottom:1px solid var(--line);
-  -webkit-overflow-scrolling:touch;scrollbar-width:none;
+/* Fixed Left Sidebar (v5 layout, flat editorial finish) */
+.sidebar{
+  width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--line);
+  position:fixed;top:0;bottom:0;left:0;z-index:40;
+  display:flex;flex-direction:column;padding:16px 12px 14px;gap:12px;
+  overflow-y:auto;scrollbar-width:thin;
 }
-.tabs::-webkit-scrollbar{display:none}
-.tabs button{
-  border-radius:999px;border:1px solid transparent;border-bottom:1px solid transparent;
-  padding:8px 14px;font-size:13.5px;font-weight:500;color:var(--ink2);
-  transition:all .15s ease;
+.sb-head{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 4px}
+.sb-brand{
+  display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);
+  font:700 18px var(--display);letter-spacing:-.025em;
 }
-.tabs button:hover{background:var(--surface);color:var(--ink);border-color:var(--line)}
-.tabs button.on{
-  background:var(--accent);color:var(--on-accent);border-color:var(--accent);
-  font-weight:600;box-shadow:0 2px 8px rgba(2,132,199,.24);
+.sb-close{
+  display:none;border:1px solid var(--line);background:var(--surface2);color:var(--ink);
+  width:32px;height:32px;border-radius:6px;font-size:20px;line-height:1;cursor:pointer;
 }
-.tabs button[data-t="studio"]:not(.on){
+
+.sb-ds{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:10px 11px;display:flex;flex-direction:column;gap:3px;
+}
+.sb-ds-lbl{font:600 10.5px var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--ink2)}
+.sb-ds-name{font:600 13px var(--body);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-ds-meta{font:11.5px var(--mono);color:var(--ink2)}
+.sb-ds-act{display:flex;gap:6px;margin-top:8px}
+.sb-ds-act .btn{flex:1;padding:6px 8px;font-size:12.5px;text-align:center}
+
+/* Grouped Vertical Navigation */
+.tabs.sb-nav{
+  position:static;background:transparent;border:0;overflow:visible;
+  display:flex;flex-direction:column;gap:2px;flex:1;padding:0;
+}
+.sb-grp{
+  font:600 10.5px var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--ink2);
+  padding:10px 8px 3px;margin-top:2px;
+}
+.sb-grp:first-child{padding-top:2px;margin-top:0}
+.tabs.sb-nav button{
+  width:100%;text-align:left;padding:7px 10px;border:0;border-left:2px solid transparent;
+  border-radius:6px;font:500 13.5px var(--body);color:var(--ink2);background:transparent;
+  cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.tabs.sb-nav button:hover{background:var(--surface2);color:var(--ink)}
+.tabs.sb-nav button.on{
   background:var(--accent-soft);color:var(--accent);font-weight:600;
+  border-left-color:var(--accent);border-bottom-color:transparent;
 }
 
-/* Cards & Surfaces */
+.sb-foot{
+  border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px;
+}
+.sb-util{
+  width:100%;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  font-size:12.5px;padding:7px 10px;background:var(--surface2);color:var(--ink2);
+}
+
+/* Main Content Area */
+.main-col{flex:1;margin-left:var(--sidebar-w);min-width:0;padding:24px clamp(16px,2.8vw,36px) 56px}
+.wrap{max-width:1100px;margin:0 auto;padding:0}
+.panel{padding-top:0;gap:16px}
+.ph{padding-bottom:6px;border-bottom:1px solid var(--line)}
+.ph h2{font-size:23px;font-weight:700;letter-spacing:-.02em}
+.ph p{font-size:13.5px;color:var(--ink2);margin-top:3px}
+
+/* Flat Crisp Cards & Controls (No heavy shadows, no glow) */
 .card{
-  border-radius:14px;border:1px solid var(--line);padding:18px;
-  box-shadow:var(--dp-shadow);transition:border-color .15s ease;
+  background:var(--surface);border:1px solid var(--line);border-radius:8px;
+  padding:16px 18px;box-shadow:none;
 }
-.ph h2{font-size:25px;letter-spacing:-.025em}
-.eda-nav{top:calc(env(safe-area-inset-top,0px) + 52px)}
+.btn{
+  border-radius:6px;padding:7px 13px;font:500 13.5px var(--body);
+  border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  transition:background .12s,border-color .12s;
+}
+.btn:hover:not(:disabled){background:var(--surface2);border-color:var(--ink2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.btn.primary:hover:not(:disabled){opacity:.92;background:var(--accent);border-color:var(--accent)}
+.eda-nav{
+  top:env(safe-area-inset-top,0px);padding:8px 0;background:var(--bg);
+  border-bottom:1px solid var(--line);margin-top:-6px;
+}
+.eda-nav button{border-radius:6px;padding:6px 12px;font-size:13px}
+.sb-code{
+  background:#11161d;color:#dce3ec;padding:12px 14px;border-radius:6px;
+  overflow-x:auto;font:12px/1.55 var(--mono);max-height:420px;border:1px solid #222a35;
+}
 
-/* Studio & ML Tab Components */
-.st-nav{
-  position:sticky;top:calc(env(safe-area-inset-top,0px) + 52px);z-index:15;
-  display:flex;gap:6px;overflow-x:auto;padding:8px 0;background:var(--bg);
-  -webkit-overflow-scrolling:touch;scrollbar-width:none;
-}
-.st-nav::-webkit-scrollbar{display:none}
-.st-nav button{
-  flex:none;font:600 13px var(--body);color:var(--ink2);background:var(--surface);
-  border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;white-space:nowrap;
-  transition:all .14s ease;
-}
-.st-nav button:hover{border-color:var(--accent);color:var(--ink)}
-.st-nav button.on{background:var(--ink);border-color:var(--ink);color:var(--surface)}
-.st-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.st-kpi{
-  background:var(--surface);border:1px solid var(--line);border-radius:12px;
-  padding:14px 16px;box-shadow:var(--dp-shadow-sm);
-}
-.st-kpi small{display:block;font:700 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
-.st-kpi strong{display:block;font:700 24px var(--display);margin-top:4px;letter-spacing:-.02em}
-.st-kpi span{display:block;font-size:12px;color:var(--ink2);margin-top:2px}
-.st-bar{height:7px;border-radius:999px;background:var(--surface2);margin-top:8px;overflow:hidden}
-.st-bar-fill{height:100%;border-radius:999px;transition:width .35s ease}
-.st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
-.st-tile{
-  background:var(--surface2);border:1px solid var(--line);border-radius:11px;
-  padding:12px 14px;display:flex;flex-direction:column;gap:4px;
-}
-.st-tile small{font:700 10.5px var(--body);text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
-.st-tile strong{font-size:14px;color:var(--ink)}
-.st-tile span{font-size:12.5px;color:var(--ink2)}
-.st-qcard{
-  background:var(--surface2);border:1px solid var(--line);border-radius:11px;
-  padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
-}
-.st-qcard p{font-weight:600;font-size:13.5px;color:var(--ink)}
-.st-qcard small{display:block;font-size:12px;color:var(--ink2);margin-top:2px}
-.st-alert{padding:10px 14px;border-radius:10px;font-size:13px;border:1px solid var(--line);background:var(--surface2)}
-.st-alert.ok{background:var(--dp-ok-bg);border-color:var(--dp-ok-line);color:var(--dp-ok-ink)}
-.st-alert.warn{background:var(--dp-warn-bg);border-color:var(--dp-warn-line);color:var(--dp-warn-ink)}
-.st-alert.bad{background:var(--dp-bad-bg);border-color:var(--dp-bad-line);color:var(--dp-bad-ink)}
-.st-badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font:600 11.5px var(--body);background:var(--surface2);color:var(--ink2)}
-.st-badge.ok{background:var(--dp-ok-bg);color:var(--dp-ok-ink)}
-.st-badge.warn{background:var(--dp-warn-bg);color:var(--dp-warn-ink)}
-.st-badge.bad{background:var(--dp-bad-bg);color:var(--dp-bad-ink)}
-.st-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.st-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.st-chip{
-  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
-  background:var(--accent-soft);color:var(--accent);font:600 12px var(--body);
-}
-.st-chip button{border:0;background:none;color:inherit;font-weight:700;cursor:pointer;font-size:14px;line-height:1;padding:0 2px}
-.st-code{
-  background:#0f172a;color:#e2e8f0;padding:14px 16px;border-radius:11px;
-  overflow-x:auto;font:12.5px/1.6 var(--mono);max-height:500px;margin:0;
-  border:1px solid #1e293b;
-}
-.st-drop{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
-  border:2px dashed var(--line);border-radius:12px;padding:20px;text-align:center;
-  cursor:pointer;background:var(--surface2);position:relative;transition:border-color .15s;
-}
-.st-drop:hover{border-color:var(--accent)}
-.st-drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+/* Mobile Header + Slide-Out Drawer */
+.m-bar{display:none}
+.sb-backdrop{position:fixed;inset:0;z-index:35;background:rgba(10,14,20,.45)}
 
-/* All-Device Mobile & Tablet Ergonomics */
-@media (max-width:720px){
-  .dp-topbar{padding:10px 0 8px;gap:8px}
-  .dp-brand-name{font-size:18px}
-  .dp-brand-sub{font-size:11px}
-  .dp-actions{width:100%;gap:6px}
-  .dp-actions .chip{width:100%;order:10;text-align:center}
-  .dp-actions .btn{flex:1 1 auto;min-height:42px;display:inline-flex;align-items:center;justify-content:center;padding:8px 10px;font-size:13px}
-  .dp-actions .dp-theme-btn{flex:0 0 auto}
-  .tabs button,.st-nav button,.eda-nav button{min-height:40px;padding:8px 13px}
-  .card{padding:14px;border-radius:12px}
-  .ph h2{font-size:21px}
-  input[type=text],select,textarea{min-height:42px;font-size:16px}
-  .st-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .st-kpi strong{font-size:20px}
+@media (max-width:900px){
+  .m-bar{
+    display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:30;
+    background:var(--surface);border-bottom:1px solid var(--line);
+    padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top,0px));
+  }
+  .m-menu{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:40px;height:40px;border-radius:6px;border:1px solid var(--line);
+    background:var(--surface);color:var(--ink);cursor:pointer;flex-shrink:0;
+  }
+  .m-brand{
+    display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);
+    font:700 17px var(--display);letter-spacing:-.02em;margin-right:auto;
+  }
+  .m-open{padding:7px 12px;font-size:13px;min-height:38px;display:inline-flex;align-items:center}
+  .sidebar{
+    transform:translateX(-100%);transition:transform .2s ease;
+    width:min(280px,84vw);box-shadow:0 8px 30px rgba(0,0,0,.22);
+  }
+  .sidebar.open{transform:translateX(0)}
+  .sb-close{display:inline-grid;place-items:center}
+  .main-col{margin-left:0;padding:16px 14px 48px}
+  .eda-nav{top:56px}
+  .tabs.sb-nav button,.btn{min-height:40px}
+  input[type=text],select,textarea{font-size:16px;min-height:40px}
 }
-@media (max-width:420px){
-  .st-kpis{grid-template-columns:1fr}
-  .st-qcard{flex-direction:column;align-items:stretch}
+@media print{
+  .sidebar,.m-bar,.sb-backdrop,.foot,#toast,#dropAll,#txtDlg,.btn{display:none!important}
+  .main-col{margin-left:0!important;padding:0!important}
+  body{background:#fff}
 }
 
 </style>
@@ -406,50 +390,66 @@ body{background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;pa
 
 
 
-<div class="wrap">
-  <header class="top dp-topbar">
-    <a class="brand dp-brand" href="#report" aria-label="DataPrism">
-      <svg class="dp-logo" width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
-        <defs><linearGradient id="dpG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs>
-        <rect width="36" height="36" rx="9" fill="url(#dpG)"/>
-        <polygon points="18,6 30,28 6,28" fill="#ffffff" fill-opacity="0.14" stroke="#bae6fd" stroke-opacity="0.55" stroke-width="1.2"/>
-        <rect x="9.5" y="20" width="3.5" height="6.5" rx="1" fill="#bae6fd"/>
-        <rect x="14.5" y="15.5" width="3.5" height="11" rx="1" fill="#7dd3fc"/>
-        <rect x="19.5" y="11.5" width="3.5" height="15" rx="1" fill="#ffffff"/>
-        <rect x="24.5" y="17.5" width="3.5" height="9" rx="1" fill="#2dd4bf"/>
-        <path d="M7 24 C12 24 14 9 19 9 S24 23 29 23" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round"/>
-      </svg>
-      <span class="dp-brand-stack">
-        <span class="dp-brand-name">DataPrism</span>
-        <span class="dp-brand-sub">Offline EDA · Stats · ML Studio</span>
-      </span>
-    </a>
-    <div class="dp-actions">
-      <span class="chip" id="dsChip">loading…</span>
-      <label class="btn primary filebtn">Open file<input type="file" aria-label="Open a CSV or Excel file"></label>
-      <button class="btn" id="pasteBtn" type="button">Paste CSV</button>
-      <button class="btn dp-theme-btn" id="themeBtn" type="button" title="Toggle Light / Dark theme" aria-label="Toggle theme">☀ Day</button>
-      <button class="btn" id="installBtn" type="button" hidden>Install app</button>
+<header class="m-bar">
+  <button class="m-menu" id="sb-menu-btn" type="button" aria-label="Open navigation" aria-controls="sb-side" aria-expanded="false">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+  <a class="m-brand" href="#report">
+    <svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="var(--ink)"/><rect x="5" y="16" width="3.5" height="7" rx=".7" fill="#94a3b8"/><rect x="10" y="11.5" width="3.5" height="11.5" rx=".7" fill="#cbd5e1"/><rect x="15" y="7.5" width="3.5" height="15.5" rx=".7" fill="#ffffff"/><rect x="20" y="13.5" width="3.5" height="9.5" rx=".7" fill="#56b4d3"/><path d="M4 21 C9 21 11 7 15.5 7 S21 20 24.5 20" fill="none" stroke="#d9480f" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>Statbook</span>
+  </a>
+  <label class="btn primary filebtn m-open">Open<input type="file" aria-label="Open a CSV or Excel file"></label>
+</header>
+<div class="sb-backdrop" id="sb-backdrop" hidden></div>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sb-side" aria-label="Workbench navigation">
+    <div class="sb-head">
+      <a class="sb-brand" href="#report" aria-label="Statbook">
+        <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="var(--ink)"/><rect x="5" y="16" width="3.5" height="7" rx=".7" fill="#94a3b8"/><rect x="10" y="11.5" width="3.5" height="11.5" rx=".7" fill="#cbd5e1"/><rect x="15" y="7.5" width="3.5" height="15.5" rx=".7" fill="#ffffff"/><rect x="20" y="13.5" width="3.5" height="9.5" rx=".7" fill="#56b4d3"/><path d="M4 21 C9 21 11 7 15.5 7 S21 20 24.5 20" fill="none" stroke="#d9480f" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>Statbook</span>
+      </a>
+      <button class="sb-close" id="sb-close-btn" type="button" aria-label="Close navigation">&times;</button>
     </div>
-  </header>
-  <nav class="tabs" id="tabs" role="tablist" aria-label="Sections"></nav>
-  <main>
-    <section class="panel" id="p-guide" hidden></section>
-    <section class="panel" id="p-report" hidden></section>
-    <section class="panel" id="p-data" hidden></section>
-    <section class="panel" id="p-explore" hidden></section>
-    <section class="panel" id="p-charts" hidden></section>
-    <section class="panel" id="p-prob" hidden></section>
-    <section class="panel" id="p-tests" hidden></section>
-    <section class="panel" id="p-ci" hidden></section>
-    <section class="panel" id="p-reg" hidden></section>
-    <section class="panel" id="p-adv" hidden></section>
-    <section class="panel" id="p-eda" hidden></section>
-    <section class="panel" id="p-studio" hidden></section>
-    <section class="panel" id="p-ai" hidden></section>
-    <section class="panel" id="p-sci" hidden></section>
-  </main>
-  <p class="foot">DataPrism Studio · 100% offline in your browser — your data never leaves your device. Results are for learning and quick analysis; check assumptions before drawing conclusions.</p>
+
+    <div class="sb-ds">
+      <div class="sb-ds-lbl">Dataset</div>
+      <div class="sb-ds-name" id="dsChip" title="Active dataset">loading…</div>
+      <div class="sb-ds-meta" id="sb-ds-meta"></div>
+      <div class="sb-ds-act">
+        <label class="btn primary filebtn">Open file<input type="file" aria-label="Open a CSV or Excel file"></label>
+        <button class="btn" id="pasteBtn" type="button">Paste</button>
+      </div>
+    </div>
+
+    <nav class="tabs sb-nav" id="tabs" role="tablist" aria-label="Sections"></nav>
+
+    <div class="sb-foot">
+      <button class="btn sb-util" id="sb-theme-btn" type="button" aria-label="Toggle color theme">Dark mode</button>
+      <button class="btn sb-util" id="installBtn" type="button" hidden>Install app</button>
+    </div>
+  </aside>
+
+  <div class="main-col">
+    <div class="wrap">
+      <main>
+        <section class="panel" id="p-guide" hidden></section>
+        <section class="panel" id="p-report" hidden></section>
+        <section class="panel" id="p-data" hidden></section>
+        <section class="panel" id="p-explore" hidden></section>
+        <section class="panel" id="p-charts" hidden></section>
+        <section class="panel" id="p-prob" hidden></section>
+        <section class="panel" id="p-tests" hidden></section>
+        <section class="panel" id="p-ci" hidden></section>
+        <section class="panel" id="p-reg" hidden></section>
+        <section class="panel" id="p-adv" hidden></section>
+        <section class="panel" id="p-eda" hidden></section>
+        <section class="panel" id="p-ai" hidden></section>
+        <section class="panel" id="p-sci" hidden></section>
+      </main>
+      <p class="foot">Runs locally in your browser. Data is never uploaded. Verify assumptions before publishing conclusions.</p>
+    </div>
+  </div>
 </div>
 <div id="dropAll" hidden><div>Drop a CSV or Excel file to analyze it</div></div>
 <div id="toast" role="status" hidden></div>
@@ -986,7 +986,7 @@ function tbl(head,rows,cls){
   return `<div class="tw"><table class="tbl ${cls||''}"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>typeof c==='object'&&c!==null?`<td class="${c.c||''}">${c.h}</td>`:`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>{t.hidden=true;},3600);}
-function chipUpdate(){$('#dsChip').textContent=DS?`${DS.name} · ${DS.n} rows × ${DS.cols.length} cols`:'no data';}
+function chipUpdate(){const c=$('#dsChip'),m=$('#sb-ds-meta');if(c){c.textContent=DS?DS.name:'No dataset';c.title=DS?DS.name:'';}if(m)m.textContent=DS?`${DS.n.toLocaleString()} rows × ${DS.cols.length} cols`:'Open CSV, TSV, or Excel';}
 function header(title,desc){return `<div class="ph"><h2>${title}</h2><p>${desc}</p></div>`;}
 const alphaOpts=[[0.1,'α = 0.10'],[0.05,'α = 0.05'],[0.01,'α = 0.01'],[0.001,'α = 0.001']];
 const lvlOpts=[[0.9,'90%'],[0.95,'95%'],[0.99,'99%']];
@@ -1007,8 +1007,8 @@ function sampleCSV(){
 }
 
 /* ================= TABS ================= */
-const TABS=[['guide','How to use'],['report','Auto report'],['data','Data'],['eda','EDA'],['studio','Studio & ML'],['explore','Explore'],['charts','Charts'],['prob','Probability'],['tests','Hypothesis tests'],['ci','Confidence intervals'],['reg','Regression'],['adv','Advanced'],['ai','AI assistant'],['sci','Physics & Chemistry']];
-const DATA_PANELS=['report','data','eda','studio','explore','charts','tests','ci','reg','adv'];
+const TABS=[['guide','How to use'],['report','Auto report'],['data','Data'],['eda','EDA'],['explore','Explore'],['charts','Charts'],['prob','Probability'],['tests','Hypothesis tests'],['ci','Confidence intervals'],['reg','Regression'],['adv','Advanced'],['ai','AI assistant'],['sci','Physics & Chemistry']];
+const DATA_PANELS=['report','data','eda','explore','charts','tests','ci','reg','adv'];
 let cur='report';
 const BUILD={};
 function showTab(id,push){
@@ -1022,7 +1022,7 @@ function showTab(id,push){
 }
 function loadText(name,text,quiet){
   let d;try{d=buildDataset(name,text);}catch(e){toast(e.message);return;}
-  d.src=text;d.log=(d.pre||[]).slice();DS=d;UNDO.length=0;EDA_ST=edaFresh();EDA_M=null;if(typeof stReset==='function')stReset();chipUpdate();
+  d.src=text;d.log=(d.pre||[]).slice();DS=d;UNDO.length=0;EDA_ST=edaFresh();EDA_M=null;chipUpdate();
   DATA_PANELS.forEach(id=>{delete $('#p-'+id).dataset.ready;});
   showTab('report',!quiet);
   if(!quiet)toast(`Loaded ${name}: ${DS.n} rows × ${DS.cols.length} columns.`+(DS.pre&&DS.pre.length?' '+DS.pre[0]:''));
@@ -1738,7 +1738,7 @@ function wireCalcs(root){
 }
 
 /* ================= PANEL BUILDERS ================= */
-const TF={log:['Natural log',v=>v>0?Math.log(v):null],log10:['Log base 10',v=>v>0?Math.log10(v):null],sqrt:['Square root',v=>v>=0?Math.sqrt(v):null],sq:['Square',v=>v*v],recip:['Reciprocal (1/x)',v=>v!==0?1/v:null],z:['Standardize (z-score)'],mm:['Scale to 0–1'],center:['Center (subtract mean)'],rank:['Rank (1 = smallest)']};
+const TF={log:['Natural log',v=>v>0?Math.log(v):null],log1p:['log(1 + x) (keeps zeros)',v=>v>-1?Math.log1p(v):null],log10:['Log base 10',v=>v>0?Math.log10(v):null],sqrt:['Square root',v=>v>=0?Math.sqrt(v):null],sq:['Square',v=>v*v],recip:['Reciprocal (1/x)',v=>v!==0?1/v:null],z:['Standardize (z-score)'],mm:['Scale to 0–1'],center:['Center (subtract mean)'],rank:['Rank (1 = smallest)']};
 function addColumn(name,vals){
   let nm=name,k=2;while(DS.cols.some(c=>c.name===nm))nm=`${name}_${k++}`;
   const raw=vals.map(v=>(v===null||!isFinite(v))?'':String(+v.toPrecision(10)));
@@ -2043,10 +2043,11 @@ const PREP=[
     const nm=addColumn(`${op}_${DS.cols[i].name}`,out);return `Added column ${nm} (${TF[op][0].toLowerCase()} of ${DS.cols[i].name}).`;
   }},
  {id:'recode',name:'Make groups from a number',desc:'Turn a numeric column into a category column, for example age bands or high/low.',
-  fields:[{id:'c',t:'num',l:'Numeric column'},{id:'m',t:'sel',l:'Split into',o:[['med','Two groups at the median (low / high)'],['q','Four groups by quartile (Q1–Q4)'],['cut','Two groups at a value I type']]},{id:'v',t:'text',l:'Cut value (only for “a value I type”)'}],
+  fields:[{id:'c',t:'num',l:'Numeric column'},{id:'m',t:'sel',l:'Split into',o:[['med','Two groups at the median (low / high)'],['ter','Three groups (Low / Medium / High)'],['q','Four groups by quartile (Q1–Q4)'],['cut','Two groups at a value I type']]},{id:'v',t:'text',l:'Cut value (only for “a value I type”)'}],
   apply(v){
     const i=v.c,src=DS.cols[i].num,nn=numVals(i),d=describe(nn);need(nn.length>=4,'Need at least 4 numeric values.');let f,cut;
     if(v.m==='med'){cut=d.median;f=x=>x<=cut?'low':'high';}
+    else if(v.m==='ter'){const t1=quantile(d.sorted,1/3),t2=quantile(d.sorted,2/3);f=x=>x<=t1?'Low':x<=t2?'Medium':'High';}
     else if(v.m==='q'){f=x=>x<=d.q1?'Q1':x<=d.median?'Q2':x<=d.q3?'Q3':'Q4';}
     else{cut=parseNum(String(v.v),DS.delim);need(cut!==null,'Type a number to cut at.');f=x=>x<=cut?'low':'high';}
     const out=src.map(x=>x===null?'':f(x)),nm0=`${v.m==='q'?'quartile':'group'}_${DS.cols[i].name}`;
@@ -3500,6 +3501,17 @@ PREP.push(
     const got=out.filter(x=>x!==null).length;need(got>0,'No numbers were found in that column.');const nm=addColumn(`num_${DS.cols[j].name}`,out);
     return `Added ${nm}: the first number in each ${DS.cols[j].name} cell (${got} found).`;
   }},
+ {id:'numpair',name:'Compute ratio or difference (A / B, A − B)',desc:'Create a new numeric column from two existing numeric columns.',
+  fields:[{id:'a',t:'num',l:'Column A'},{id:'b',t:'num',l:'Column B'},{id:'op',t:'sel',l:'Operation',o:[['ratio','Ratio (A / B)'],['diff','Difference (A − B)'],['sum','Sum (A + B)'],['prod','Product (A × B)']]}],
+  apply(v){
+    need(v.a!==v.b,'Pick two different numeric columns.');
+    const A=DS.cols[v.a].num,B=DS.cols[v.b].num;
+    const out=A.map((a,i)=>{const b=B[i];if(a===null||b===null)return null;if(v.op==='ratio')return b!==0?a/b:null;if(v.op==='diff')return a-b;if(v.op==='sum')return a+b;return a*b;});
+    need(out.some(x=>x!==null),'No complete numeric pairs could be computed.');
+    const tag={ratio:'per',diff:'minus',sum:'plus',prod:'times'}[v.op];
+    const nm=addColumn(`${DS.cols[v.a].name}_${tag}_${DS.cols[v.b].name}`,out);
+    return `Added column ${nm} (${DS.cols[v.a].name} ${tag} ${DS.cols[v.b].name}).`;
+  }},
  {id:'combine',name:'Combine two columns into one group',desc:'Join two category columns, for example sex and treatment, into one column such as “F · drug”.',
   fields:[{id:'a',t:'any',l:'First column'},{id:'b',t:'any',l:'Second column'}],
   apply(v){
@@ -3793,7 +3805,7 @@ function edaMissPairs(M,minMiss){
 }
 
 /* ================= EDA: data model, extra cleaning steps, issue finder ================= */
-const edaFresh=()=>({stage:'overview',notes:'',hide:[],target:null,grp:null,filter:'all',shown:12,pair:null,tpair:null,outCol:null,maxc:18,sort:'file'});
+const edaFresh=()=>({stage:'overview',notes:'',hide:[],target:null,grp:null,filter:'all',shown:12,pair:null,tpair:null,outCol:null,maxc:18,sort:'file',colab:false,drift:null,driftName:''});
 let EDA_ST=edaFresh(),EDA_M=null,EDA_FIX=new Map(),EDA_FN=0;
 const edaPct=x=>{const v=x*100;return v===0?'0%':(v<10?v.toFixed(1):v.toFixed(0))+'%';};
 const edaIsId=c=>c.type==='cat'&&(DS.n-c.missing)>=20&&c.uniq>=.9*(DS.n-c.missing);
@@ -3985,7 +3997,7 @@ function edaIssues(M){
 }
 
 /* ================= EDA: the six stages ================= */
-const EDA_STAGES=[['overview','Overview'],['quality','Quality'],['dist','Distributions'],['rel','Relationships'],['target','Target'],['find','Findings']];
+const EDA_STAGES=[['overview','Overview'],['quality','Quality'],['dist','Distributions'],['rel','Relationships'],['target','Target'],['find','Findings'],['drift','Drift']];
 const edaPlain=s=>String(s).replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
 const edaTy=p=>p.type==='num'?'<span class="ty">#</span>':'<span class="ty">Aa</span>';
 const edaVec=i=>({type:DS.cols[i].type,v:DS.cols[i].type==='num'?DS.cols[i].num:DS.cols[i].cat});
@@ -4303,10 +4315,139 @@ function edaVFind(){
     return `<h4 class="eda-sub">${st}</h4>`+l.map(f=>`<label class="eda-find"><input type="checkbox" data-eda-hide="${esc(f.key)}"${EDA_ST.hide.includes(f.key)?'':' checked'}><span><span class="pill sv-${f.sev}">${sevT[f.sev]}</span> ${esc(f.text)}</span></label>`).join('');}).join('');
   return `<div class="card"><h3>Findings</h3><p class="muted" style="margin-top:4px">Everything the earlier steps found, in plain words. Untick what you do not want in the report, add your own notes, then copy or save it.</p><div style="margin-top:8px">${list}</div></div>
    <div class="card"><h3>Your notes</h3><label class="fld" style="margin-top:8px"><span class="lbl">Decisions, questions, what to do next</span><textarea id="eda-notes" rows="5" placeholder="For example: income is right-skewed, use log. Ask the client what 999 means in age.">${esc(EDA_ST.notes)}</textarea></label></div>
-   <div class="card"><h3>Take it with you</h3><p class="muted" style="margin-top:4px">The report has the column table, the ticked findings, the strongest relationships, the cleaning steps and your notes.</p>
-   <div class="eda-fixes" style="margin-top:10px">${edaBtn('Copy as Markdown','data-eda-act="copy-md"','primary')}${edaBtn('Save .md','data-eda-act="save-md"')}${edaBtn('Save .html','data-eda-act="save-html"')}${edaBtn('Report with charts (Auto report)','data-eda-stage="__report"')}</div></div>`;
+   <div class="card"><h3>Take it with you</h3><p class="muted" style="margin-top:4px">The report includes the column table, ticked findings, strongest relationships, cleaning log, and your notes.</p>
+   <div class="eda-fixes" style="margin-top:10px">${edaBtn('Copy as Markdown','data-eda-act="copy-md"','primary')}${edaBtn('Save .md','data-eda-act="save-md"')}${edaBtn('Save .html','data-eda-act="save-html"')}${edaBtn('Report with charts (Auto report)','data-eda-stage="__report"')}</div></div>
+   ${edaPyExportCard()}`;
 }
-const EDA_VIEW={overview:edaVOverview,quality:edaVQuality,dist:edaVDist,rel:edaVRel,target:edaVTarget,find:edaVFind};
+
+/* ---------- EDA extensions: Python / Jupyter export & Dataset Drift check ---------- */
+function edaKs2(a,b){
+  const n1=a.length,n2=b.length;if(n1<2||n2<2)return null;
+  const s1=a.slice().sort((x,y)=>x-y),s2=b.slice().sort((x,y)=>x-y);
+  let i=0,j=0,d=0;
+  while(i<n1&&j<n2){if(s1[i]<=s2[j])i++;else j++;const df=Math.abs(i/n1-j/n2);if(df>d)d=df;}
+  const en=Math.sqrt((n1*n2)/(n1+n2)),lam=(en+0.12+0.11/en)*d;let sum=0;
+  for(let k=1;k<=100;k++){const term=2*((k%2===1?1:-1)*Math.exp(-2*k*k*lam*lam));sum+=term;if(Math.abs(term)<1e-10)break;}
+  return {d,p:clamp(sum,0,1)};
+}
+function edaDriftBarSVG(rows,w){
+  const padL=122,padR=54,padT=10,padB=16,rowH=26,h=Math.max(90,padT+padB+rows.length*rowH),iw=Math.max(80,w-padL-padR);
+  let s=`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Distribution shift magnitude">`;
+  rows.forEach((r,i)=>{
+    const y=padT+i*rowH,bw=Math.max(2,clamp(r.mag,0,1)*iw),lbl=r.name.length>16?r.name.slice(0,15)+'…':r.name;
+    s+=`<text x="${padL-8}" y="${y+16}" text-anchor="end">${esc(lbl)}</text>`;
+    s+=`<rect x="${padL}" y="${y+5}" width="${bw.toFixed(1)}" height="15" rx="2" fill="${r.drifted?'var(--signal)':'var(--accent)'}" opacity="${r.drifted?.85:.55}"/>`;
+    s+=`<text x="${(padL+bw+6).toFixed(1)}" y="${y+16}">${r.mag.toFixed(2)}</text>`;
+  });
+  return s+'</svg>';
+}
+function edaRunDrift(f){
+  const runText=text=>{
+    try{
+      const comp=buildDataset(f.name,text),cmap=new Map(comp.cols.map(c=>[c.name,c])),out=[];
+      DS.cols.forEach(bc=>{
+        const cc=cmap.get(bc.name);if(!cc)return;
+        if(bc.type==='num'&&cc.type==='num'){
+          const a=bc.num.filter(v=>v!==null),b=cc.num.filter(v=>v!==null),ks=edaKs2(a,b);
+          const ma=a.length?mean(a):NaN,mb=b.length?mean(b):NaN,pct=(isFinite(ma)&&ma!==0)?((mb-ma)/Math.abs(ma))*100:NaN;
+          out.push({name:bc.name,type:'Numeric',test:'KS 2-sample',stat:ks?`D = ${ks.d.toFixed(3)}`:'—',mag:ks?ks.d:0,p:ks?ks.p:null,
+            shift:`${fmt(ma,3)} → ${fmt(mb,3)}${isFinite(pct)?` (${pct>=0?'+':''}${pct.toFixed(1)}%)`:''}`,drifted:!!(ks&&ks.p<0.05)});
+        }else if(bc.type!=='num'&&!edaIsId(bc)&&bc.uniq<=30){
+          const a=bc.cat.filter(v=>v!==null),b=cc.cat.filter(v=>v!==null);
+          const lv=Array.from(new Set([...a,...b]));
+          if(lv.length>=2&&lv.length<=30){
+            const t=lv.map(l=>[a.filter(x=>x===l).length,b.filter(x=>x===l).length]);
+            const cr=edaCramer(t);
+            const topOf=arr=>{const m=new Map();arr.forEach(v=>m.set(v,(m.get(v)||0)+1));const e=[...m.entries()].sort((x,y)=>y[1]-x[1]);return e[0]?e[0][0]:'—';};
+            out.push({name:bc.name,type:'Category',test:'Chi-square',stat:cr?`χ² = ${cr.x2.toFixed(2)}`:'—',mag:cr?cr.Vc:0,p:cr?cr.p:null,
+              shift:`Top: ${topOf(a)} → ${topOf(b)}`,drifted:!!(cr&&cr.p<0.05)});
+          }
+        }
+      });
+      EDA_ST.driftName=f.name;EDA_ST.drift={n:comp.n,rows:out};
+      toast(`Compared against ${f.name} (${out.length} shared columns).`);edaRender();
+    }catch(err){toast(err.message||'Could not read that file.');}
+  };
+  if(/\.(xlsx|xls|xlsm|xlsb|ods)$/i.test(f.name)){
+    const runX=()=>{const fr=new FileReader();fr.onload=()=>{try{const wb=window.XLSX.read(new Uint8Array(fr.result),{type:'array',cellDates:true});runText(window.XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]],{FS:',',blankrows:false,rawNumbers:true}));}catch(e){toast('Could not read that Excel file.');}};fr.readAsArrayBuffer(f);};
+    if(window.XLSX)runX();else{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=runX;s.onerror=()=>toast('Excel reader needs internet. Save comparison sheet as CSV.');document.head.appendChild(s);}
+  }else{const fr=new FileReader();fr.onload=()=>{const d=decodeBuf(fr.result);runText(d.text);};fr.readAsArrayBuffer(f);}
+}
+function edaVDrift(){
+  const dr=EDA_ST.drift,nDr=dr?dr.rows.filter(r=>r.drifted).length:0;
+  return `<div class="card"><h3>Compare with another dataset (Drift)</h3><p class="muted" style="margin-top:4px">Load a second CSV, TSV or Excel file (for example a test split or next month’s data) to check whether shared columns shifted. Uses two-sample KS for numbers and chi-square for categories.</p>
+    <div style="margin-top:12px"><label class="drop"><b>Choose or drop a comparison file</b><br><span class="muted">Base: ${esc(DS.name)} (${DS.n} rows)</span><input type="file" id="eda-drift-file" data-local="1" accept=".csv,.tsv,.txt,.xlsx,.xls"></label></div>
+    ${dr?`<div class="eda-verdict${nDr?' bad':''}" style="margin-top:12px">${nDr?`<b>${nDr} of ${dr.rows.length} shared column${dr.rows.length>1?'s':''} shifted</b> (p < 0.05) between ${esc(DS.name)} and ${esc(EDA_ST.driftName)} (${dr.n} rows).`:`No statistically significant shift across ${dr.rows.length} shared columns against ${esc(EDA_ST.driftName)} (${dr.n} rows).`}</div><div class="eda-fixes" style="margin-top:10px">${edaBtn('Clear comparison','data-eda-act="drift-clear"')}</div>`:''}</div>
+    ${dr&&dr.rows.length?`<div class="card"><h3>Shift magnitude (KS D / Cramér’s V)</h3><p class="muted" style="margin-top:4px">Orange = p < 0.05</p>${chart(w=>edaDriftBarSVG(dr.rows.slice().sort((a,b)=>b.mag-a.mag).slice(0,16),w))}</div>
+    <div class="card"><h3>Column comparison</h3>${tbl(['Column','Type','Test','Statistic','p','Shift','Status'],dr.rows.map(r=>[esc(r.name),r.type,r.test,r.stat,{h:fmtP(r.p),c:r.drifted?'s':''},esc(r.shift),r.drifted?'<span class="pill warn">Shifted</span>':'<span class="pill">Stable</span>']))}</div>`:''}`;
+}
+function edaPyBlueprint(){
+  const q=s=>JSON.stringify(s),nc=numCols(),nNames=nc.map(colName);
+  const cNames=DS.cols.filter(c=>c.type!=='num'&&c.uniq>1&&!edaIsId(c)&&c.uniq<=30).map(c=>c.name);
+  const consts=DS.cols.filter(c=>c.uniq<=1).map(c=>c.name);
+  const tIdx=edaTarget(),tCol=(tIdx!==null&&DS.cols[tIdx])?DS.cols[tIdx]:null;
+  const bp=[{type:'markdown',source:[`# Exploratory Data Analysis: \`${DS.name}\``,`- Rows: ${DS.n} | Columns: ${DS.cols.length}`,`- Numeric: ${nNames.join(', ')||'None'}`,`- Categorical: ${cNames.join(', ')||'None'}`,...(tCol?[`- Target: \`${tCol.name}\` (${tCol.type==='num'?'Regression':'Classification'})`]:[]),...(DS.log.length?['','- Applied in Statbook:',...DS.log.map(l=>`  - ${l}`)]:[])]}];
+  const load=['import pandas as pd','import numpy as np','import plotly.express as px','from scipy import stats',''];
+  if(EDA_ST.colab)load.push('try:','    from google.colab import files','    uploaded = files.upload()','    FILE_PATH = next(iter(uploaded.keys()))','except ImportError:',`    FILE_PATH = ${q(DS.name)}`);
+  else load.push(`FILE_PATH = ${q(DS.name)}`);
+  load.push(/\.xlsx?$/i.test(DS.name)?'df = pd.read_excel(FILE_PATH)':(DS.delim!==','?`df = pd.read_csv(FILE_PATH, sep=${q(DS.delim)})`:'df = pd.read_csv(FILE_PATH)'));
+  load.push("print('Shape:', df.shape)",'df.head()');
+  bp.push({type:'code',source:load});
+
+  const clean=['df_clean = df.copy()'];
+  if(EDA_M&&EDA_M.dup>0)clean.push('df_clean = df_clean.drop_duplicates()');
+  if(consts.length)clean.push(`df_clean = df_clean.drop(columns=${JSON.stringify(consts)}, errors='ignore')`);
+  DS.cols.forEach((c,ci)=>{
+    if(c.missing===0||consts.includes(c.name))return;
+    const cn=q(c.name);
+    if(c.type==='num'){const d=describe(numVals(ci));clean.push(`df_clean[${cn}] = df_clean[${cn}].fillna(df_clean[${cn}].${d&&Math.abs(d.skew)>=1?'median':'mean'}())`);}
+    else clean.push(`df_clean[${cn}] = df_clean[${cn}].fillna(df_clean[${cn}].mode()[0])`);
+  });
+  clean.push('df_clean.isna().sum()');
+  bp.push({type:'markdown',source:['## 1. Cleaning']},{type:'code',source:clean});
+
+  if(nNames.length){
+    bp.push({type:'markdown',source:['## 2. Distributions & Normality']},{type:'code',source:[
+      `num_cols = ${JSON.stringify(nNames)}`,'print(df_clean[num_cols].describe().T)','for col in num_cols:','    s = df_clean[col].dropna()','    if 3 <= len(s) <= 5000:','        w, pv = stats.shapiro(s)','        print(f"{col}: W={w:.3f}, p={pv:.4f}")',
+      "    fig = px.histogram(df_clean, x=col, marginal='box', template='plotly_white', title=col)","    fig.add_vline(x=s.median(), line_color='#14191f')","    fig.add_vline(x=s.mean(), line_color='#c2410c', line_dash='dash')",'    fig.show()'
+    ]});
+  }
+  if(nNames.length>=2){
+    bp.push({type:'markdown',source:['## 3. Spearman Correlation']},{type:'code',source:[
+      `corr = df_clean[${JSON.stringify(nNames)}].corr(method='spearman')`,
+      "px.imshow(corr, text_auto='.2f', color_continuous_scale='RdBu_r', zmin=-1, zmax=1, template='plotly_white').show()"
+    ]});
+  }
+  if(tCol){
+    const isReg=tCol.type==='num',fNum=nNames.filter(n=>n!==tCol.name),fCat=cNames.filter(n=>n!==tCol.name);
+    if(fNum.length||fCat.length){
+      bp.push({type:'markdown',source:[`## 4. Baseline Model (${isReg?'Regression':'Classification'} — \`${tCol.name}\`)`]},{type:'code',source:[
+        'from sklearn.model_selection import cross_val_score','from sklearn.compose import ColumnTransformer','from sklearn.pipeline import Pipeline','from sklearn.impute import SimpleImputer','from sklearn.preprocessing import StandardScaler, OneHotEncoder',
+        isReg?'from sklearn.linear_model import Ridge\nfrom sklearn.ensemble import RandomForestRegressor':'from sklearn.linear_model import LogisticRegression\nfrom sklearn.ensemble import RandomForestClassifier','',
+        `TARGET = ${q(tCol.name)}`,`num_features = ${JSON.stringify(fNum)}`,`cat_features = ${JSON.stringify(fCat)}`,
+        'ml_df = df_clean.dropna(subset=[TARGET]).copy()','X, y = ml_df[num_features + cat_features], ml_df[TARGET]',
+        "prep = ColumnTransformer([('num', Pipeline([('imp', SimpleImputer(strategy='median')), ('sc', StandardScaler())]), num_features), ('cat', Pipeline([('imp', SimpleImputer(strategy='most_frequent')), ('ohe', OneHotEncoder(handle_unknown='ignore'))]), cat_features)])",
+        isReg?"models = {'Ridge': Ridge(), 'RandomForest': RandomForestRegressor(n_estimators=200, random_state=42)}":"models = {'LogReg': LogisticRegression(max_iter=1000), 'RandomForest': RandomForestClassifier(n_estimators=200, random_state=42)}",
+        `scoring = ${isReg?"'r2'":"'f1_weighted'"}`,'cv = min(5, max(2, len(ml_df) // 4))',
+        'for name, mdl in models.items():',"    pipe = Pipeline([('prep', prep), ('model', mdl)])",'    sc = cross_val_score(pipe, X, y, cv=cv, scoring=scoring)','    print(f"{name} ({cv}-fold {scoring}): {sc.mean():.3f} +/- {sc.std():.3f}")'
+      ]});
+    }
+  }
+  return bp;
+}
+function edaToPy(bp){return bp.map(b=>b.type==='markdown'?'# %% [markdown]\n'+b.source.map(l=>'# '+l).join('\n'):'# %%\n'+b.source.join('\n')).join('\n\n')+'\n';}
+function edaToIpynb(bp){return JSON.stringify({nbformat:4,nbformat_minor:5,metadata:{kernelspec:{display_name:'Python 3',language:'python',name:'python3'},language_info:{name:'python',version:'3.11'}},cells:bp.map((b,i)=>{const c={id:'sb-cell-'+i,cell_type:b.type,metadata:{},source:b.source.map((l,k)=>k<b.source.length-1?l+'\n':l)};if(b.type==='code'){c.execution_count=null;c.outputs=[];}return c;})},null,2);}
+function edaPyExportCard(){
+  const bp=edaPyBlueprint(),py=edaToPy(bp),tIdx=edaTarget(),tNm=(tIdx!==null&&DS.cols[tIdx])?DS.cols[tIdx].name:null;
+  return `<div class="card"><h3>Python &amp; Jupyter notebook</h3><p class="muted" style="margin-top:4px">Reproducible script (${bp.length} cells) matching your dataset${tNm?` with a scikit-learn baseline for <b>${esc(tNm)}</b> (change target in step 5)`:''}.</p>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px">
+      ${edaBtn('Download .ipynb','data-eda-act="save-ipynb"','primary')}${edaBtn('Download .py','data-eda-act="save-py"')}${edaBtn('Copy .py','data-eda-act="copy-py"')}
+      <label class="fld chk" style="margin-left:auto;font-size:13px"><input type="checkbox" id="eda-colab"${EDA_ST.colab?' checked':''}><span>Colab file upload loader</span></label>
+    </div>
+    <details style="margin-top:12px"><summary class="muted" style="cursor:pointer">Preview Python script</summary><pre class="sb-code" style="margin-top:8px"><code>${esc(py)}</code></pre></details></div>`;
+}
+
+const EDA_VIEW={overview:edaVOverview,quality:edaVQuality,dist:edaVDist,rel:edaVRel,target:edaVTarget,find:edaVFind,drift:edaVDrift};
 
 /* ---------- shell, events ---------- */
 function edaRender(){
@@ -4374,6 +4515,10 @@ BUILD.eda=function(){
         if(a==='copy-md')copyText(edaMD(d),'Report copied as Markdown.');
         else if(a==='save-md')saveFile((DS.name.replace(/\.[^.]+$/,'').replace(/[^\w.-]+/g,'_')||'data')+'_eda.md',edaMD(d),'text/markdown');
         else if(a==='save-html')saveFile((DS.name.replace(/\.[^.]+$/,'').replace(/[^\w.-]+/g,'_')||'data')+'_eda.html',edaHTML(d),'text/html');
+        else if(a==='save-ipynb'){const st=DS.name.replace(/\.[^.]+$/,'').replace(/[^\w.-]+/g,'_')||'data';saveFile(`eda_${st}.ipynb`,edaToIpynb(edaPyBlueprint()),'application/x-ipynb+json');}
+        else if(a==='save-py'){const st=DS.name.replace(/\.[^.]+$/,'').replace(/[^\w.-]+/g,'_')||'data';saveFile(`eda_${st}.py`,edaToPy(edaPyBlueprint()),'text/x-python');}
+        else if(a==='copy-py')copyText(edaToPy(edaPyBlueprint()),'Python script copied.');
+        else if(a==='drift-clear'){EDA_ST.drift=null;EDA_ST.driftName='';edaRender();}
       }
     });
     pn.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.clk')){e.preventDefault();e.target.click();}});
@@ -4385,6 +4530,8 @@ BUILD.eda=function(){
       else if(t.id==='eda-maxc'){EDA_ST.maxc=+t.value;EDA_ST.pair=null;edaRender();}
       else if(t.id==='eda-target'){EDA_ST.target=+t.value;EDA_ST.tpair=null;edaRender();}
       else if(t.id==='eda-outcol'){EDA_ST.outCol=+t.value;edaRender();}
+      else if(t.id==='eda-colab'){EDA_ST.colab=t.checked;edaRender();}
+      else if(t.id==='eda-drift-file'){const f=t.files&&t.files[0];if(f)edaRunDrift(f);t.value='';}
       else if(t.dataset&&t.dataset.edaHide!==undefined){const k=t.dataset.edaHide,i=EDA_ST.hide.indexOf(k);if(t.checked){if(i>=0)EDA_ST.hide.splice(i,1);}else if(i<0)EDA_ST.hide.push(k);}
     });
     pn.addEventListener('input',e=>{if(e.target.id==='eda-notes')EDA_ST.notes=e.target.value;});
@@ -4392,651 +4539,40 @@ BUILD.eda=function(){
   edaRender();
 };
 
-
-/* ================= DATAPRISM STUDIO & ML MODULE ================= */
-let ST=null;
-function stFresh(){return {sub:'insights',target:'',pins:[],features:[],colab:false,drift:null,driftName:''};}
-function stReset(){ST=stFresh();}
-stReset();
-
-const ST_STOP=new Set(['the','and','for','with','from','that','this','was','were','are','have','has','had','not','but','you','your','our','their','into','over','under','about','very','more','less','than','also','just','some','any','all','can','will','did','does','done','been','being','its','per','via']);
-
-function stKs2(a,b){
-  const n1=a.length,n2=b.length;if(n1<2||n2<2)return null;
-  const s1=a.slice().sort((x,y)=>x-y),s2=b.slice().sort((x,y)=>x-y);
-  let i=0,j=0,d=0;
-  while(i<n1&&j<n2){
-    if(s1[i]<=s2[j])i++;else j++;
-    const df=Math.abs(i/n1-j/n2);if(df>d)d=df;
-  }
-  const en=Math.sqrt((n1*n2)/(n1+n2)),lam=(en+0.12+0.11/en)*d;
-  let sum=0;
-  for(let k=1;k<=100;k++){
-    const term=2*((k%2===1?1:-1)*Math.exp(-2*k*k*lam*lam));
-    sum+=term;if(Math.abs(term)<1e-10)break;
-  }
-  return {d,p:clamp(sum,0,1)};
-}
-
-function stSpearman(xs,ys){
-  const n=xs.length;if(n<3)return {r:0,p:1};
-  const rx=ranks(xs),ry=ranks(ys);
-  const r=pearson(rx,ry);
-  if(!isFinite(r))return {r:0,p:1};
-  if(Math.abs(r)>=0.999999)return {r,p:0};
-  const t=r*Math.sqrt((n-2)/(1-r*r));
-  const p=2*(1-tCdf(Math.abs(t),n-2));
-  return {r,p:clamp(p,0,1)};
-}
-
-function stAnovaEta(groups){
-  const vg=groups.filter(g=>g.length>=2),k=vg.length;if(k<2)return null;
-  const all=vg.flat(),N=all.length;if(N<=k)return null;
-  const gm=all.reduce((a,b)=>a+b,0)/N;
-  let ssb=0,ssw=0;
-  vg.forEach(g=>{const m=g.reduce((a,b)=>a+b,0)/g.length;ssb+=g.length*(m-gm)**2;g.forEach(x=>{ssw+=(x-m)**2;});});
-  const sst=ssb+ssw,eta2=sst>0?ssb/sst:0,df1=k-1,df2=N-k;
-  const f=ssw>0?(ssb/df1)/(ssw/df2):0;
-  return {f,eta2,p:ssw>0?fSf(f,df1,df2):1};
-}
-
-function stChi2(xs,ys){
-  const xC=[...new Set(xs)],yC=[...new Set(ys)];if(xC.length<2||yC.length<2)return null;
-  const n=xs.length,tb=new Map(),rt=new Map(),ct=new Map();
-  for(let i=0;i<n;i++){
-    const k=xs[i]+'\u001f'+ys[i];
-    tb.set(k,(tb.get(k)||0)+1);rt.set(xs[i],(rt.get(xs[i])||0)+1);ct.set(ys[i],(ct.get(ys[i])||0)+1);
-  }
-  let c2=0;
-  xC.forEach(x=>yC.forEach(y=>{const o=tb.get(x+'\u001f'+y)||0,e=rt.get(x)*ct.get(y)/n;if(e>0)c2+=(o-e)**2/e;}));
-  const df=(xC.length-1)*(yC.length-1),md=Math.min(xC.length-1,yC.length-1);
-  return {chi2:c2,df,p:chi2Sf(c2,df),v:md>0?Math.sqrt(c2/(n*md)):0};
-}
-
-function stIsTextCol(c){
-  if(c.type!=='cat')return false;
-  const pres=c.cat.filter(v=>v!==null);if(!pres.length)return false;
-  const avgWords=pres.reduce((s,v)=>s+v.split(/\s+/).filter(Boolean).length,0)/pres.length;
-  return avgWords>=3.2||(c.uniq>20&&pres.reduce((s,v)=>s+v.length,0)/pres.length>=18);
-}
-
-function stTextKeywords(c){
-  const pres=c.cat.filter(v=>v!==null),wf=new Map();
-  let words=0,chars=0;
-  pres.forEach(v=>{
-    chars+=v.length;
-    const toks=v.toLowerCase().replace(/[^a-z0-9\u1000-\u109f\s]/g,' ').split(/\s+/).filter(Boolean);
-    words+=toks.length;
-    toks.filter(w=>w.length>=3&&!ST_STOP.has(w)).forEach(w=>wf.set(w,(wf.get(w)||0)+1));
-  });
-  return {
-    avgWords:pres.length?words/pres.length:0,
-    avgChars:pres.length?chars/pres.length:0,
-    top:[...wf.entries()].sort((a,b)=>b[1]-a[1]).slice(0,10)
-  };
-}
-
-function stHBarSVG(items,w,opts){
-  const padL=opts.padL||115,padR=62,padT=14,padB=24,rowH=28;
-  const h=Math.max(120,padT+padB+items.length*rowH);
-  const iw=Math.max(80,w-padL-padR);
-  const maxV=opts.maxV||Math.max(...items.map(d=>d.v),1e-6);
-  let s=`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" style="display:block;max-width:100%">`;
-  items.forEach((d,i)=>{
-    const y=padT+i*rowH,bw=Math.max(2,(d.v/maxV)*iw),col=d.c||'var(--accent)';
-    const lbl=d.k.length>16?d.k.slice(0,15)+'…':d.k;
-    s+=`<text x="${padL-8}" y="${y+16}" text-anchor="end" font-size="11.5" fill="var(--ink)">${esc(lbl)}</text>`;
-    s+=`<rect x="${padL}" y="${y+4}" width="${bw.toFixed(1)}" height="18" rx="5" fill="${col}" opacity="0.88"/>`;
-    s+=`<text x="${(padL+bw+6).toFixed(1)}" y="${y+16}" font-size="11" font-weight="600" fill="var(--ink2)">${esc(d.txt!=null?d.txt:fmt(d.v,2))}</text>`;
-  });
-  return s+'</svg>';
-}
-
-function stComputeQuality(){
-  const n=DS.n,m=DS.cols.length,cells=Math.max(1,n*m);
-  const miss=DS.cols.reduce((s,c)=>s+c.missing,0);
-  const seen=new Set();let dups=0;
-  DS.body.forEach(r=>{const k=r.join('\u001f');if(seen.has(k))dups++;else seen.add(k);});
-  const consts=DS.cols.filter(c=>c.uniq<=1).length;
-  const outRows=new Set();let nonNorm=0;
-  const nIdx=numCols();
-  nIdx.forEach(ci=>{
-    const vals=numVals(ci);if(vals.length<4)return;
-    const sv=vals.slice().sort((a,b)=>a-b),q1=quantile(sv,0.25),q3=quantile(sv,0.75),iqr=q3-q1,lo=q1-1.5*iqr,hi=q3+1.5*iqr;
-    DS.cols[ci].num.forEach((v,ri)=>{if(v!==null&&(v<lo||v>hi))outRows.add(ri);});
-    if(vals.length>=8&&vals.length<=5000){const sw=swilk(vals);if(sw&&sw.p<0.05)nonNorm++;}
-  });
-  const score=Math.max(0,Math.round(100-(miss/cells)*120-(dups/Math.max(1,n))*60-consts*6-Math.min(20,(outRows.size/Math.max(1,n))*40)));
-  return {score,miss,missPct:(miss/cells)*100,dups,consts,outRows:outRows.size,nonNorm,numCount:nIdx.length};
-}
-
-function stComputeVIF(){
-  const idxs=numCols();if(idxs.length<2)return [];
-  const k=idxs.length,R=Array.from({length:k},()=>Array(k).fill(0));
-  for(let i=0;i<k;i++){
-    R[i][i]=1;
-    for(let j=i+1;j<k;j++){
-      const [px,py]=pairVals(idxs[i],idxs[j]);
-      const r=px.length>=3?pearson(px,py):0;
-      R[i][j]=R[j][i]=isFinite(r)?r:0;
-    }
-  }
-  let inv=matInv(R),reg=false;
-  if(!inv){inv=matInv(R.map((row,i)=>row.map((v,j)=>i===j?v+1e-4:v)));reg=true;}
-  return idxs.map((ci,i)=>{
-    let bestR=0,partner='-';
-    for(let j=0;j<k;j++){if(i!==j&&Math.abs(R[i][j])>Math.abs(bestR)){bestR=R[i][j];partner=`${colName(idxs[j])} (r=${bestR.toFixed(2)})`;}}
-    let vif=inv?inv[i][i]:(Math.abs(bestR)>=0.999?999:1/(1-bestR*bestR));
-    if(!isFinite(vif)||vif<1)vif=1;if(reg&&vif>100)vif=100;
-    return {ci,name:colName(ci),vif,tol:1/vif,status:vif>=10?'High':vif>=5?'Moderate':'OK',partner,bestR};
-  }).sort((a,b)=>b.vif-a.vif);
-}
-
-function stAnalyzeTarget(tIdx){
-  if(tIdx===''||tIdx===null||!DS.cols[+tIdx])return null;
-  const ti=+tIdx,tCol=DS.cols[ti],isReg=tCol.type==='num',task=isReg?'Regression':'Classification',warns=[];
-  if(!isReg){
-    const fm=new Map();tCol.cat.filter(v=>v!==null).forEach(v=>fm.set(v,(fm.get(v)||0)+1));
-    const ent=[...fm.entries()].sort((a,b)=>b[1]-a[1]);
-    if(ent.length>=2){
-      const tot=ent.reduce((s,e)=>s+e[1],0),minPct=(ent[ent.length-1][1]/tot)*100,rat=ent[0][1]/Math.max(1,ent[ent.length-1][1]);
-      if(minPct<20||rat>=3)warns.push({t:'warn',m:`Class imbalance: "${ent[ent.length-1][0]}" is ${minPct.toFixed(1)}% vs "${ent[0][0]}" (${rat.toFixed(1)}:1). Use stratified CV and F1 / ROC-AUC.`});
-    }
-  }
-  const rows=[];
-  DS.cols.forEach((c,ci)=>{
-    if(ci===ti||c.uniq<=1||stIsTextCol(c))return;
-    let metric='-',score=0,p=null;
-    if(isReg&&c.type==='num'){
-      const [px,py]=pairVals(ci,ti);const sp=stSpearman(px,py);
-      metric='|Spearman ρ|';score=Math.abs(sp.r);p=sp.p;
-    }else if(isReg&&c.type!=='num'&&c.uniq<=30){
-      const gs=[...byGroup(ti,ci).values()],an=stAnovaEta(gs);
-      metric='Eta-sq (η²)';score=an?an.eta2:0;p=an?an.p:null;
-    }else if(!isReg&&c.type==='num'){
-      const gs=[...byGroup(ci,ti).values()],an=stAnovaEta(gs);
-      metric='Eta-sq (η²)';score=an?an.eta2:0;p=an?an.p:null;
-    }else if(!isReg&&c.type!=='num'&&c.uniq<=30){
-      const xs=[],ys=[];for(let r=0;r<DS.n;r++){if(c.cat[r]!==null&&tCol.cat[r]!==null){xs.push(c.cat[r]);ys.push(tCol.cat[r]);}}
-      const ch=stChi2(xs,ys);metric="Cramér's V";score=ch?ch.v:0;p=ch?ch.p:null;
-    }else return;
-    if(score>=0.95)warns.push({t:'bad',m:`Possible data leakage: "${c.name}" has ${metric} = ${score.toFixed(3)} with target "${tCol.name}".`});
-    rows.push({ci,name:c.name,type:c.type==='num'?'Numeric':'Categorical',metric,score,p});
-  });
-  rows.sort((a,b)=>b.score-a.score);
-  if(!warns.length)warns.push({t:'ok',m:`Target "${tCol.name}" (${task}) passed imbalance & leakage checks.`});
-  return {ti,name:tCol.name,isReg,task,warns,rows};
-}
-
-function stGenQuestions(){
-  const qs=[],nums=numCols(),grps=grpCols().filter(i=>DS.cols[i].type!=='num');
-  if(nums.length>=2){
-    let best=null;
-    for(let i=0;i<nums.length;i++)for(let j=i+1;j<nums.length;j++){
-      const [px,py]=pairVals(nums[i],nums[j]),sp=stSpearman(px,py);
-      if(!best||Math.abs(sp.r)>Math.abs(best.r))best={a:nums[i],b:nums[j],r:sp.r,p:sp.p};
-    }
-    if(best)qs.push({q:`Is "${colName(best.a)}" strongly correlated with "${colName(best.b)}"?`,meta:`Spearman ρ = ${best.r.toFixed(2)} (p = ${best.p<0.0001?'<0.0001':best.p.toFixed(4)})`,go:'charts'});
-  }
-  grps.slice(0,2).forEach(gi=>{
-    nums.slice(0,2).forEach(ni=>{
-      const k=DS.cols[gi].uniq;
-      qs.push({q:`Does "${colName(ni)}" differ significantly across "${colName(gi)}" groups?`,meta:`${k} groups · ${k===2?'Welch t / Mann-Whitney U':'ANOVA / Kruskal-Wallis'}`,go:'tests'});
-    });
-  });
-  if(grps.length>=2)qs.push({q:`Are "${colName(grps[0])}" and "${colName(grps[1])}" statistically associated?`,meta:"Chi-square independence + Cramér's V",go:'tests'});
-  return qs.slice(0,6);
-}
-
-function stApplyFeature(){
-  const op=$('#st-fe-op').value,aIdx=parseInt($('#st-fe-a').value,10),bIdx=parseInt($('#st-fe-b').value,10);
-  need(!isNaN(aIdx)&&DS.cols[aIdx],'Choose a numeric column for A.');
-  const colA=DS.cols[aIdx],colB=DS.cols[bIdx];
-  if((op==='ratio'||op==='diff'))need(!isNaN(bIdx)&&colB,'Choose a numeric column for B.');
-  let nm=($('#st-fe-name').value||'').trim();
-  if(!nm)nm=op==='log1p'?`${colA.name}_log1p`:op==='sqrt'?`${colA.name}_sqrt`:op==='zscore'?`${colA.name}_z`:op==='ratio'?`${colA.name}_per_${colB.name}`:op==='diff'?`${colA.name}_minus_${colB.name}`:`${colA.name}_tier`;
-  need(!DS.cols.some(c=>c.name===nm),`Column "${nm}" already exists.`);
-  pushUndo();
-  const valsA=colA.num,validA=valsA.filter(v=>v!==null),meanA=validA.length?validA.reduce((a,b)=>a+b,0)/validA.length:0;
-  const sdA=validA.length>1?Math.sqrt(validA.reduce((s,x)=>s+(x-meanA)**2,0)/(validA.length-1)):1;
-  const sortedA=validA.slice().sort((a,b)=>a-b);
-  const q33=sortedA.length?quantile(sortedA,0.333):0,q66=sortedA.length?quantile(sortedA,0.667):0;
-  for(let r=0;r<DS.n;r++){
-    const a=valsA[r];
-    if(a===null){DS.body[r].push('');continue;}
-    if(op==='log1p')DS.body[r].push(a>-1?Math.log1p(a).toFixed(4):'');
-    else if(op==='sqrt')DS.body[r].push(a>=0?Math.sqrt(a).toFixed(4):'');
-    else if(op==='zscore')DS.body[r].push(sdA>0?((a-meanA)/sdA).toFixed(4):'0');
-    else if(op==='ratio'){const b=colB.num[r];DS.body[r].push(b!==null&&b!==0?(a/b).toFixed(4):'');}
-    else if(op==='diff'){const b=colB.num[r];DS.body[r].push(b!==null?(a-b).toFixed(4):'');}
-    else DS.body[r].push(a<=q33?'Low':a<=q66?'Medium':'High');
-  }
-  DS.cols.push({name:nm,type:op==='bin3'?'cat':'num'});
-  ST.features.push({op,colA:colA.name,colB:colB?colB.name:'',name:nm});
-  const msg=`Created feature "${nm}" via ${op}(${colA.name}${op==='ratio'||op==='diff'?', '+colB.name:''}).`;
-  DS.log.push(msg);rebuild();refreshData(msg,'studio');
-}
-
-function stRunDriftFile(f){
-  const processText=(text)=>{
-    try{
-      const comp=buildDataset(f.name,text);
-      const compMap=new Map(comp.cols.map(c=>[c.name,c]));
-      const out=[];
-      DS.cols.forEach(bc=>{
-        const cc=compMap.get(bc.name);if(!cc)return;
-        if(bc.type==='num'&&cc.type==='num'){
-          const a=bc.num.filter(v=>v!==null),b=cc.num.filter(v=>v!==null);
-          const ks=stKs2(a,b);
-          const ma=a.length?a.reduce((s,x)=>s+x,0)/a.length:0,mb=b.length?b.reduce((s,x)=>s+x,0)/b.length:0;
-          const pct=ma!==0?((mb-ma)/Math.abs(ma))*100:0;
-          out.push({name:bc.name,role:'Numeric',test:'KS 2-Sample',stat:ks?`D = ${ks.d.toFixed(3)}`:'-',val:ks?ks.d:0,p:ks?ks.p:null,shift:`${fmt(ma,2)} → ${fmt(mb,2)} (${pct>=0?'+':''}${pct.toFixed(1)}%)`,drifted:!!(ks&&ks.p<0.05)});
-        }else if(bc.type!=='num'&&!stIsTextCol(bc)&&bc.uniq<=30){
-          const a=bc.cat.filter(v=>v!==null),b=cc.cat.filter(v=>v!==null);
-          const ch=stChi2([...a,...b],[...a.map(()=>'Base'),...b.map(()=>'New')]);
-          const topOf=arr=>{const m=new Map();arr.forEach(v=>m.set(v,(m.get(v)||0)+1));const e=[...m.entries()].sort((x,y)=>y[1]-x[1]);return e[0]?e[0][0]:'-';};
-          out.push({name:bc.name,role:'Categorical',test:'Chi-Square',stat:ch?`χ² = ${ch.chi2.toFixed(2)}`:'-',val:ch?ch.v:0,p:ch?ch.p:null,shift:`Top: ${topOf(a)} → ${topOf(b)}`,drifted:!!(ch&&ch.p<0.05)});
-        }
-      });
-      ST.driftName=f.name;ST.drift={n:comp.n,rows:out};
-      toast(`Drift check complete against ${f.name} (${out.length} shared columns).`);
-      stRender();
-    }catch(err){toast(err.message||'Could not read comparison file.');}
-  };
-  if(/\.(xlsx|xls|xlsm|xlsb|ods)$/i.test(f.name)){
-    const runX=()=>{
-      const fr=new FileReader();
-      fr.onload=()=>{try{
-        const wb=window.XLSX.read(new Uint8Array(fr.result),{type:'array',cellDates:true});
-        const csv=window.XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]]);
-        processText(csv);
-      }catch(e){toast('Could not parse Excel file for drift check.');}};
-      fr.readAsArrayBuffer(f);
-    };
-    if(window.XLSX)runX();
-    else{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=runX;s.onerror=()=>toast('Excel reader needs internet. Save comparison sheet as CSV.');document.head.appendChild(s);}
-  }else{
-    const fr=new FileReader();fr.onload=()=>{const d=decodeBuf(fr.result);processText(d.text);};fr.readAsArrayBuffer(f);
-  }
-}
-
-function stBuildBlueprint(){
-  const q=s=>JSON.stringify(s);
-  const nNames=numCols().map(colName),cNames=DS.cols.filter(c=>c.type!=='num'&&c.uniq>1&&!stIsTextCol(c)).map(c=>c.name);
-  const constNames=DS.cols.filter(c=>c.uniq<=1).map(c=>c.name);
-  const qStats=stComputeQuality();
-  const ta=stAnalyzeTarget(ST.target);
-  const bp=[{
-    type:'markdown',
-    source:[
-      `# DataPrism Analysis Notebook: \`${DS.name}\``,
-      `- **Quality Score:** ${qStats.score}/100 | **Shape:** ${DS.n} rows x ${DS.cols.length} columns`,
-      `- **Numeric Columns:** ${nNames.join(', ')||'None'}`,
-      `- **Categorical Columns:** ${cNames.join(', ')||'None'}`,
-      `- **Target Column:** ${ta?`${ta.name} (${ta.task})`:'Not selected'}`
-    ]
-  }];
-  const load=['import pandas as pd','import numpy as np','import plotly.express as px','from scipy import stats',''];
-  if(ST.colab){
-    load.push('try:','    from google.colab import files','    uploaded = files.upload()','    FILE_PATH = next(iter(uploaded.keys()))','except ImportError:',`    FILE_PATH = ${q(DS.name)}`);
-  }else{
-    load.push(`FILE_PATH = ${q(DS.name)}  # Place file in the same folder`);
-  }
-  load.push(/\.xlsx?$/i.test(DS.name)?'df = pd.read_excel(FILE_PATH)':(DS.delim!==','?`df = pd.read_csv(FILE_PATH, sep=${q(DS.delim)})`:'df = pd.read_csv(FILE_PATH)'));
-  load.push("print('Shape:', df.shape)",'df.head()');
-  bp.push({type:'code',source:load});
-
-  const clean=['df_clean = df.copy()'];
-  if(qStats.dups>0)clean.push('df_clean = df_clean.drop_duplicates()');
-  if(constNames.length)clean.push(`df_clean = df_clean.drop(columns=${JSON.stringify(constNames)}, errors='ignore')`);
-  DS.cols.forEach((c,ci)=>{
-    if(c.missing===0||constNames.includes(c.name))return;
-    const cn=q(c.name);
-    if(c.type==='num'){
-      const d=describe(numVals(ci)),st=d&&Math.abs(d.skew)>=1?'median':'mean';
-      clean.push(`df_clean[${cn}] = df_clean[${cn}].fillna(df_clean[${cn}].${st}())`);
-    }else clean.push(`df_clean[${cn}] = df_clean[${cn}].fillna(df_clean[${cn}].mode()[0])`);
-  });
-  if(ST.features.length){
-    clean.push('','# Engineered Features (DataPrism Studio)');
-    ST.features.forEach(fe=>{
-      const a=`df_clean[${q(fe.colA)}]`,b=fe.colB?`df_clean[${q(fe.colB)}]`:'';
-      if(fe.op==='log1p')clean.push(`df_clean[${q(fe.name)}] = np.log1p(${a}.clip(lower=0))`);
-      else if(fe.op==='sqrt')clean.push(`df_clean[${q(fe.name)}] = np.sqrt(${a}.clip(lower=0))`);
-      else if(fe.op==='zscore')clean.push(`df_clean[${q(fe.name)}] = (${a} - ${a}.mean()) / ${a}.std()`);
-      else if(fe.op==='ratio')clean.push(`df_clean[${q(fe.name)}] = ${a} / ${b}.replace(0, np.nan)`);
-      else if(fe.op==='diff')clean.push(`df_clean[${q(fe.name)}] = ${a} - ${b}`);
-      else clean.push(`df_clean[${q(fe.name)}] = pd.qcut(${a}, q=3, labels=['Low','Medium','High'], duplicates='drop')`);
-    });
-  }
-  clean.push("print('Clean shape:', df_clean.shape)",'df_clean.isna().sum()');
-  bp.push({type:'markdown',source:['## 1. Data Cleaning & Feature Engineering']},{type:'code',source:clean});
-
-  if(nNames.length){
-    bp.push({type:'markdown',source:['## 2. Numeric Summary, Normality & Distributions']},{
-      type:'code',
-      source:[
-        `num_cols = ${JSON.stringify(nNames)}`,
-        'print(df_clean[num_cols].describe().T)',
-        'for col in num_cols:',
-        '    s = df_clean[col].dropna()',
-        '    if len(s) >= 8:',
-        '        w, pv = stats.shapiro(s.sample(min(len(s), 5000), random_state=42))',
-        '        print(f"{col}: Shapiro-Wilk W={w:.3f}, p={pv:.4f}")',
-        "    fig = px.histogram(df_clean, x=col, marginal='box', template='plotly_white', title=f'{col} Distribution')",
-        "    fig.add_vline(x=s.median(), line_color='#0f172a', annotation_text='Median')",
-        "    fig.add_vline(x=s.mean(), line_color='#ea580c', line_dash='dash', annotation_text='Mean')",
-        '    fig.show()'
-      ]
-    });
-  }
-  if(nNames.length>=2){
-    bp.push({type:'markdown',source:['## 3. Spearman Correlation Matrix']},{
-      type:'code',
-      source:[
-        `corr = df_clean[${JSON.stringify(nNames)}].corr(method='spearman')`,
-        "px.imshow(corr, text_auto='.2f', color_continuous_scale='RdBu_r', zmin=-1, zmax=1, template='plotly_white', title='Spearman Correlation').show()"
-      ]
-    });
-  }
-  if(ST.pins.length){
-    bp.push({type:'markdown',source:['## 4. Pinned Comparisons & Hypothesis Tests']});
-    ST.pins.forEach(pr=>{
-      const cx=DS.cols.find(c=>c.name===pr.x),cy=DS.cols.find(c=>c.name===pr.y);if(!cx||!cy)return;
-      const px=q(pr.x),py=q(pr.y),ha=pr.hue?`, color=${q(pr.hue)}`:'';
-      let lines=[];
-      if(cx.type==='num'&&cy.type==='num'){
-        lines=[`px.scatter(df_clean, x=${px}, y=${py}${ha}, trendline='ols', template='plotly_white').show()`,`r, pv = stats.spearmanr(df_clean[${px}], df_clean[${py}], nan_policy='omit')`,`print(f'Spearman rho={r:.3f}, p={pv:.4f}')`];
-      }else if((cx.type==='num')!==(cy.type==='num')){
-        const cc=cx.type==='num'?py:px,nc=cx.type==='num'?px:py;
-        lines=[`px.box(df_clean, x=${cc}, y=${nc}, template='plotly_white').show()`,`groups = [g[${nc}].dropna().values for _, g in df_clean.groupby(${cc})]`,'if len(groups) == 2:','    stat, pv = stats.mannwhitneyu(groups[0], groups[1])','    print(f"Mann-Whitney U={stat:.2f}, p={pv:.4f}")','elif len(groups) > 2:','    stat, pv = stats.kruskal(*groups)','    print(f"Kruskal-Wallis H={stat:.3f}, p={pv:.4f}")'];
-      }else{
-        lines=[`px.histogram(df_clean, x=${px}, color=${py}, barmode='stack', template='plotly_white').show()`,`ct = pd.crosstab(df_clean[${px}], df_clean[${py}])`,'chi2, pv, dof, _ = stats.chi2_contingency(ct)','print(f"Chi-Square={chi2:.3f}, df={dof}, p={pv:.4f}")'];
-      }
-      bp.push({type:'code',source:lines});
-    });
-  }
-  if(ta){
-    const fNum=nNames.filter(n=>n!==ta.name),fCat=cNames.filter(n=>n!==ta.name);
-    bp.push({type:'markdown',source:[`## 5. Auto ML Baseline (${ta.task} — Target: \`${ta.name}\`)`]},{
-      type:'code',
-      source:[
-        'from sklearn.model_selection import cross_val_score',
-        'from sklearn.compose import ColumnTransformer',
-        'from sklearn.pipeline import Pipeline',
-        'from sklearn.impute import SimpleImputer',
-        'from sklearn.preprocessing import StandardScaler, OneHotEncoder',
-        ta.isReg?'from sklearn.linear_model import Ridge\nfrom sklearn.ensemble import RandomForestRegressor':'from sklearn.linear_model import LogisticRegression\nfrom sklearn.ensemble import RandomForestClassifier',
-        '',
-        `TARGET = ${q(ta.name)}`,
-        `num_features = ${JSON.stringify(fNum)}`,
-        `cat_features = ${JSON.stringify(fCat)}`,
-        'ml_df = df_clean.dropna(subset=[TARGET]).copy()',
-        'X, y = ml_df[num_features + cat_features], ml_df[TARGET]',
-        'prep = ColumnTransformer([',
-        "    ('num', Pipeline([('imp', SimpleImputer(strategy='median')), ('sc', StandardScaler())]), num_features),",
-        "    ('cat', Pipeline([('imp', SimpleImputer(strategy='most_frequent')), ('ohe', OneHotEncoder(handle_unknown='ignore'))]), cat_features)",
-        '])',
-        ta.isReg?"models = {'Ridge': Ridge(), 'RandomForest': RandomForestRegressor(n_estimators=200, random_state=42)}":"models = {'LogReg': LogisticRegression(max_iter=1000), 'RandomForest': RandomForestClassifier(n_estimators=200, random_state=42)}",
-        `scoring = ${ta.isReg?"'r2'":"'f1_weighted'"}`,
-        'cv = min(5, max(2, len(ml_df) // 4))',
-        'for name, mdl in models.items():',
-        "    pipe = Pipeline([('prep', prep), ('model', mdl)])",
-        '    sc = cross_val_score(pipe, X, y, cv=cv, scoring=scoring)',
-        '    print(f"{name} {cv}-fold {scoring}: {sc.mean():.3f} +/- {sc.std():.3f}")'
-      ]
-    });
-  }
-  return bp;
-}
-
-function stToPy(bp){return bp.map(b=>b.type==='markdown'?'# %% [markdown]\n'+b.source.map(l=>'# '+l).join('\n'):'# %%\n'+b.source.join('\n')).join('\n\n')+'\n';}
-function stToIpynb(bp){
-  return JSON.stringify({
-    nbformat:4,nbformat_minor:5,
-    metadata:{kernelspec:{display_name:'Python 3',language:'python',name:'python3'},language_info:{name:'python',version:'3.11'}},
-    cells:bp.map((b,i)=>{const c={id:'dp-cell-'+i,cell_type:b.type,metadata:{},source:b.source.map((l,k)=>k<b.source.length-1?l+'\n':l)};if(b.type==='code'){c.execution_count=null;c.outputs=[];}return c;})
-  },null,2);
-}
-
-function stStandaloneHtml(){
-  const q=stComputeQuality(),vifs=stComputeVIF(),ta=stAnalyzeTarget(ST.target);
-  const colRows=DS.cols.map((c,i)=>{
-    const d=c.type==='num'?describe(numVals(i)):null;
-    return `<tr><td><b>${esc(c.name)}</b></td><td>${c.type==='num'?'Numeric':'Categorical'}</td><td>${c.missing} (${(c.missing/Math.max(1,DS.n)*100).toFixed(1)}%)</td><td>${c.uniq}</td><td>${d?fmt(d.median,2):'-'}</td><td>${d?fmt(d.mean,2):'-'}</td><td>${d?fmt(d.sd,2):'-'}</td><td>${d?fmt(d.skew,2):'-'}</td></tr>`;
-  }).join('');
-  const logItems=DS.log.length?DS.log.map(l=>`<li>${esc(l)}</li>`).join(''):'<li>Raw dataset — no transformations logged yet.</li>';
-  const vifRows=vifs.length?vifs.map(v=>`<tr><td><b>${esc(v.name)}</b></td><td>${v.vif>=100?'>100':v.vif.toFixed(2)}</td><td>${v.status}</td><td>${esc(v.partner)}</td></tr>`).join(''):'';
-  const taRows=ta?ta.rows.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${r.metric}</td><td>${r.score.toFixed(3)}</td><td>${r.p===null?'-':r.p<0.0001?'<0.0001':r.p.toFixed(4)}</td></tr>`).join(''):'';
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DataPrism Report — ${esc(DS.name)}</title><style>body{font-family:system-ui,-apple-system,sans-serif;background:#f4f7fb;color:#0f172a;margin:0;padding:24px 16px;line-height:1.55}.w{max-width:980px;margin:0 auto;display:grid;gap:16px}.c{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:18px}.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.ki{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:12px}.ki small{color:#64748b;font-weight:700;text-transform:uppercase;font-size:11px}.ki strong{display:block;font-size:22px;margin-top:2px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:7px 9px;border-bottom:1px solid #f1f5f9}th{background:#f8fafc;color:#475569}button{background:#0284c7;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer}@media print{button{display:none}body{background:#fff;padding:0}.c{break-inside:avoid}}</style></head><body><div class="w"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><div><h1 style="margin:0;font-size:22px">DataPrism Executive Report</h1><p style="margin:2px 0 0;color:#64748b">${esc(DS.name)} · ${new Date().toLocaleString()}</p></div><button onclick="window.print()">Print / Save PDF</button></div><div class="k"><div class="ki"><small>Quality Score</small><strong>${q.score}/100</strong></div><div class="ki"><small>Rows</small><strong>${DS.n.toLocaleString()}</strong></div><div class="ki"><small>Columns</small><strong>${DS.cols.length}</strong></div><div class="ki"><small>Missing</small><strong>${q.missPct.toFixed(1)}%</strong></div><div class="ki"><small>Duplicates</small><strong>${q.dups}</strong></div></div><div class="c"><h2 style="margin:0 0 8px;font-size:16px">Column Summary</h2><div style="overflow-x:auto"><table><thead><tr><th>Column</th><th>Type</th><th>Missing</th><th>Unique</th><th>Median</th><th>Mean</th><th>SD</th><th>Skew</th></tr></thead><tbody>${colRows}</tbody></table></div></div>${ta?`<div class="c"><h2 style="margin:0 0 8px;font-size:16px">Target Signal Ranking — ${esc(ta.name)} (${ta.task})</h2><table><thead><tr><th>Feature</th><th>Metric</th><th>Score</th><th>p-value</th></tr></thead><tbody>${taRows}</tbody></table></div>`:''}${vifs.length?`<div class="c"><h2 style="margin:0 0 8px;font-size:16px">Multicollinearity (VIF)</h2><table><thead><tr><th>Feature</th><th>VIF</th><th>Status</th><th>Top Partner</th></tr></thead><tbody>${vifRows}</tbody></table></div>`:''}<div class="c"><h2 style="margin:0 0 8px;font-size:16px">Processing Log</h2><ul>${logItems}</ul></div></div></body></html>`;
-}
-
-function stRender(){
-  try{stRenderInner();}catch(e){console.error(e);const pn=$('#p-studio');if(pn)pn.innerHTML='<div class="card"><h3>Studio could not load</h3><p class="muted">Something went wrong while building this view. Your data is still loaded.</p><p class="muted" style="font-family:monospace;font-size:12px">'+esc(e&&e.message?e.message:String(e))+'</p><button type="button" class="btn primary" id="st-retry">Try again</button></div>';}
-}
-function stRenderInner(){
-  const pn=$('#p-studio');if(!pn||!DS)return;
-  const sub=ST.sub,q=stComputeQuality(),vifs=stComputeVIF(),nums=numCols();
-  const highVif=vifs.filter(v=>v.vif>=10).length;
-  const nav=[
-    ['insights','1. Insights & Text'],
-    ['features','2. Feature Creator'],
-    ['ml',`3. Target & VIF${highVif?' ('+highVif+'!)':''}`],
-    ['drift',`4. Drift Check${ST.drift?' ✓':''}`],
-    ['export','5. Python / .ipynb / Report']
-  ];
-  let body='';
-  if(sub==='insights'){
-    const scCol=q.score>=85?'#16a34a':q.score>=65?'#d97706':'#dc2626';
-    const qs=stGenQuestions();
-    const textCols=DS.cols.filter(stIsTextCol);
-    const tiles=[];
-    if(nums.length>=2){
-      let best=null;
-      for(let i=0;i<nums.length;i++)for(let j=i+1;j<nums.length;j++){const [px,py]=pairVals(nums[i],nums[j]),sp=stSpearman(px,py);if(!best||Math.abs(sp.r)>Math.abs(best.r))best={a:colName(nums[i]),b:colName(nums[j]),r:sp.r};}
-      if(best)tiles.push({k:'Strongest Correlation',t:`${best.a} × ${best.b} (ρ = ${best.r.toFixed(2)})`,d:'Spearman rank correlation across numeric pairs.'});
-    }
-    if(q.numCount)tiles.push({k:'Normality (Shapiro-Wilk)',t:`${q.numCount-q.nonNorm} of ${q.numCount} numeric appear Normal`,d:q.nonNorm?`${q.nonNorm} non-normal (p < 0.05) — prefer median & non-parametric tests.`:'Parametric tests look safe.'});
-    if(highVif)tiles.push({k:'Multicollinearity (VIF)',t:`${highVif} feature(s) with VIF ≥ 10`,d:'Open "3. Target & VIF" before fitting linear models.'});
-    if(!tiles.length)tiles.push({k:'Ready to Analyze',t:`${DS.n} rows × ${DS.cols.length} columns`,d:'Use EDA, Tests, or Feature Creator to explore further.'});
-
-    body=`
-      <div class="st-kpis">
-        <div class="st-kpi"><small>Data Quality Score</small><strong style="color:${scCol}">${q.score}/100</strong><div class="st-bar"><div class="st-bar-fill" style="width:${q.score}%;background:${scCol}"></div></div></div>
-        <div class="st-kpi"><small>Rows &amp; Duplicates</small><strong>${DS.n.toLocaleString()}</strong><span>${q.dups} exact duplicate(s)</span></div>
-        <div class="st-kpi"><small>Columns</small><strong>${DS.cols.length}</strong><span>${q.numCount} Numeric · ${DS.cols.length-q.numCount} Categorical</span></div>
-        <div class="st-kpi"><small>Missing Cells</small><strong>${q.missPct.toFixed(1)}%</strong><span>${q.miss.toLocaleString()} cell(s)</span></div>
-        <div class="st-kpi"><small>Outlier Rows</small><strong>${q.outRows}</strong><span>1.5× IQR fence</span></div>
-      </div>
-      <div class="card"><h3>Auto-Detected Key Insights</h3><div class="st-grid">${tiles.map(x=>`<div class="st-tile"><small>${esc(x.k)}</small><strong>${esc(x.t)}</strong><span>${esc(x.d)}</span></div>`).join('')}</div></div>
-      <div class="card"><h3>Suggested EDA Questions</h3><p class="muted" style="margin-bottom:10px">Generated automatically from your dataset structure — tap to jump directly to analysis.</p>
-        <div class="st-grid">${qs.length?qs.map(item=>`<div class="st-qcard"><div><p>${esc(item.q)}</p><small>${esc(item.meta)}</small></div><button type="button" class="btn primary" data-st-go="${item.go}">Inspect →</button></div>`).join(''):'<p class="muted">Load a dataset with at least 2 active columns to generate questions.</p>'}</div>
-      </div>
-      ${textCols.length?`<div class="card"><h3>Free-Text Mini-Profiler (Offline SVG)</h3><div class="st-grid">${textCols.slice(0,4).map(c=>{
-        const ts=stTextKeywords(c);
-        const ch=ts.top.length?chart(w=>stHBarSVG(ts.top.map(([k,v])=>({k,v,txt:String(v),c:'#0d9488'})),w,{padL:96})):'<p class="muted">No repeated keywords.</p>';
-        return `<div class="st-tile"><small>${esc(c.name)}</small><strong>Avg ${ts.avgWords.toFixed(1)} words · ${ts.avgChars.toFixed(0)} chars</strong>${ch}</div>`;
-      }).join('')}</div></div>`:''}
-    `;
-  }else if(sub==='features'){
-    const nOpts=nums.map(i=>`<option value="${i}">${esc(colName(i))}</option>`).join('');
-    body=`
-      <div class="card">
-        <h3>Quick Feature Creator (Transform &amp; Binning)</h3>
-        <p class="muted" style="margin:4px 0 12px">Engineered columns are added straight into the live dataset (all tabs update immediately), support Undo, and auto-sync into your Python &amp; Jupyter export.</p>
-        ${nums.length?`
-        <div class="fields">
-          <label class="fld"><span class="lbl">Transform</span>
-            <select id="st-fe-op">
-              <option value="log1p">log1p(A) — Fix right-skew</option>
-              <option value="sqrt">sqrt(A) — Moderate skew</option>
-              <option value="zscore">z-score(A) — Standardize</option>
-              <option value="ratio">Ratio: A / B</option>
-              <option value="diff">Difference: A − B</option>
-              <option value="bin3">Quantile Bin (Low / Med / High)</option>
-            </select>
-          </label>
-          <label class="fld"><span class="lbl">Column A</span><select id="st-fe-a">${nOpts}</select></label>
-          <label class="fld" id="st-fe-b-wrap" hidden><span class="lbl">Column B</span><select id="st-fe-b">${nOpts}</select></label>
-          <label class="fld"><span class="lbl">New Column Name (optional)</span><input type="text" id="st-fe-name" placeholder="auto-generated"></label>
-        </div>
-        <div class="st-row" style="margin-top:14px">
-          <button type="button" class="btn primary" id="st-fe-go">+ Create Feature</button>
-          <button type="button" class="btn" id="st-fe-undo"${UNDO.length?'':' disabled'}>Undo Last Step${UNDO.length?` (${UNDO.length})`:''}</button>
-        </div>`:'<div class="st-alert warn">No numeric columns available for feature engineering.</div>'}
-        ${ST.features.length?`<div class="st-chips">${ST.features.map(f=>`<span class="st-chip">${esc(f.name)} = ${f.op}(${esc(f.colA)}${f.colB?', '+esc(f.colB):''})</span>`).join('')}</div>`:''}
-      </div>
-      <div class="card"><h3>Active Processing Log</h3>${DS.log.length?`<ul style="padding-left:18px;display:grid;gap:4px">${DS.log.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:'<p class="muted">No cleaning or feature steps applied yet.</p>'}</div>
-    `;
-  }else if(sub==='ml'){
-    const tCands=DS.cols.map((c,i)=>({c,i})).filter(x=>x.c.uniq>=2&&!stIsTextCol(x.c));
-    const ta=stAnalyzeTarget(ST.target);
-    const sigChart=ta&&ta.rows.length?chart(w=>stHBarSVG(ta.rows.slice(0,12).map(r=>({k:r.name,v:r.score,txt:r.score.toFixed(2),c:r.score>=0.95?'#dc2626':r.score>=0.5?'var(--accent)':'#64748b'})),w,{maxV:1.05,padL:120})):'';
-    body=`
-      <div class="card">
-        <div class="st-row" style="justify-content:space-between">
-          <div><h3>Target Column &amp; ML Readiness</h3><p class="muted">Pick an outcome column to rank features, check leakage/imbalance, and unlock scikit-learn ML Baseline code in Export.</p></div>
-          <select id="st-target-sel" style="min-width:220px"><option value="">-- None (Unsupervised) --</option>${tCands.map(x=>`<option value="${x.i}"${String(x.i)===String(ST.target)?' selected':''}>${esc(x.c.name)} (${x.c.type==='num'?'Regression':'Classification'})</option>`).join('')}</select>
-        </div>
-        ${ta?`<div style="display:grid;gap:8px;margin-top:12px">${ta.warns.map(w=>`<div class="st-alert ${w.t}">${esc(w.m)}</div>`).join('')}</div>`:''}
-      </div>
-      ${ta?`
-      <div class="grid">
-        <div class="card"><h3>Feature Signal Ranking (${ta.task})</h3>${sigChart||'<p class="muted">No candidate features found.</p>'}</div>
-        <div class="card"><h3>Signal Table</h3><div style="overflow-x:auto"><table><thead><tr><th>Feature</th><th>Type</th><th>Metric</th><th>Signal</th><th>p-value</th></tr></thead><tbody>${ta.rows.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${r.type}</td><td>${r.metric}</td><td><b>${r.score.toFixed(3)}</b></td><td>${r.p===null?'-':r.p<0.0001?'<0.0001':r.p.toFixed(4)}</td></tr>`).join('')}</tbody></table></div></div>
-      </div>`:''}
-      <div class="card">
-        <h3>Multicollinearity Diagnostics (Exact VIF)</h3>
-        <p class="muted" style="margin-bottom:10px">VIF &lt; 5: OK · 5–10: Moderate · ≥ 10: High collinearity (drop one redundant feature before linear/logistic modeling).</p>
-        ${vifs.length?`<div style="overflow-x:auto"><table><thead><tr><th>Numeric Feature</th><th>VIF</th><th>Tolerance (1/VIF)</th><th>Status</th><th>Highest Correlated Partner</th></tr></thead><tbody>${vifs.map(v=>`<tr><td><b>${esc(v.name)}</b></td><td><b>${v.vif>=100?'>100':v.vif.toFixed(2)}</b></td><td>${v.tol.toFixed(3)}</td><td><span class="st-badge ${v.status==='High'?'bad':v.status==='Moderate'?'warn':'ok'}">${v.status}</span></td><td>${esc(v.partner)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Need at least 2 numeric columns to compute VIF.</p>'}
-      </div>
-    `;
-  }else if(sub==='drift'){
-    const dr=ST.drift;
-    const drCount=dr?dr.rows.filter(r=>r.drifted).length:0;
-    const drChart=dr&&dr.rows.length?chart(w=>stHBarSVG(dr.rows.slice().sort((a,b)=>b.val-a.val).slice(0,12).map(r=>({k:r.name,v:r.val,txt:r.val.toFixed(2),c:r.drifted?'#dc2626':'#16a34a'})),w,{maxV:1,padL:120})):'';
-    body=`
-      <div class="card">
-        <h3>Dataset Compare / Distribution Drift Check</h3>
-        <p class="muted" style="margin:4px 0 12px">Upload a second dataset (e.g., <code>test.csv</code> or next month's sheet) to detect statistical drift across shared columns using 2-Sample KS &amp; Chi-Square tests.</p>
-        <label class="st-drop">
-          <b>Tap or drop a 2nd CSV / TSV / Excel file to compare</b>
-          <span class="muted">Base dataset: ${esc(DS.name)} (${DS.n} rows)</span>
-          <input type="file" id="st-drift-file" data-local="1" accept=".csv,.tsv,.txt,.xlsx,.xls">
-        </label>
-        ${dr?`<div class="st-row" style="margin-top:12px;justify-content:space-between"><div class="st-alert ${drCount?'bad':'ok'}" style="flex:1">${drCount?`Drift detected against "${esc(ST.driftName)}" (${dr.n} rows): ${drCount} of ${dr.rows.length} shared column(s) shifted (p < 0.05).`:`No significant drift detected against "${esc(ST.driftName)}" (${dr.rows.length} shared columns tested).`}</div><button type="button" class="btn" id="st-drift-clear">Clear</button></div>`:''}
-      </div>
-      ${dr?`
-      <div class="grid">
-        <div class="card"><h3>Drift Magnitude (KS D / Cramér's V)</h3>${drChart||'<p class="muted">No shared plottable columns.</p>'}</div>
-        <div class="card"><h3>Drift Table</h3><div style="overflow-x:auto"><table><thead><tr><th>Column</th><th>Test</th><th>Stat</th><th>p-value</th><th>Shift</th><th>Status</th></tr></thead><tbody>${dr.rows.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${r.test}</td><td>${r.stat}</td><td>${r.p===null?'-':r.p<0.0001?'<0.0001':r.p.toFixed(4)}</td><td>${esc(r.shift)}</td><td><span class="st-badge ${r.drifted?'bad':'ok'}">${r.drifted?'Drifted':'Stable'}</span></td></tr>`).join('')}</tbody></table></div></div>
-      </div>`:''}
-    `;
-  }else{
-    const bp=stBuildBlueprint(),pyCode=stToPy(bp);
-    const pCols=DS.cols.filter(c=>c.uniq>1&&!stIsTextCol(c));
-    const pOpts=pCols.map(c=>`<option value="${esc(c.name)}">${esc(c.name)} (${c.type==='num'?'Num':'Cat'})</option>`).join('');
-    const hCols=DS.cols.filter(c=>c.type!=='num'&&c.uniq>=2&&c.uniq<=12);
-    body=`
-      <div class="card">
-        <h3>Pin X vs Y Comparisons to Your Python Notebook</h3>
-        <div class="st-row" style="margin-top:8px">
-          <select id="st-pin-x">${pOpts}</select>
-          <span class="muted">vs</span>
-          <select id="st-pin-y">${pOpts}</select>
-          <select id="st-pin-h"><option value="">Hue: None</option>${hCols.map(c=>`<option value="${esc(c.name)}">Hue: ${esc(c.name)}</option>`).join('')}</select>
-          <button type="button" class="btn primary" id="st-pin-add">+ Pin Pair</button>
-        </div>
-        ${ST.pins.length?`<div class="st-chips">${ST.pins.map((pr,i)=>`<span class="st-chip">${esc(pr.x)} vs ${esc(pr.y)}${pr.hue?' ('+esc(pr.hue)+')':''} <button type="button" data-st-unpin="${i}">&times;</button></span>`).join('')}</div>`:''}
-      </div>
-      <div class="card">
-        <div class="st-row" style="justify-content:space-between;margin-bottom:12px">
-          <div><h3>Python Script, Jupyter Notebook &amp; Standalone Report</h3><span class="muted">${bp.length} cells · ${ST.pins.length} pinned · Target: ${ST.target!==''&&DS.cols[+ST.target]?esc(DS.cols[+ST.target].name):'None (pick in tab 3 for Auto ML Baseline)'}</span></div>
-          <label class="fld chk" style="font-size:13px"><input type="checkbox" id="st-colab"${ST.colab?' checked':''}> Colab-Ready Loader</label>
-        </div>
-        <div class="st-row" style="margin-bottom:12px">
-          <button type="button" class="btn primary" id="st-dl-ipynb">Download .ipynb</button>
-          <button type="button" class="btn" id="st-dl-py">Download .py</button>
-          <button type="button" class="btn" id="st-copy-py">Copy .py</button>
-          <button type="button" class="btn" id="st-dl-csv">Clean .csv</button>
-          <button type="button" class="btn" id="st-dl-html">Standalone HTML Report</button>
-          <button type="button" class="btn" id="st-print">Print / PDF</button>
-        </div>
-        <pre class="st-code"><code>${esc(pyCode)}</code></pre>
-      </div>
-    `;
-  }
-
-  pn.innerHTML=header('Studio & ML Export','Data quality score, auto-questions, feature engineering, exact VIF, drift check, and reproducible Python / Jupyter / ML Baseline export.')+
-    `<div class="st-nav">${nav.map(([k,l])=>`<button type="button" data-st-sub="${k}" class="${sub===k?'on':''}">${l}</button>`).join('')}</div>`+body;
-  drawCharts(pn);
-}
-
-BUILD.studio=function(){
-  const pn=$('#p-studio');
-  if(!pn.dataset.bound){
-    pn.dataset.bound='1';
-    pn.addEventListener('click',e=>{
-      const sb=e.target.closest('[data-st-sub]');
-      if(sb){ST.sub=sb.dataset.stSub;stRender();return;}
-      const go=e.target.closest('[data-st-go]');
-      if(go){showTab(go.dataset.stGo,true);return;}
-      const unp=e.target.closest('[data-st-unpin]');
-      if(unp){ST.pins.splice(+unp.dataset.stUnpin,1);stRender();return;}
-      const id=e.target.id;
-      if(id==='st-retry'){stRender();}
-      else if(id==='st-fe-go'){try{stApplyFeature();}catch(err){toast(err.message);}}
-      else if(id==='st-fe-undo'){if(popUndo()){if(ST.features.length)ST.features.pop();refreshData('Undid last step.','studio');}}
-      else if(id==='st-drift-clear'){ST.drift=null;ST.driftName='';stRender();}
-      else if(id==='st-pin-add'){
-        const x=$('#st-pin-x').value,y=$('#st-pin-y').value,hue=$('#st-pin-h').value;
-        if(x&&y&&!ST.pins.some(p=>p.x===x&&p.y===y&&p.hue===hue)){ST.pins.push({x,y,hue});stRender();toast(`Pinned ${x} vs ${y} to notebook.`);}
-      }else if(id==='st-copy-py'){
-        const code=stToPy(stBuildBlueprint());
-        if(navigator.clipboard)navigator.clipboard.writeText(code).then(()=>toast('Copied Python script (.py)!')).catch(()=>showText('eda_script.py',code,'Copy the Python code below.'));
-        else showText('eda_script.py',code,'Copy the Python code below.');
-      }else if(id==='st-dl-py'){
-        const stem=DS.name.replace(/\.(csv|tsv|txt|xlsx|xls|json)$/i,'')||'dataset';
-        saveFile(`eda_${stem}.py`,stToPy(stBuildBlueprint()),'text/x-python');
-      }else if(id==='st-dl-ipynb'){
-        const stem=DS.name.replace(/\.(csv|tsv|txt|xlsx|xls|json)$/i,'')||'dataset';
-        saveFile(`eda_${stem}.ipynb`,stToIpynb(stBuildBlueprint()),'application/x-ipynb+json');
-      }else if(id==='st-dl-csv'){
-        const stem=DS.name.replace(/\.(csv|tsv|txt|xlsx|xls|json)$/i,'')||'dataset';
-        saveFile(`clean_${stem}.csv`,toCSV(),'text/csv;charset=utf-8');
-      }else if(id==='st-dl-html'){
-        const stem=DS.name.replace(/\.(csv|tsv|txt|xlsx|xls|json)$/i,'')||'dataset';
-        saveFile(`dataprism_report_${stem}.html`,stStandaloneHtml(),'text/html;charset=utf-8');
-      }else if(id==='st-print'){window.print();}
-    });
-    pn.addEventListener('change',e=>{
-      const t=e.target;
-      if(t.id==='st-fe-op'){const w=$('#st-fe-b-wrap');if(w)w.hidden=(t.value!=='ratio'&&t.value!=='diff');}
-      else if(t.id==='st-target-sel'){ST.target=t.value;stRender();}
-      else if(t.id==='st-colab'){ST.colab=t.checked;stRender();}
-      else if(t.id==='st-drift-file'){const f=t.files&&t.files[0];if(f)stRunDriftFile(f);t.value='';}
-    });
-  }
-  stRender();
+/* ================= BOOT ================= */
+const NAV_GROUPS=[
+  ['Workspace',['report','data','eda']],
+  ['Analysis',['explore','charts','tests','ci','reg','adv']],
+  ['Reference',['prob','sci','ai','guide']]
+];
+const tabLabel=id=>(TABS.find(t=>t[0]===id)||[id,id])[1];
+$('#tabs').innerHTML=NAV_GROUPS.map(([g,ids])=>`<div class="sb-grp">${g}</div>`+ids.map(id=>`<button type="button" role="tab" data-t="${id}">${tabLabel(id)}</button>`).join('')).join('');
+const sbSide=$('#sb-side'),sbBack=$('#sb-backdrop'),sbMenu=$('#sb-menu-btn'),sbClose=$('#sb-close-btn');
+const setDrawer=open=>{
+  if(!sbSide)return;
+  sbSide.classList.toggle('open',open);
+  if(sbBack)sbBack.hidden=!open;
+  if(sbMenu)sbMenu.setAttribute('aria-expanded',String(open));
 };
-
-/* Theme controller (Clean Day Mode default + Dark Mode toggle) */
+if(sbMenu)sbMenu.addEventListener('click',()=>setDrawer(!sbSide.classList.contains('open')));
+if(sbClose)sbClose.addEventListener('click',()=>setDrawer(false));
+if(sbBack)sbBack.addEventListener('click',()=>setDrawer(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setDrawer(false);});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){showTab(b.dataset.t,true);setDrawer(false);}});
 (function initTheme(){
-  const btn=$('#themeBtn');
-  const apply=(mode)=>{
+  const btn=$('#sb-theme-btn');
+  const sunSvg='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+  const moonSvg='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  const apply=mode=>{
     document.documentElement.setAttribute('data-theme',mode);
-    if(btn)btn.textContent=mode==='dark'?'☾ Dark':'☀ Day';
-    try{localStorage.setItem('dp-theme',mode);}catch(e){}
+    if(btn)btn.innerHTML=(mode==='dark'?sunSvg+'<span>Light mode</span>':moonSvg+'<span>Dark mode</span>');
+    try{localStorage.setItem('sb-theme',mode);}catch(e){}
   };
   let saved='light';
-  try{const v=localStorage.getItem('dp-theme');if(v==='dark'||v==='light')saved=v;}catch(e){}
+  try{const v=localStorage.getItem('sb-theme');if(v==='dark'||v==='light')saved=v;}catch(e){}
   apply(saved);
   if(btn)btn.addEventListener('click',()=>apply(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark'));
 })();
-
-/* ================= BOOT ================= */
-$('#tabs').innerHTML=TABS.map(([id,l])=>`<button type="button" role="tab" data-t="${id}">${l}</button>`).join('');
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.t,true);});
 $('#pasteBtn').addEventListener('click',()=>{showTab('data',true);setTimeout(()=>{const t=$('#pasteBox');if(t)t.focus();},60);});
 document.addEventListener('change',e=>{if(e.target&&e.target.type==='file'&&!e.target.dataset.local){const f=e.target.files[0];if(f)readFile(f);e.target.value='';}});
 let dragN=0;

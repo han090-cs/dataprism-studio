@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DataPrism launcher. Serves the app and, if you run a local AI server (Ollama, LM Studio,
+"""Statbook launcher. Serves the app and, if you run a local AI server (Ollama, LM Studio,
 llama.cpp), forwards /ai/v1/* to it so the browser needs no special settings.
 Needs only Python 3.8+. No internet needed.
 
@@ -124,7 +124,7 @@ def lan_ip():
 
 
 def main():
-    ap = argparse.ArgumentParser(description="DataPrism launcher")
+    ap = argparse.ArgumentParser(description="Statbook launcher")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--lan", action="store_true", help="listen on your Wi-Fi so a phone can open the app")
     ap.add_argument("--ai", help="address of your AI server, e.g. http://127.0.0.1:11434")
@@ -139,7 +139,7 @@ def main():
         print(f"Port {a.port} is busy. Try:  python serve.py --port {a.port + 1}")
         sys.exit(1)
     url = f"http://localhost:{a.port}/"
-    print("\nDataPrism is running.\n")
+    print("\nStatbook is running.\n")
     print(f"  On this computer:  {url}")
     if a.lan:
         ip = lan_ip()

@@ -1,24 +1,19 @@
-# DataPrism Studio
+# Statbook
 
-All-device, 100% offline **EDA, Statistics, Feature Engineering, Drift Check & ML Notebook Workbench** — combining a full SPSS/JASP-grade browser statistics engine with an interactive Auto-EDA & Python/Jupyter ML Export Studio.
+Offline statistics, guided EDA, dataset drift check, and Python/Jupyter notebook workbench that runs in any browser, on desktop (Electron), or on Android (Capacitor).
 
-## What's Inside
-- `dataprism-app/` — Ready-to-run Web & PWA bundle (`index.html`, `manifest.webmanifest`, `sw.js`, DataPrism icons, `serve.py`, plus `start-linux.sh`, `start-mac.command`, `start-windows.bat`). Works directly on Vercel, GitHub Pages, Blood HTTP server, or offline via Python.
-- `dataprism-native/` — Build kit for **Windows / macOS / Linux Desktop** (Electron) and **Android APK** (Capacitor + GitHub Actions workflows).
+## Folders
+- `statbook-app/`: standalone Web/PWA bundle (`index.html`, `manifest.webmanifest`, `sw.js`, icons, `serve.py`, launcher scripts). Ready for Vercel, GitHub Pages, Blood HTTP server, or local Python.
+- `statbook-native/`: Electron desktop (Windows/macOS/Linux) and Capacitor Android APK build kit with GitHub Actions workflows.
 
-## Highlights
-1. **Modern All-Device UI/UX:** Clean Day Mode default with instant Light/Dark theme toggle, glass pill navigation, touch-friendly 42px+ mobile controls, safe-area support for iOS/Android, and 100% offline SVG charts (never disappear when dragging or swiping).
-2. **Full Statistics & Guided EDA Suite:** Auto Report, Data Cleaning (with Undo), 6-step Guided EDA, Explore, Charts, Probability, Hypothesis Tests, Confidence Intervals, Regression, Advanced (2-Way ANOVA, PCA, K-Means, Time-Series Forecasting), Local AI Assistant, Physics/Chemistry calculators, and Bilingual EN/MM Guide.
-3. **New `Studio & ML` Tab:**
-   - **Insights & Free-Text Profiler:** Data Quality Score (0–100), Shapiro-Wilk normality overview, Auto-Generated EDA Questions, and offline SVG Top Keywords chart for text columns.
-   - **Feature Creator:** `log1p`, `sqrt`, `z-score`, `Ratio A/B`, `Diff A-B`, and `Low/Med/High` Quantile Binning — wired directly into live dataset + Undo stack.
-   - **Target Mode & Exact VIF:** Regression/Classification signal ranking (`|Spearman rho|`, `η²`, `Cramér's V`), Class Imbalance & Leakage alerts, and exact Variance Inflation Factor table.
-   - **Dataset Drift Check:** Upload a 2nd CSV/TSV/Excel to test distribution drift via 2-Sample KS & Chi-Square tests.
-   - **Reproducible Export:** Pin X/Y comparisons, toggle Colab-ready loader, and export **`.py`**, **`.ipynb`** (with scikit-learn 5-fold CV Auto ML Baseline), **Clean `.csv`**, and **Standalone HTML / PDF Report**.
-4. **Smart Currency & Formatted Number Parsing:** Automatically parses `"410,000 MMK"`, `"$1,250.50"`, `"62.5%"`, and accounting negatives `"(120)"` as Numeric.
+## What is included
+- **Zero overlapping tabs:** 13 focused tools organized into Workspace (`Auto report`, `Data`, `EDA`), Analysis (`Explore`, `Charts`, `Hypothesis tests`, `Confidence intervals`, `Regression`, `Advanced`), and Reference (`Probability`, `Physics & Chemistry`, `AI assistant`, `How to use` in English & Burmese).
+- **Data preparation (`Data` tab):** multi-sheet Excel, CSV/TSV/semicolon/JSON, currency & Myanmar digit parsing, Undo stack, plus `log(1 + x)`, `Low / Medium / High` tertile binning, and numeric `ratio / difference / sum / product` feature creation.
+- **7-step Guided EDA (`EDA` tab):** Overview, Quality (one-click fixes), Distributions, Relationships (Benjamini-Hochberg adjusted), Target ranking, Findings (Markdown, HTML, plus reproducible `.py` & `.ipynb` export with Colab loader and scikit-learn baseline), and **Drift** (compare against a 2nd CSV/Excel file with two-sample KS & Chi-Square).
+- **All-device UI:** fixed left sidebar on desktop, slide-out drawer on mobile/tablet, crisp Day Mode default with Light/Dark toggle, and 100% offline SVG charts.
 
-## Quick Start
-- **Web / Local (Linux/Mac):** `cd dataprism-app && python3 serve.py` (add `--lan` to open from your phone on the same Wi-Fi).
-- **Blood Server (`~/auto_eda`):** copy `dataprism-app/index.html` to `~/auto_eda/index.html` and run `blood run`.
-- **Vercel / GitHub Pages:** deploy the `dataprism-app/` folder directly (zero build step needed).
-- **Desktop / Android APK:** see `dataprism-native/README-NATIVE.md`.
+## Run locally
+```bash
+cd statbook-app
+python3 serve.py --lan
+```

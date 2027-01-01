@@ -1,6 +1,6 @@
 {
-  "appId": "app.dataprism.mobile",
-  "appName": "DataPrism Studio",
+  "appId": "app.statbook.mobile",
+  "appName": "Statbook",
   "webDir": "www",
   "server": { "androidScheme": "http", "cleartext": true },
   "android": { "allowMixedContent": true }

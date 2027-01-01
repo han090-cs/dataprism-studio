@@ -1,10 +1,10 @@
 {
-  "name": "dataprism-studio",
-  "productName": "DataPrism",
+  "name": "statbook",
+  "productName": "Statbook",
   "version": "1.0.0",
-  "description": "DataPrism Studio: Offline statistics, guided EDA, feature engineering, drift check & ML notebook export.",
+  "description": "Offline statistics, guided EDA, drift check, and Python/Jupyter notebook workbench.",
   "main": "main.js",
-  "author": "DataPrism",
+  "author": "Statbook",
   "license": "MIT",
   "scripts": {
     "serve": "node server.js",
@@ -19,8 +19,8 @@
     "electron-builder": "^25.1.8"
   },
   "build": {
-    "appId": "app.dataprism.desktop",
-    "productName": "DataPrism",
+    "appId": "app.statbook.desktop",
+    "productName": "Statbook",
     "files": ["main.js", "server.js", "app/**/*", "build/icon.png", "package.json"],
     "directories": { "buildResources": "build", "output": "release" },
     "win": { "target": ["nsis", "portable"] },

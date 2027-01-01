@@ -107,12 +107,43 @@ function showTab(id,push){
   drawCharts(pn);
   if(push){try{history.replaceState(null,'','#'+id);}catch(e){}window.scrollTo(0,0);}
 }
-function loadText(name,text,quiet){
-  let d;try{d=buildDataset(name,text);}catch(e){toast(e.message);return;}
-  d.src=text;d.log=(d.pre||[]).slice();DS=d;UNDO.length=0;EDA_ST=edaFresh();EDA_M=null;chipUpdate();
-  DATA_PANELS.forEach(id=>{delete $('#p-'+id).dataset.ready;});
-  showTab('report',!quiet);
-  if(!quiet)toast(`Loaded ${name}: ${DS.n} rows × ${DS.cols.length} columns.`+(DS.pre&&DS.pre.length?' '+DS.pre[0]:''));
+function loadText(name,text,quiet,opts){
+  opts=opts||{};
+  const finish=(parsed,note)=>{
+    let d;try{d=buildDataset(name,text,false,parsed);}catch(e){toast(e.message);return;}
+    d.src=text;d.log=(d.pre||[]).slice();
+    if(note)d.log.push(note);
+    if(opts.extraLog)d.log.push(opts.extraLog);
+    DS=d;UNDO.length=0;EDA_ST=edaFresh();EDA_M=null;chipUpdate();
+    DATA_PANELS.forEach(id=>{delete $('#p-'+id).dataset.ready;});
+    showTab('report',!quiet);
+    if(opts.onDone)opts.onDone();
+    if(typeof sbAutosaveSoon==='function')sbAutosaveSoon();
+    if(!quiet)toast(`Loaded ${name}: ${DS.n.toLocaleString()} rows × ${DS.cols.length} columns.`+(DS.pre&&DS.pre.length?' '+DS.pre[0]:''));
+  };
+  const decide=parsed=>{
+    const rows=Math.max(0,parsed.rows.length-1);
+    if(rows>SB_LARGE_ROWS&&typeof sbLargeChoice==='function'){
+      sbLargeChoice(rows).then(choice=>{
+        if(choice==='cancel'){toast(typeof sbLang!=='undefined'&&sbLang==='mm'?'ဖိုင်ကို မတင်တော့ဘူး။':'Loading cancelled.');return;}
+        if(choice==='sample'){
+          const idx=sbSampleIndices(rows,SB_LARGE_ROWS);
+          finish({rows:[parsed.rows[0],...idx.map(i=>parsed.rows[i+1])],delim:parsed.delim},
+            sbT('en','sampledLog',{cap:SB_LARGE_ROWS.toLocaleString(),total:rows.toLocaleString()}));
+        }else finish(parsed);
+      });
+      return;
+    }
+    finish(parsed);
+  };
+  /* Large text is parsed in the inline Web Worker so the page stays
+     responsive; sbWorkerRun falls back to the main thread by itself. */
+  if(text.length>262144&&typeof sbWorkerRun==='function'){
+    toast(typeof sbLang!=='undefined'&&sbLang==='mm'?'ဖိုင်ကြီးကို ဖတ်နေတယ်…':'Reading large file…');
+    sbWorkerRun('parse',{text}).then(decide).catch(()=>{try{decide(parseCSV(text));}catch(e){toast(e.message);}});
+    return;
+  }
+  try{decide(parseCSV(text));}catch(e){toast(e.message);}
 }
 
 /* ================= GENERIC LAB (form + live result) ================= */
@@ -174,11 +205,20 @@ function makeLab(pre,specs,render){
     });
     return v;
   }
+  let runSeq=0;
   function run(){
-    try{const v=read(),o=spec.run(v);out.innerHTML=render(o,v,spec);addAIBtn(out);
-      const ab=out.querySelector('.apa-copy');if(ab)ab.addEventListener('click',()=>copyText(ab.dataset.apa,'APA result copied.'));}
-    catch(e){out.innerHTML=`<div class="card"><p class="err">${esc(e.message)}</p></div>`;}
-    drawCharts(out);
+    const seq=++runSeq;
+    const done=(o,v)=>{if(seq!==runSeq)return;out.innerHTML=render(o,v,spec);addAIBtn(out);
+      const ab=out.querySelector('.apa-copy');if(ab)ab.addEventListener('click',()=>copyText(ab.dataset.apa,'APA result copied.'));
+      drawCharts(out);};
+    const fail=e=>{if(seq!==runSeq)return;out.innerHTML=`<div class="card"><p class="err">${esc(e.message||String(e))}</p></div>`;drawCharts(out);};
+    try{
+      const v=read();
+      if(spec.runAsync){
+        out.innerHTML='<div class="card"><p class="muted">Calculating…</p></div>';
+        spec.runAsync(v).then(o=>done(o,v),fail);
+      }else done(spec.run(v),v);
+    }catch(e){fail(e);}
   }
   sel.addEventListener('change',build);
   form.addEventListener('change',e=>{const f=spec.fields.find(x=>`${pre}-${x.id}`===e.target.id);if(f&&f.type==='grp')syncLevels();if(f&&f.type==='num'){spec.fields.forEach(q=>{if(q.follow===f.id){g(q.id).value=String(Math.round(mean(numVals(+e.target.value))*100)/100);}});}run();});
@@ -452,6 +492,17 @@ const CIS=[
       rows:[{method:'t-interval',lo:d.mean-me,hi:d.mean+me,est:d.mean},{method:`Bootstrap percentile (${B} resamples)`,lo:quantile(bm,al/2),hi:quantile(bm,1-al/2),est:d.mean}],
       details:[['n',d.n],['Std. deviation',fmt(d.sd)],['Std. error',fmt(d.se)],[`t critical (df = ${df})`,fmt(tc)]],
       text:`If you repeated this study many times, about ${fmt(v.lvl*100,3)}% of intervals built this way would contain the true mean. This particular interval runs from ${fmt(d.mean-me)} to ${fmt(d.mean+me)}.`};
+  },
+  async runAsync(v){
+    const a=numVals(v.x);
+    if(a.length<=2000||typeof sbWorkerRun!=='function')return this.run(v);
+    need(a.length>=3,'Need at least 3 values.');const d=describe(a),df=d.n-1,al=1-v.lvl,tc=tInv(1-al/2,df),me=tc*d.se;
+    const B=clamp(Math.floor(2e6/d.n),200,2000);
+    const bs=await sbWorkerRun('bootstrap',{a,o:{stat:'mean',seed:7,B,alpha:al}});
+    return {name:`${fmt(v.lvl*100,3)}% confidence interval for the mean of ${esc(colName(v.x))}`,est:d.mean,estLabel:'Sample mean',margin:me,
+      rows:[{method:'t-interval',lo:d.mean-me,hi:d.mean+me,est:d.mean},{method:`Bootstrap percentile (${B} resamples)`,lo:bs.lo,hi:bs.hi,est:d.mean}],
+      details:[['n',d.n],['Std. deviation',fmt(d.sd)],['Std. error',fmt(d.se)],[`t critical (df = ${df})`,fmt(tc)]],
+      text:`If you repeated this study many times, about ${fmt(v.lvl*100,3)}% of intervals built this way would contain the true mean. This particular interval runs from ${fmt(d.mean-me)} to ${fmt(d.mean+me)}.`};
   }},
  {id:'ms',name:'Mean (from summary numbers)',desc:'Enter mean, standard deviation and sample size directly.',
   fields:[{id:'m',type:'number',label:'Sample mean x̄',value:72.5},{id:'s',type:'number',label:'Std. deviation s',value:8.4},{id:'n',type:'int',label:'Sample size n',value:40},F.lvl],
@@ -515,6 +566,16 @@ const CIS=[
     bm.sort((p,q)=>p-q);const z=normInv(1-al/2),lo=Math.max(1,Math.floor((n+1)/2-z*Math.sqrt(n)/2)),hi=Math.min(n,Math.ceil((n+1)/2+z*Math.sqrt(n)/2));
     return {name:`${fmt(v.lvl*100,3)}% confidence interval for the median of ${esc(colName(v.x))}`,est:s.median,estLabel:'Sample median',margin:(s.sorted[hi-1]-s.sorted[lo-1])/2,
       rows:[{method:'Order statistics (normal approx.)',lo:s.sorted[lo-1],hi:s.sorted[hi-1],est:s.median},{method:`Bootstrap percentile (${B} resamples)`,lo:quantile(bm,al/2),hi:quantile(bm,1-al/2),est:s.median}],
+      details:[['n',n],['Sample median',fmt(s.median)],['Order statistics used',`${lo}th and ${hi}th smallest`]],text:'The median is less affected by extreme values than the mean. Both methods make no normality assumption.'};
+  },
+  async runAsync(v){
+    const a=numVals(v.x);
+    if(a.length<=2000||typeof sbWorkerRun!=='function')return this.run(v);
+    need(a.length>=5,'Need at least 5 values.');const s=describe(a),n=s.n,al=1-v.lvl,B=clamp(Math.floor(2e6/n),200,2000);
+    const bs=await sbWorkerRun('bootstrap',{a,o:{stat:'median',seed:11,B,alpha:al}});
+    const z=normInv(1-al/2),lo=Math.max(1,Math.floor((n+1)/2-z*Math.sqrt(n)/2)),hi=Math.min(n,Math.ceil((n+1)/2+z*Math.sqrt(n)/2));
+    return {name:`${fmt(v.lvl*100,3)}% confidence interval for the median of ${esc(colName(v.x))}`,est:s.median,estLabel:'Sample median',margin:(s.sorted[hi-1]-s.sorted[lo-1])/2,
+      rows:[{method:'Order statistics (normal approx.)',lo:s.sorted[lo-1],hi:s.sorted[hi-1],est:s.median},{method:`Bootstrap percentile (${B} resamples)`,lo:bs.lo,hi:bs.hi,est:s.median}],
       details:[['n',n],['Sample median',fmt(s.median)],['Order statistics used',`${lo}th and ${hi}th smallest`]],text:'The median is less affected by extreme values than the mean. Both methods make no normality assumption.'};
   }},
  {id:'pw',name:'Power and sample size (two means)',desc:'How many people per group are needed to detect an effect, and what power a given n gives. Normal approximation, within about 1 per group of exact t-based values.',

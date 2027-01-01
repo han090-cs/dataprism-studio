@@ -150,8 +150,8 @@ table{border-collapse:collapse;width:100%;font-size:13px}
 .dec-row .dg{flex:2 1 240px;min-width:0}
 .dec-row .dt{flex:1 1 200px;min-width:0;color:var(--accent);font-weight:500}
 .lang{display:flex;gap:8px;margin:0 0 4px}
-#p-guide.my{font-family:'Noto Sans Myanmar','Myanmar Text','Padauk','Pyidaungsu',var(--body);line-height:1.95}
-#p-guide.my h2,#p-guide.my h3{font-family:'Noto Sans Myanmar','Myanmar Text','Padauk',var(--body);line-height:1.6;letter-spacing:0}
+#p-guide.my{font-family:'Padauk','Noto Sans Myanmar','Myanmar Text','Pyidaungsu',var(--body);line-height:1.95}
+#p-guide.my h2,#p-guide.my h3{font-family:'Padauk','Noto Sans Myanmar','Myanmar Text',var(--body);line-height:1.6;letter-spacing:0}
 #txtDlg{position:fixed;inset:0;z-index:70;background:rgba(10,20,30,.5);display:flex;align-items:center;justify-content:center;padding:16px}
 #txtDlg .dlg{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:18px;width:min(680px,100%);max-height:calc(100dvh - 32px);overflow:auto}
 #txtDlg textarea{width:100%;height:min(300px,45dvh);font:12px/1.5 var(--mono);background:var(--surface2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px}
@@ -165,7 +165,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}
 .bub.a h4{margin:6px 0 4px;font:600 14px var(--display)}
 .bub.a ul,.bub.a ol{margin:4px 0 8px;padding-left:20px;display:grid;gap:3px}
 .bub.a code{font:12.5px var(--mono);background:var(--surface);padding:1px 5px;border-radius:4px}
-.bub.mm,.mm{font-family:'Noto Sans Myanmar','Myanmar Text','Padauk','Pyidaungsu',var(--body);line-height:1.95}
+.bub.mm,.mm{font-family:'Padauk','Noto Sans Myanmar','Myanmar Text','Pyidaungsu',var(--body);line-height:1.95}
 .ai-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .ai-chips .btn{font-size:13px;padding:6px 11px}
 #ai-in{margin-top:12px;font:14px var(--body);min-height:56px}
@@ -378,3 +378,18 @@ body{
   body{background:#fff}
 }
 
+
+/* Phase 3: EN/MM toggle, large-file dialog, resume banner.
+   Burmese uses Padauk first when the device has it, then Noto Sans Myanmar
+   (web font online / system font offline) — no font file is bundled, so the
+   single-file offline build stays small. */
+.sb-lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface);flex:none}
+.sb-lang button{font:600 12.5px var(--body);color:var(--ink2);background:none;border:0;padding:4px 10px;cursor:pointer;line-height:1.9}
+.sb-foot .sb-lang{display:flex}.sb-foot .sb-lang button{flex:1}
+.sb-lang button.on{background:var(--accent);color:var(--on-accent)}
+#sbDlg{position:fixed;inset:0;z-index:70;background:rgba(10,20,30,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+#sbDlg .dlg{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:18px;width:min(520px,100%);max-height:calc(100dvh - 32px);overflow:auto}
+.sb-resume{margin-top:16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-color:var(--accent)}
+.sb-resume-txt{display:flex;flex-direction:column;gap:2px;min-width:min(100%,320px);flex:1}
+.sb-resume-act{display:flex;gap:8px;flex-wrap:wrap}
+@media print{#sbDlg,.sb-resume,.sb-lang{display:none!important}}

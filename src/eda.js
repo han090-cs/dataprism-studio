@@ -224,7 +224,17 @@ function edaVOverview(){
   M.issues.forEach(x=>{sev[x.sev]++;});
   const nn=P.filter(p=>p.type==='num').length,kp=[['Rows',N],['Columns',W],['Numeric',nn],['Category',W-nn],['Empty cells',edaPct(N*W?M.missCells/(N*W):0)],['Complete rows',`${M.complete} (${edaPct(N?M.complete/N:0)})`],['Duplicate rows',M.dup]];
   const bad=sev.high+sev.med;
-  const verdict=bad?`<b>${sev.high?`${sev.high} thing${sev.high>1?'s need':' needs'} attention`:''}${sev.high&&sev.med?' and ':''}${sev.med?`${sev.med} worth checking`:''}.</b> ${sev.low+sev.info?`${sev.low+sev.info} more notes.`:''} Fix them in step 2 before you test anything.`:`<b>No serious problems found.</b> ${sev.low+sev.info?`${sev.low+sev.info} small note${sev.low+sev.info>1?'s':''} in step 2.`:''} You can go on to the distributions.`;
+  const L=(typeof sbLang!=='undefined'?sbLang:'en');
+  let verdict;
+  if(L==='mm'){
+    const parts=[];
+    if(sev.high)parts.push(sbT(L,'edaAttn',{n:sev.high}));
+    if(sev.med)parts.push(sbT(L,'edaCheck',{n:sev.med}));
+    verdict=bad?`<b>${parts.join('၊ ')}။</b> ${sev.low+sev.info?sbT(L,'edaNotes',{n:sev.low+sev.info}):''} ${sbT(L,'edaNeedFix')}`
+      :`${sbT(L,'edaGood')} ${sev.low+sev.info?sbT(L,'edaSmallNotes',{n:sev.low+sev.info}):''} ${sbT(L,'edaGoDist')}`;
+  }else{
+    verdict=bad?`<b>${sev.high?`${sev.high} thing${sev.high>1?'s need':' needs'} attention`:''}${sev.high&&sev.med?' and ':''}${sev.med?`${sev.med} worth checking`:''}.</b> ${sev.low+sev.info?`${sev.low+sev.info} more notes.`:''} Fix them in step 2 before you test anything.`:`<b>No serious problems found.</b> ${sev.low+sev.info?`${sev.low+sev.info} small note${sev.low+sev.info>1?'s':''} in step 2.`:''} You can go on to the distributions.`;
+  }
   let order=P.map((_,i)=>i);const so=EDA_ST.sort;
   if(so==='miss')order.sort((a,b)=>P[b].miss-P[a].miss);else if(so==='flags')order.sort((a,b)=>P[b].flags.length-P[a].flags.length);else if(so==='name')order.sort((a,b)=>P[a].name.localeCompare(P[b].name));
   const rows=order.map(i=>{
@@ -234,7 +244,7 @@ function edaVOverview(){
       num?`${fmt(p.min,4)} to ${fmt(p.max,4)}`:'—',{h:p.present?edaSpark(p):''},{h:p.flags.length?'<div class="eda-flags">'+p.flags.map(f=>edaPill(f.t,f.sev)).join(' ')+'</div>':'<div class="eda-flags"><span class="muted">ok</span></div>'}];
   });
   return `<div class="card"><div class="kpis">${kp.map(k=>`<div class="kpi"><span>${k[0]}</span><b>${k[1]}</b></div>`).join('')}</div>
-    <p class="eda-verdict ${bad?'bad':''}">${verdict}</p><div class="eda-fixes" style="margin-top:10px">${edaBtn(`Go to Quality${bad?` (${bad})`:''}`,'data-eda-stage="quality"','primary')}${edaBtn('Skip to Distributions','data-eda-stage="dist"')}</div></div>
+    <p class="eda-verdict ${bad?'bad':''}${L==='mm'?' mm':''}">${verdict}</p><div class="eda-fixes" style="margin-top:10px">${edaBtn(`Go to Quality${bad?` (${bad})`:''}`,'data-eda-stage="quality"','primary')}${edaBtn('Skip to Distributions','data-eda-stage="dist"')}</div></div>
    <div class="card"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end"><div><h3>Every column at a glance</h3><p class="muted" style="margin-top:4px"># = numeric, Aa = category. The shape column shows the histogram (numbers) or the largest groups (categories).</p></div>
     <label class="fld" style="min-width:170px"><span class="lbl">Sort by</span><select id="eda-sort">${[['file','File order'],['miss','Most empty first'],['flags','Most flags first'],['name','Name']].map(([v,l])=>`<option value="${v}"${EDA_ST.sort===v?' selected':''}>${l}</option>`).join('')}</select></label></div>
     <div style="margin-top:10px">${tbl(['Column','Type','Empty','Distinct','Mean / top','Median','SD / share','Range','Shape','Flags'],rows)}</div></div>`;
@@ -356,28 +366,31 @@ function edaDetail(i,j){
     const [x,y]=pairVals(i,j),fit=regress(x,y);
     h+=`<div class="kpis" style="margin-top:10px"><div class="kpi"><span>Spearman ρ</span><b>${fmt(r.rho,3)}</b></div><div class="kpi"><span>Pearson r</span><b>${fmt(r.r,3)}</b></div><div class="kpi"><span>p (rank test)</span><b>${fmtP(r.p)}</b></div>${r.etaBin?`<div class="kpi"><span>Binned η</span><b>${fmt(r.etaBin,3)}</b></div>`:''}</div>
      <div style="margin-top:10px">${chart(w=>scatterSVG({x,y,xl:A.name,yl:B.name,line:{b0:fit.b0,b1:fit.b1}},w))}</div>`;
-    const read=[];
-    if(r.nl)read.push(`The pattern is curved: the average of ${esc(B.name)} changes across ${esc(A.name)} (or the reverse) more than a straight line or steady trend explains. A straight-line correlation understates it.`);
-    else if(r.note==='outliers')read.push('Pearson is much stronger than Spearman, so a few extreme points are probably creating the line. Look at the outliers.');
-    else if(r.note==='curved')read.push('Spearman is much stronger than Pearson: the two rise together steadily but not along a straight line. Try a log transform.');
-    else read.push(Math.abs(r.rho)<.1?'No clear relationship.':`${edaLabel(Math.abs(r.rho))} ${r.rho>0?'positive':'negative'} relationship.`);
+    const L=(typeof sbLang!=='undefined'?sbLang:'en'),read=[];
+    if(r.nl)read.push(sbT(L,'detailCurved',{a:esc(A.name),b:esc(B.name)}));
+    else if(r.note==='outliers')read.push(sbT(L,'detailOutliers'));
+    else if(r.note==='curved')read.push(sbT(L,'detailSteady'));
+    else if(Math.abs(r.rho)<.1)read.push(sbT(L,'detailNone'));
+    else read.push(L==='mm'
+      ?sbT(L,'detailStrength',{label:sbStrengthMM(Math.abs(r.rho)),dir:r.rho>0?'အပေါင်း':'အနုတ်'})
+      :sbT(L,'detailStrength',{label:edaLabel(Math.abs(r.rho)),dir:r.rho>0?'positive':'negative'}));
     const n=x.length,k=Math.max(3,Math.min(6,Math.floor(n/10)));
     if(n>=30){const idx=x.map((v,q)=>q).sort((a,b)=>x[a]-x[b]),rows=[];
       for(let b=0;b<k;b++){const sl=idx.slice(Math.floor(b*n/k),Math.floor((b+1)*n/k));if(sl.length)rows.push([`${fmt(x[sl[0]],4)} to ${fmt(x[sl[sl.length-1]],4)}`,sl.length,fmt(mean(sl.map(q=>y[q])),4)]);}
       h+=`<div style="margin-top:8px">${tbl([`${esc(A.name)} range`,'n',`Mean of ${esc(B.name)}`],rows)}</div>`;}
-    h+=`<p class="note">${read.join(' ')}</p>`;
+    h+=`<p class="note${L==='mm'?' mm':''}">${read.join(' ')}</p>`;
   }else if(r.kind==='nc'){
     const ni=A.type==='num'?i:j,ci=A.type==='num'?j:i,m=byGroup(ni,ci),gs=Array.from(m.entries()).filter(([,a])=>a.length>=1).map(([k,a])=>({name:k,values:a,d:describe(a)})).sort((a,b)=>b.d.median-a.d.median).slice(0,12);
     h+=`<div class="kpis" style="margin-top:10px"><div class="kpi"><span>η (adjusted)</span><b>${fmt(r.value,3)}</b></div><div class="kpi"><span>Kruskal–Wallis H</span><b>${fmt(r.H,3)}</b></div><div class="kpi"><span>p</span><b>${fmtP(r.p)}</b></div><div class="kpi"><span>Groups</span><b>${r.levels}</b></div></div>
      <div style="margin-top:10px">${chart(w=>boxSVG(gs.map(g=>({name:g.name,values:g.values})),w))}</div>
      <div style="margin-top:6px">${tbl([esc(DS.cols[ci].name),'n','Mean','Median','SD'],gs.map(g=>[esc(g.name),g.d.n,fmt(g.d.mean,4),fmt(g.d.median,4),fmt(g.d.sd,3)]))}</div>
-     <p class="note">${edaLabel(r.value)} link: the groups of ${esc(DS.cols[ci].name)} ${r.p<.05?'differ':'do not clearly differ'} in ${esc(DS.cols[ni].name)}. The p-value comes from the rank-based Kruskal–Wallis test, so outliers do not distort it.</p>`;
+     <p class="note${(typeof sbLang!=='undefined'&&sbLang==='mm')?' mm':''}">${(typeof sbLang!=='undefined'&&sbLang==='mm')       ?sbT('mm','detailNc',{label:sbStrengthMM(r.value),g:esc(DS.cols[ci].name),y:esc(DS.cols[ni].name),diff:r.p<.05?'ကွာခြားတယ်':'ရှင်းရှင်းလင်းလင်း မကွာဘူး'})       :sbT('en','detailNc',{label:edaLabel(r.value),g:esc(DS.cols[ci].name),y:esc(DS.cols[ni].name),diff:r.p<.05?'differ':'do not clearly differ'})}</p>`;
   }else{
     const c=contingency(i,j),cr=edaCramer(c.t);
     if(cr){
       const tb=`<div class="tw"><table class="tbl heat"><thead><tr><th>${esc(A.name)} \\ ${esc(B.name)}</th>${c.cb.map(l=>`<th>${esc(l)}</th>`).join('')}</tr></thead><tbody>${c.ra.map((l,a)=>`<tr><td>${esc(l)}</td>${c.cb.map((_,b)=>{const z=cr.z[a][b];return `<td class="${z>=0?'pos':'neg'}" style="--a:${Math.round(Math.min(.75,Math.abs(z)/4)*100)}%">${c.t[a][b]}<br><small>${z>=0?'+':'−'}${Math.abs(z).toFixed(1)}</small></td>`;}).join('')}</tr>`).join('')}</tbody></table></div>`;
       h+=`<div class="kpis" style="margin-top:10px"><div class="kpi"><span>Cramér's V (corrected)</span><b>${fmt(cr.Vc,3)}</b></div><div class="kpi"><span>χ²</span><b>${fmt(cr.x2,3)}</b></div><div class="kpi"><span>p</span><b>${fmtP(cr.p)}</b></div></div>
-       <div style="margin-top:10px">${tb}</div><p class="note">Each cell shows the count and its standardized residual (small number). Teal = more than expected if the columns were unrelated, orange = fewer. Beyond ±2 is notable.${cr.minE<5?' Some expected counts are below 5, so the p-value is approximate.':''}</p>`;
+       <div style="margin-top:10px">${tb}</div><p class="note${(typeof sbLang!=='undefined'&&sbLang==='mm')?' mm':''}">${sbT((typeof sbLang!=='undefined'?sbLang:'en'),'detailCc')}${cr.minE<5?sbT((typeof sbLang!=='undefined'?sbLang:'en'),'detailCcSmall'):''}</p>`;
     }
   }
   const act=[];

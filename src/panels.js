@@ -7,7 +7,7 @@ function addColumn(name,vals){
   DS.cols.push(makeCol(nm,raw,DS.delim));
   return nm;
 }
-function refreshData(msg,back){const y=window.scrollY;chipUpdate();DATA_PANELS.forEach(id=>{delete $('#p-'+id).dataset.ready;});showTab(back||'data',false);if(back==='eda')window.scrollTo(0,y);toast(msg);}
+function refreshData(msg,back){const y=window.scrollY;chipUpdate();DATA_PANELS.forEach(id=>{delete $('#p-'+id).dataset.ready;});showTab(back||'data',false);if(back==='eda')window.scrollTo(0,y);toast(msg);if(typeof sbAutosaveSoon==='function')sbAutosaveSoon();}
 BUILD.data=function(){
   const pn=$('#p-data'),cols=DS.cols,head=cols.map(c=>`<th>${esc(c.name)}</th>`).join(''),body=DS.body.slice(0,30).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
   pn.innerHTML=header('Data','Load a CSV, TSV, semicolon-separated or Excel file. Column types are detected automatically and you can correct them here. Clean, filter and save the data below.')+
@@ -51,16 +51,18 @@ BUILD.report=function(){
   const assoc=[];const cl=catCols();
   for(let a=0;a<cl.length;a++)for(let b=a+1;b<cl.length;b++){if(assoc.length>=15)break;const c=contingency(cl[a],cl[b]);if(c.ra.length<2||c.cb.length<2)continue;const r=chiSq(c.t);if(!isFinite(r.x2))continue;assoc.push({a:cl[a],b:cl[b],x2:r.x2,df:r.df,p:r.p,V:r.V,lowE:r.minE<5});}
   assoc.sort((a,b)=>a.p-b.p);
-  // findings
-  finds.push(`${DS.n} rows, ${nc.length} numeric and ${DS.cols.length-nc.length} category columns${missCells?`, with ${missCells} missing value${missCells>1?'s':''} (${fmt(missCells/totalCells*100,2)}% of cells)`:' and no missing values'}.`);
+  // findings (plain-language verdicts follow the EN/MM toggle)
+  const L=(typeof sbLang!=='undefined'?sbLang:'en'),mmCls=L==='mm'?' mm':'';
+  finds.push(missCells?sbT(L,'rowsColsMiss',{n:DS.n.toLocaleString(),nc:nc.length,cc:DS.cols.length-nc.length,m:missCells,s:missCells>1?'s':'',pct:fmt(missCells/totalCells*100,2)})
+    :sbT(L,'rowsColsNoMiss',{n:DS.n.toLocaleString(),nc:nc.length,cc:DS.cols.length-nc.length}));
   const top=pairsR.slice().sort((a,b)=>Math.abs(b.r)-Math.abs(a.r))[0];
-  if(top)finds.push(`Strongest numeric relationship: <b>${esc(colName(top.a))}</b> and <b>${esc(colName(top.b))}</b> (r = ${fmt(top.r,3)}, p ${top.p<1e-4?'< 0.0001':'= '+fmtP(top.p)}).`);
+  if(top)finds.push(sbT(L,'strongest',{a:esc(colName(top.a)),b:esc(colName(top.b)),r:fmt(top.r,3),p:top.p<1e-4?'< 0.0001':'= '+fmtP(top.p)}));
   const tc=comps[0];
-  if(tc)finds.push(`${tc.p<.05?'Clearest group difference':'Closest group difference'}: <b>${esc(colName(tc.y))}</b> by <b>${esc(colName(tc.g))}</b> (${tc.test}, p ${tc.p<1e-4?'< 0.0001':'= '+fmtP(tc.p)}, ${tc.eff}).`);
+  if(tc)finds.push(sbT(L,tc.p<.05?'groupClear':'groupClosest',{y:esc(colName(tc.y)),g:esc(colName(tc.g)),test:tc.test,p:tc.p<1e-4?'< 0.0001':'= '+fmtP(tc.p),eff:tc.eff}));
   const nn=numRows.filter(r=>r.jb<.05).map(r=>esc(colName(r.i)));
-  if(nn.length)finds.push(`Possible departures from normality (Shapiro–Wilk p < 0.05): ${nn.join(', ')}. Consider rank-based tests for those columns.`);
-  if(comps.length>1)finds.push(`${comps.length} group comparisons were run, so some “significant” results can appear by chance. The adjusted p-column corrects for this (Bonferroni).`);
-  html+=`<div class="card"><h3>Key findings</h3><ul class="findings">${finds.map(f=>`<li>${f}</li>`).join('')}</ul><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="rCopy" type="button">Copy findings</button><button class="btn" id="rSave" type="button">Save report (HTML)</button><button class="btn" data-ai="report" type="button">Ask AI to review</button></div></div>`;
+  if(nn.length)finds.push(sbT(L,'nonNormal',{names:nn.join(', ')}));
+  if(comps.length>1)finds.push(sbT(L,'multiComp',{k:comps.length}));
+  html+=`<div class="card"><h3${mmCls?` class="${mmCls.trim()}"`:''}>${sbT(L,'keyFindings')}</h3><ul class="findings${mmCls}">${finds.map(f=>`<li>${f}</li>`).join('')}</ul><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn${mmCls}" id="rCopy" type="button">${sbT(L,'copyFindings')}</button><button class="btn${mmCls}" id="rSave" type="button">${sbT(L,'saveReport')}</button><button class="btn${mmCls}" data-ai="report" type="button">${sbT(L,'askAi')}</button></div></div>`;
   // numeric table
   if(numRows.length){
     html+=`<div class="card"><h3>Numeric columns</h3><div style="margin-top:8px">${tbl(['Column','n','Missing','Mean','Std. dev.','Min','Q1','Median','Q3','Max','Skew','Normality p'],numRows.map(r=>[esc(colName(r.i)),r.d.n,r.miss,fmt(r.d.mean),fmt(r.d.sd),fmt(r.d.min),fmt(r.d.q1),fmt(r.d.median),fmt(r.d.q3),fmt(r.d.max),fmt(r.d.skew,3),{h:fmtP(r.jb),c:r.jb<.05?'s':''}]))}</div><p class="note">Normality p is from the Shapiro–Wilk test (Jarque–Bera above 5000 values). Highlighted values suggest the column is not bell-shaped.</p></div>`;
@@ -77,7 +79,7 @@ BUILD.report=function(){
   }
   if(assoc.length)html+=`<div class="sec">Category associations</div><div class="card">${tbl(['Pair','χ²','df','p','Cramér\'s V'],assoc.map(q=>[`${esc(colName(q.a))} × ${esc(colName(q.b))}${q.lowE?' <small>(small counts)</small>':''}`,fmt(q.x2,3),q.df,{h:fmtP(q.p),c:q.p<.05?'s':''},fmt(q.V,3)]))}</div>`;
   if(!numRows.length&&!cc.length)html+=`<div class="card"><p class="muted">No analyzable columns were found. Check that the first row holds column names.</p></div>`;
-  html+=`<div class="card"><h3>Next steps</h3><p class="muted" style="margin-top:6px">New here? Open <b>How to use</b> for a step-by-step guide and a “which test?” helper. Use <b>EDA</b> to check and understand your data step by step, <b>Explore</b> for detailed tables, <b>Hypothesis tests</b> to test a specific question, <b>Confidence intervals</b> for estimates with uncertainty, and <b>Regression</b> to model one column from another.</p></div>`;
+  html+=`<div class="card"><h3${mmCls?` class="${mmCls.trim()}"`:''}>${sbT(L,'nextSteps')}</h3><p class="muted${mmCls}" style="margin-top:6px">${sbT(L,'nextStepsBody')}</p></div>`;
   pn.innerHTML=html;
   $('#rData').addEventListener('click',()=>showTab('data',true));
   $('#rSave').addEventListener('click',()=>{try{exportReport();}catch(e){toast(e.message);}});
@@ -355,7 +357,8 @@ function dataCards(){
    <p class="muted" id="pp-desc" style="margin:8px 0 12px"></p><div class="fields" id="pp-fields"></div>
    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn primary" id="pp-go" type="button">Apply step</button><button class="btn" data-proj="undo" type="button"${UNDO.length?'':' disabled'}>Undo last step${UNDO.length?` (${UNDO.length})`:''}</button><button class="btn" id="pp-reset" type="button">Reset to original</button></div></div>
    <div class="card"><h3>Save your data</h3><p class="muted" style="margin-top:4px">The cleaned copy, ready for other tools. “Save project” keeps the data, the cleaning log and your tool settings in one file you can open again later. A standalone HTML report is available from the Auto report tab.</p>
-   <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn primary" id="sv-csv" type="button">Download cleaned CSV</button><button class="btn" id="sv-copy" type="button">Copy as text</button><button class="btn" data-proj="save" type="button">Save project</button></div>
+   <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn primary" id="sv-csv" type="button">Download cleaned CSV</button><button class="btn" id="sv-copy" type="button">Copy as text</button><button class="btn" data-proj="save" type="button">Save project</button><button class="btn" data-proj="cleardraft" type="button">Clear auto-saved draft</button></div>
+   <p class="muted" style="margin-top:8px">Your working session (data + cleaning log) is auto-saved on this device only, so you can resume it after closing the tab. Nothing is uploaded. Very large datasets are not auto-saved.</p>
    <h3 style="margin-top:18px;font-size:15px">Cleaning log</h3>${DS.log.length?`<ol class="findings" style="margin-top:8px">${DS.log.map(l=>`<li>${esc(l)}</li>`).join('')}</ol>`:'<p class="muted" style="margin-top:6px">No steps yet.</p>'}</div>`;
 }
 function dataHandlers(){
@@ -414,17 +417,23 @@ const EXPL=[
   }},
  {id:'corr',name:'Correlation matrix',desc:'Pearson (linear) or Spearman (rank) correlation between several numeric columns, with p-values.',
   fields:[{id:'cols',type:'multi',label:'Columns',cols:numCols,pick:l=>l.slice(0,6)},{id:'m',type:'sel',label:'Method',options:[['pearson','Pearson (linear)'],['spearman','Spearman (rank, robust to outliers)']],value:'pearson'}],
-  run(v){
-    const cl=v.cols;need(cl.length>=2,'Tick at least 2 columns.');need(cl.length<=14,'Choose at most 14 columns.');const R={},P={},pairs=[];
-    for(let a=0;a<cl.length;a++)for(let b=a+1;b<cl.length;b++){
-      let [x,y]=pairVals(cl[a],cl[b]);if(x.length<4)continue;if(v.m==='spearman'){x=ranks(x);y=ranks(y);}
-      const r=pearson(x,y);if(!isFinite(r))continue;const df=x.length-2,p=Math.abs(r)>=1?0:betainc(df/(df+r*r*df/(1-r*r)),df/2,.5);
-      R[cl[a]+'-'+cl[b]]=R[cl[b]+'-'+cl[a]]=r;pairs.push({a:cl[a],b:cl[b],r,p,n:x.length});
-    }
+  corrOut(v,pairs){
+    const cl=v.cols,R={};
+    pairs.forEach(q=>{R[q.a+'-'+q.b]=R[q.b+'-'+q.a]=q.r;});
     need(pairs.length,'No pair has 4 or more complete rows.');
     const m=`<div class="tw"><table class="tbl heat"><thead><tr><th></th>${cl.map(i=>`<th>${esc(colName(i))}</th>`).join('')}</tr></thead><tbody>${cl.map(a=>`<tr><td>${esc(colName(a))}</td>${cl.map(b=>a===b?'<td style="background:var(--surface2)">1</td>':(R[a+'-'+b]===undefined?'<td>—</td>':heatCell(R[a+'-'+b]))).join('')}</tr>`).join('')}</tbody></table></div>`;
     const K=pairs.length,list=tbl(['Pair','n','r','p','Adj. p'],pairs.slice().sort((x,y)=>Math.abs(y.r)-Math.abs(x.r)).map(q=>[`${esc(colName(q.a))} × ${esc(colName(q.b))}`,q.n,fmt(q.r,3),{h:fmtP(q.p),c:q.p<.05?'s':''},{h:fmtP(Math.min(1,q.p*K)),c:q.p*K<.05?'s':''}]));
     return {title:`${v.m==='spearman'?'Spearman':'Pearson'} correlations`,html:m+list,note:`Teal = positive, orange = negative. Computed on complete pairs. Adjusted p multiplies by the ${K} pair${K>1?'s':''} tested (Bonferroni). Correlation does not prove one thing causes the other.`};
+  },
+  run(v){
+    need(v.cols.length>=2,'Tick at least 2 columns.');need(v.cols.length<=14,'Choose at most 14 columns.');
+    return this.corrOut(v,sbCorrMatrix(v.cols.map(i=>({i,v:DS.cols[i].num})),v.m));
+  },
+  async runAsync(v){
+    need(v.cols.length>=2,'Tick at least 2 columns.');need(v.cols.length<=14,'Choose at most 14 columns.');
+    if(DS.n*v.cols.length<=200000||typeof sbWorkerRun!=='function')return this.run(v);
+    const pairs=await sbWorkerRun('corr',{cols:v.cols.map(i=>({i,v:DS.cols[i].num})),method:v.m});
+    return this.corrOut(v,pairs);
   }},
  {id:'miss',name:'Data quality check',desc:'Missing values, duplicates, constant or ID-like columns, text hiding in numeric columns, and outliers, with suggested fixes.',
   fields:[],

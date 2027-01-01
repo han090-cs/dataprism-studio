@@ -74,16 +74,24 @@ function edaDriftBarSVG(rows,w){
   return s+'</svg>';
 }
 function edaRunDrift(f){
-  const runText=text=>{
+  const runText=async text=>{
     try{
-      const comp=buildDataset(f.name,text),cmap=new Map(comp.cols.map(c=>[c.name,c])),out=[];
+      /* Large comparison files are parsed in the worker; the KS tests for
+         numeric columns also run there when there is enough data to matter.
+         Both fall back to the identical main-thread functions. */
+      let parsed=null;
+      if(text.length>262144&&typeof sbWorkerRun==='function'){
+        try{parsed=await sbWorkerRun('parse',{text});}catch(e){parsed=null;}
+      }
+      const comp=buildDataset(f.name,text,false,parsed||undefined),cmap=new Map(comp.cols.map(c=>[c.name,c])),out=[],ksPairs=[],ksSlots=[];
       DS.cols.forEach(bc=>{
         const cc=cmap.get(bc.name);if(!cc)return;
         if(bc.type==='num'&&cc.type==='num'){
-          const a=bc.num.filter(v=>v!==null),b=cc.num.filter(v=>v!==null),ks=edaKs2(a,b);
+          const a=bc.num.filter(v=>v!==null),b=cc.num.filter(v=>v!==null);
           const ma=a.length?mean(a):NaN,mb=b.length?mean(b):NaN,pct=(isFinite(ma)&&ma!==0)?((mb-ma)/Math.abs(ma))*100:NaN;
-          out.push({name:bc.name,type:'Numeric',test:'KS 2-sample',stat:ks?`D = ${ks.d.toFixed(3)}`:'—',mag:ks?ks.d:0,p:ks?ks.p:null,
-            shift:`${fmt(ma,3)} → ${fmt(mb,3)}${isFinite(pct)?` (${pct>=0?'+':''}${pct.toFixed(1)}%)`:''}`,drifted:!!(ks&&ks.p<0.05)});
+          ksSlots.push(out.length);ksPairs.push({name:bc.name,a,b});
+          out.push({name:bc.name,type:'Numeric',test:'KS 2-sample',stat:'—',mag:0,p:null,
+            shift:`${fmt(ma,3)} → ${fmt(mb,3)}${isFinite(pct)?` (${pct>=0?'+':''}${pct.toFixed(1)}%)`:''}`,drifted:false});
         }else if(bc.type!=='num'&&!edaIsId(bc)&&bc.uniq<=30){
           const a=bc.cat.filter(v=>v!==null),b=cc.cat.filter(v=>v!==null);
           const lv=Array.from(new Set([...a,...b]));
@@ -96,6 +104,19 @@ function edaRunDrift(f){
           }
         }
       });
+      if(ksPairs.length){
+        const totalVals=ksPairs.reduce((s2,q)=>s2+q.a.length+q.b.length,0);
+        let ksRes=null;
+        if(totalVals>20000&&typeof sbWorkerRun==='function'){
+          try{ksRes=await sbWorkerRun('ks',{pairs:ksPairs});}catch(e){ksRes=null;}
+        }
+        if(!ksRes)ksRes=sbKsDrift(ksPairs);
+        ksRes.forEach((ks,k)=>{
+          const row=out[ksSlots[k]];
+          row.stat=ks.d===null?'—':`D = ${ks.d.toFixed(3)}`;
+          row.mag=ks.d===null?0:ks.d;row.p=ks.p;row.drifted=!!(ks.p!==null&&ks.p<0.05);
+        });
+      }
       EDA_ST.driftName=f.name;EDA_ST.drift={n:comp.n,rows:out};
       toast(`Compared against ${f.name} (${out.length} shared columns).`);edaRender();
     }catch(err){toast(err.message||'Could not read that file.');}
@@ -109,7 +130,7 @@ function edaVDrift(){
   const dr=EDA_ST.drift,nDr=dr?dr.rows.filter(r=>r.drifted).length:0;
   return `<div class="card"><h3>Compare with another dataset (Drift)</h3><p class="muted" style="margin-top:4px">Load a second CSV, TSV or Excel file (for example a test split or next month’s data) to check whether shared columns shifted. Uses two-sample KS for numbers and chi-square for categories.</p>
     <div style="margin-top:12px"><label class="drop"><b>Choose or drop a comparison file</b><br><span class="muted">Base: ${esc(DS.name)} (${DS.n} rows)</span><input type="file" id="eda-drift-file" data-local="1" accept=".csv,.tsv,.txt,.xlsx,.xls"></label></div>
-    ${dr?`<div class="eda-verdict${nDr?' bad':''}" style="margin-top:12px">${nDr?`<b>${nDr} of ${dr.rows.length} shared column${dr.rows.length>1?'s':''} shifted</b> (p < 0.05) between ${esc(DS.name)} and ${esc(EDA_ST.driftName)} (${dr.n} rows).`:`No statistically significant shift across ${dr.rows.length} shared columns against ${esc(EDA_ST.driftName)} (${dr.n} rows).`}</div><div class="eda-fixes" style="margin-top:10px">${edaBtn('Clear comparison','data-eda-act="drift-clear"')}</div>`:''}</div>
+    ${dr?`<div class="eda-verdict${nDr?' bad':''}${(typeof sbLang!=='undefined'&&sbLang==='mm')?' mm':''}" style="margin-top:12px">${nDr?sbT((typeof sbLang!=='undefined'?sbLang:'en'),'driftShifted',{n:nDr,total:dr.rows.length,s:dr.rows.length>1?'s':'',base:esc(DS.name),other:esc(EDA_ST.driftName),rows:dr.n.toLocaleString()}):sbT((typeof sbLang!=='undefined'?sbLang:'en'),'driftStable',{total:dr.rows.length,other:esc(EDA_ST.driftName),rows:dr.n.toLocaleString()})}</div><div class="eda-fixes" style="margin-top:10px">${edaBtn('Clear comparison','data-eda-act="drift-clear"')}</div>`:''}</div>
     ${dr&&dr.rows.length?`<div class="card"><h3>Shift magnitude (KS D / Cramér’s V)</h3><p class="muted" style="margin-top:4px">Orange = p < 0.05</p>${chart(w=>edaDriftBarSVG(dr.rows.slice().sort((a,b)=>b.mag-a.mag).slice(0,16),w))}</div>
     <div class="card"><h3>Column comparison</h3>${tbl(['Column','Type','Test','Statistic','p','Shift','Status'],dr.rows.map(r=>[esc(r.name),r.type,r.test,r.stat,{h:fmtP(r.p),c:r.drifted?'s':''},esc(r.shift),r.drifted?'<span class="pill warn">Shifted</span>':'<span class="pill">Stable</span>']))}</div>`:''}`;
 }

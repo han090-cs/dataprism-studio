@@ -1,3 +1,268 @@
+/* ================= PHASE 3: language toggle, inline worker, large files, auto-save =================
+   Everything here is device-only and offline: the worker is built from a Blob
+   (no extra file), drafts live in IndexedDB/localStorage on this device, and
+   there is no account, login or cloud sync. */
+
+/* ---- EN/MM verdict language (persisted) ---- */
+let sbLang='en';
+try{const v=localStorage.getItem('sb-lang');if(v==='mm'||v==='en')sbLang=v;}catch(e){}
+function sbLangButtons(){
+  $$('[data-sb-lang]').forEach(b=>{
+    const on=b.dataset.sbLang===sbLang;
+    b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));
+  });
+  document.documentElement.lang=sbLang==='mm'?'my':'en';
+}
+function sbSetLang(l){
+  if(l!=='en'&&l!=='mm')return;
+  const changed=l!==sbLang;sbLang=l;
+  try{localStorage.setItem('sb-lang',l);}catch(e){}
+  sbLangButtons();
+  if(!changed||!DS)return;
+  /* verdicts live in the Auto report and EDA: rebuild those two panels */
+  ['report','eda'].forEach(id=>{const pn=$('#p-'+id);if(pn)delete pn.dataset.ready;});
+  if(cur==='report'||cur==='eda')showTab(cur,false);
+  if(sbResumeDraft&&$('#sb-resume'))sbShowResume(sbResumeDraft);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-sb-lang]');
+  if(b)sbSetLang(b.dataset.sbLang);
+});
+
+/* ---- inline Web Worker with main-thread fallback ----
+   The worker program is assembled from the exact pure functions the main
+   thread uses (sbWorkerSource), so both paths give identical results. */
+let sbWorker=null,sbWorkerBroken=false,sbWorkerSeq=0,sbWorkerState='not-started';
+const sbWorkerPending=new Map();
+function sbWorkerFallback(op,payload){
+  sbWorkerState='fallback';
+  if(op==='parse')return parseCSV(payload.text);
+  if(op==='corr')return sbCorrMatrix(payload.cols,payload.method);
+  if(op==='bootstrap')return sbBootstrap(payload.a,payload.o);
+  if(op==='ks')return sbKsDrift(payload.pairs);
+  throw new Error('unknown op '+op);
+}
+function sbGetWorker(){
+  if(sbWorker||sbWorkerBroken)return sbWorker;
+  if(typeof Worker==='undefined'||typeof Blob==='undefined'||typeof URL==='undefined'||!URL.createObjectURL){
+    sbWorkerBroken=true;return null;
+  }
+  try{
+    const src=sbWorkerSource({
+      lgamma:lgamma.toString(),betacf:betacf.toString(),betainc:betainc.toString(),
+      sum:sum.toString(),mean:mean.toString(),quantile:quantile.toString(),
+      ranks:ranks.toString(),pearson:pearson.toString(),rng:rng.toString(),
+      parseCSV:parseCSV.toString(),edaKs2:edaKs2.toString(),
+      sbCorrMatrix:sbCorrMatrix.toString(),sbBootstrap:sbBootstrap.toString(),
+      sbKsDrift:sbKsDrift.toString()});
+    const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+    sbWorker=new Worker(url);
+    sbWorker.onmessage=e=>{
+      const m=e.data||{},p=sbWorkerPending.get(m.id);
+      if(!p)return;
+      sbWorkerPending.delete(m.id);clearTimeout(p.timer);
+      if(m.ok){sbWorkerState='worker';p.resolve(m.out);}
+      else p.reject(new Error(m.error||'worker error'));
+    };
+    sbWorker.onerror=()=>{
+      /* worker died (old WebView, CSP, …): finish every pending job on the
+         main thread with the identical functions, and stop trying */
+      sbWorkerBroken=true;
+      try{sbWorker.terminate();}catch(e){}
+      sbWorker=null;
+      const pend=Array.from(sbWorkerPending.values());sbWorkerPending.clear();
+      pend.forEach(p=>{clearTimeout(p.timer);
+        try{p.resolve(sbWorkerFallback(p.op,p.payload));}catch(e){p.reject(e);}});
+    };
+  }catch(e){sbWorkerBroken=true;sbWorker=null;}
+  return sbWorker;
+}
+function sbWorkerRun(op,payload){
+  return new Promise((resolve,reject)=>{
+    const w=sbGetWorker();
+    if(!w){
+      try{resolve(sbWorkerFallback(op,payload));}catch(e){reject(e);}
+      return;
+    }
+    const id=++sbWorkerSeq;
+    const timer=setTimeout(()=>{
+      if(!sbWorkerPending.delete(id))return;
+      try{resolve(sbWorkerFallback(op,payload));}catch(e){reject(e);}
+    },120000);
+    sbWorkerPending.set(id,{resolve,reject,timer,op,payload});
+    try{w.postMessage({id,op,payload});}
+    catch(e){
+      sbWorkerPending.delete(id);clearTimeout(timer);
+      try{resolve(sbWorkerFallback(op,payload));}catch(e2){reject(e2);}
+    }
+  });
+}
+
+/* ---- large-file choice (bilingual, whichever language is selected) ---- */
+function sbLargeChoice(rows){
+  return new Promise(resolve=>{
+    let d=$('#sbDlg');
+    if(!d){d=document.createElement('div');d.id='sbDlg';document.body.appendChild(d);}
+    const n=rows.toLocaleString();
+    d.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-label="Large file">
+      <h3>${sbT('en','largeTitle')} · <span class="mm">${sbT('mm','largeTitle')}</span></h3>
+      <p class="muted" style="margin:8px 0 4px">${sbT('en','largeBody',{rows:n})}</p>
+      <p class="muted mm" style="margin:0 0 14px">${sbT('mm','largeBody',{rows:n})}</p>
+      <div style="display:grid;gap:8px">
+        <button class="btn primary" type="button" data-sb-choice="sample">${sbT('en','largeSample')} · <span class="mm">${sbT('mm','largeSample')}</span></button>
+        <button class="btn" type="button" data-sb-choice="all">${sbT('en','largeAll')} · <span class="mm">${sbT('mm','largeAll')}</span></button>
+        <button class="btn" type="button" data-sb-choice="cancel">${sbT('en','cancel')} · <span class="mm">${sbT('mm','cancel')}</span></button>
+      </div></div>`;
+    d.hidden=false;
+    const done=choice=>{d.hidden=true;d.onclick=null;document.removeEventListener('keydown',onKey,true);resolve(choice);};
+    const onKey=e=>{if(e.key==='Escape'){e.preventDefault();done('cancel');}};
+    document.addEventListener('keydown',onKey,true);
+    d.onclick=e=>{
+      const b=e.target.closest&&e.target.closest('[data-sb-choice]');
+      if(b)done(b.dataset.sbChoice);
+      else if(e.target===d)done('cancel');
+    };
+    const first=d.querySelector('[data-sb-choice="sample"]');
+    if(first)first.focus();
+  });
+}
+
+/* ---- auto-save draft (IndexedDB, localStorage fallback, device-only) ---- */
+const SB_DRAFT_KEY='statbook-draft-v1';
+const SB_DRAFT_MAX_CSV=8e6;      /* ~8 MB of CSV text */
+const SB_DRAFT_MAX_CELLS=4e6;    /* skip building the CSV at all beyond this */
+let sbDraftTimer=null,sbDraftWarnedFor='',sbResumeChecked=false,sbResumeDraft=null,sbDraftWhere='';
+function sbIdb(){
+  return new Promise((resolve,reject)=>{
+    if(typeof indexedDB==='undefined'){reject(new Error('no indexedDB'));return;}
+    let req;
+    try{req=indexedDB.open('statbook',1);}catch(e){reject(e);return;}
+    req.onupgradeneeded=()=>{req.result.createObjectStore('kv');};
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error||new Error('indexedDB open failed'));
+  });
+}
+async function sbDraftPut(obj){
+  try{
+    const db=await sbIdb();
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction('kv','readwrite');
+      tx.objectStore('kv').put(obj,SB_DRAFT_KEY);
+      tx.oncomplete=()=>resolve();
+      tx.onerror=()=>reject(tx.error||new Error('indexedDB write failed'));
+    });
+    return 'indexeddb';
+  }catch(e){
+    try{localStorage.setItem(SB_DRAFT_KEY,JSON.stringify(obj));return 'localstorage';}
+    catch(e2){return '';}
+  }
+}
+async function sbDraftGet(){
+  try{
+    const db=await sbIdb();
+    const v=await new Promise((resolve,reject)=>{
+      const tx=db.transaction('kv','readonly');
+      const rq=tx.objectStore('kv').get(SB_DRAFT_KEY);
+      rq.onsuccess=()=>resolve(rq.result||null);
+      rq.onerror=()=>reject(rq.error||new Error('indexedDB read failed'));
+    });
+    if(v)return v;
+  }catch(e){/* fall through to localStorage */}
+  try{
+    const raw=localStorage.getItem(SB_DRAFT_KEY);
+    return raw?JSON.parse(raw):null;
+  }catch(e){return null;}
+}
+async function sbDraftDelete(){
+  try{
+    const db=await sbIdb();
+    await new Promise(resolve=>{
+      const tx=db.transaction('kv','readwrite');
+      tx.objectStore('kv').delete(SB_DRAFT_KEY);
+      tx.oncomplete=()=>resolve();tx.onerror=()=>resolve();
+    });
+  }catch(e){}
+  try{localStorage.removeItem(SB_DRAFT_KEY);}catch(e){}
+}
+function sbDraftWarn(){
+  if(!DS||sbDraftWarnedFor===DS.name)return;
+  sbDraftWarnedFor=DS.name;
+  toast(sbT(sbLang,'draftTooBig'));
+}
+async function sbAutosaveNow(){
+  if(!DS||!sbResumeChecked)return;
+  /* the untouched built-in sample is not a session worth resuming */
+  if(/^sample_/.test(DS.name)&&!(DS.log&&DS.log.length))return;
+  if(DS.n*DS.cols.length>SB_DRAFT_MAX_CELLS){sbDraftWarn();return;}
+  let proj;
+  try{proj=captureProject();}catch(e){return;}
+  if(!proj.csv||proj.csv.length>SB_DRAFT_MAX_CSV){sbDraftWarn();return;}
+  if(typeof proj.src==='string'&&proj.src.length>1e6)delete proj.src;
+  proj.draftRows=DS.n;proj.draftCols=DS.cols.length;
+  sbDraftWhere=await sbDraftPut(proj);
+  if(!sbDraftWhere)sbDraftWarn();
+}
+function sbAutosaveSoon(){
+  if(!DS)return;
+  clearTimeout(sbDraftTimer);
+  sbDraftTimer=setTimeout(()=>{sbAutosaveNow();},800);
+}
+function sbShowResume(draft){
+  sbResumeDraft=draft;
+  let bar=$('#sb-resume');
+  if(!bar){
+    bar=document.createElement('div');bar.id='sb-resume';bar.className='card sb-resume';
+    const wrap=$('.wrap'),main=wrap&&wrap.querySelector('main');
+    if(!wrap||!main)return;
+    wrap.insertBefore(bar,main);
+  }
+  const when=draft.saved?new Date(draft.saved).toLocaleString():'';
+  const rows=(draft.draftRows||0).toLocaleString();
+  const steps=Array.isArray(draft.log)?draft.log.length:0;
+  const L=sbLang,other=L==='mm'?'en':'mm';
+  bar.innerHTML=`
+    <div class="sb-resume-txt">
+      <b${L==='mm'?' class="mm"':''}>${sbT(L,'resumeTitle')}</b>
+      <span class="muted${L==='mm'?' mm':''}">${sbT(L,'resumeBody',{name:esc(draft.name||'data'),rows,when:esc(when),steps,s:steps===1?'':'s'})}</span>
+      <span class="muted${other==='mm'?' mm':''}">${sbT(other,'resumeBody',{name:esc(draft.name||'data'),rows,when:esc(when),steps,s:steps===1?'':'s'})}</span>
+    </div>
+    <div class="sb-resume-act">
+      <button class="btn primary" type="button" id="sb-resume-go">${sbT('en','resumeBtn')} · <span class="mm">${sbT('mm','resumeBtn')}</span></button>
+      <button class="btn" type="button" id="sb-resume-drop">${sbT('en','discardBtn')} · <span class="mm">${sbT('mm','discardBtn')}</span></button>
+    </div>`;
+  bar.hidden=false;
+  $('#sb-resume-go').addEventListener('click',()=>{
+    bar.hidden=true;sbResumeDraft=null;
+    loadProject(draft);
+  });
+  $('#sb-resume-drop').addEventListener('click',async()=>{
+    bar.hidden=true;sbResumeDraft=null;
+    await sbDraftDelete();
+    toast(sbLang==='mm'?'auto-save ထားတာကို ဖျက်လိုက်ပြီ။':'Auto-saved draft discarded.');
+  });
+}
+async function sbCheckResume(){
+  let draft=null;
+  try{draft=await sbDraftGet();}catch(e){draft=null;}
+  sbResumeChecked=true;
+  if(draft&&typeof draft.csv==='string'&&draft.csv.length){
+    /* do not let the just-loaded sample overwrite the saved session */
+    sbShowResume(draft);
+  }else if(DS){
+    sbAutosaveSoon();
+  }
+}
+async function sbClearDraft(){
+  sbResumeDraft=null;
+  const bar=$('#sb-resume');if(bar)bar.hidden=true;
+  await sbDraftDelete();
+  toast(sbLang==='mm'?'auto-save ထားတာကို ဖျက်လိုက်ပြီ။':'Auto-saved draft cleared.');
+}
+sbLangButtons();
+sbCheckResume();
+/* tiny read-only state hook for automated verification */
+window.__sbState=()=>({worker:sbWorkerState,lang:sbLang,draftWhere:sbDraftWhere,resumeChecked:sbResumeChecked});
+
 /* ---------- shell, events ---------- */
 function edaRender(){
   const body=$('#eda-body');if(!body||!EDA_M)return;
@@ -27,7 +292,7 @@ function edaLoad(o){
 function edaFix(fn){
   const y=window.scrollY,keep=edaNames();
   try{pushUndo();let msg;try{msg=fn();}catch(e){popUndo();throw e;}DS.log.push(msg);edaRemap(keep);
-    chipUpdate();DATA_PANELS.forEach(id=>{delete $('#p-'+id).dataset.ready;});showTab('eda',false);window.scrollTo(0,y);toast(msg);}
+    chipUpdate();DATA_PANELS.forEach(id=>{delete $('#p-'+id).dataset.ready;});showTab('eda',false);window.scrollTo(0,y);toast(msg);sbAutosaveSoon();}
   catch(e){toast(e.message||String(e));}
 }
 function edaGo(spec){
@@ -83,7 +348,7 @@ BUILD.eda=function(){
       else if(t.id==='eda-drift-file'){const f=t.files&&t.files[0];if(f)edaRunDrift(f);t.value='';}
       else if(t.dataset&&t.dataset.edaHide!==undefined){const k=t.dataset.edaHide,i=EDA_ST.hide.indexOf(k);if(t.checked){if(i>=0)EDA_ST.hide.splice(i,1);}else if(i<0)EDA_ST.hide.push(k);}
     });
-    pn.addEventListener('input',e=>{if(e.target.id==='eda-notes')EDA_ST.notes=e.target.value;});
+    pn.addEventListener('input',e=>{if(e.target.id==='eda-notes'){EDA_ST.notes=e.target.value;sbAutosaveSoon();}});
   }
   edaRender();
 };

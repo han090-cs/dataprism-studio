@@ -257,4 +257,4 @@ function apaResult(o){
     default:return null;
   }
 }
-if(typeof module!=='undefined'&&module.exports){module.exports={lgamma,gammaP,gammaQ,normCdf,normSf,normPdf,normInv,betainc,tCdf,tSf,tInv,chi2Cdf,chi2Sf,chi2Inv,fCdf,fSf,sum,mean,vari,sd,quantile,describe,ranks,pearson,olsFit,vifValues,swilk,ptukey,qtukey,apaResult,apaP,apaDf,rng,fmt,fmtP};}
+if(typeof module!=='undefined'&&module.exports){module.exports={lgamma,betacf,gammaP,gammaQ,normCdf,normSf,normPdf,normInv,betainc,tCdf,tSf,tInv,chi2Cdf,chi2Sf,chi2Inv,fCdf,fSf,sum,mean,vari,sd,quantile,describe,ranks,pearson,olsFit,vifValues,swilk,ptukey,qtukey,apaResult,apaP,apaDf,rng,fmt,fmtP};}

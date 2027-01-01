@@ -201,3 +201,141 @@ function edaKs2(a,b){
   return {d,p:Math.min(1,Math.max(0,sum))};
 }
 if(typeof module!=='undefined'&&module.exports){module.exports={edaShape,edaOut,edaSpearman,edaKruskal,edaEta,edaChi,edaCramer,edaBH,edaKs2};}
+
+/* ================= PHASE 3 PURE HELPERS (worker ops, sampling, verdict text) =================
+   These run identically on the main thread and inside the inline Web Worker:
+   the worker source is assembled from these exact functions (see sbWorkerSource),
+   so worker and fallback results cannot drift apart. */
+const SB_LARGE_ROWS=50000;
+function sbSampleIndices(n,cap){
+  if(n<=cap)return Array.from({length:n},(_,i)=>i);
+  /* Seeded random sample (not every k-th row: a regular step aliases with
+     repeating patterns such as alternating groups). Same seed every time,
+     so the same file always samples the same rows. */
+  let seed=20270102;
+  const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  const idx=Array.from({length:n},(_,i)=>i);
+  for(let i=0;i<cap;i++){const j=i+Math.floor(rnd()*(n-i));const t=idx[i];idx[i]=idx[j];idx[j]=t;}
+  return idx.slice(0,cap).sort((a,b)=>a-b);
+}
+/* cols: [{i, v:[number|null]}] -> [{a,b,r,p,n}] complete-pair Pearson/Spearman */
+function sbCorrMatrix(cols,method){
+  const pairs=[];
+  for(let a=0;a<cols.length;a++)for(let b=a+1;b<cols.length;b++){
+    const A=cols[a].v,B=cols[b].v,x=[],y=[];
+    for(let r=0;r<A.length;r++)if(A[r]!==null&&B[r]!==null){x.push(A[r]);y.push(B[r]);}
+    if(x.length<4)continue;
+    const xx=method==='spearman'?ranks(x):x,yy=method==='spearman'?ranks(y):y;
+    const r=pearson(xx,yy);if(!isFinite(r))continue;
+    const df=x.length-2,p=Math.abs(r)>=1?0:betainc(df/(df+r*r*df/(1-r*r)),df/2,.5);
+    pairs.push({a:cols[a].i,b:cols[b].i,r,p,n:x.length});
+  }
+  return pairs;
+}
+/* Percentile bootstrap CI. Same seeded algorithm the CI tab always used
+   (mean: seed 7, median: seed 11), so results are unchanged. */
+function sbBootstrap(a,o){
+  const n=a.length,B=o.B,al=o.alpha,R=rng(o.seed),bm=[];
+  for(let b=0;b<B;b++){
+    if(o.stat==='median'){const r=[];for(let i=0;i<n;i++)r.push(a[Math.floor(R()*n)]);r.sort((p,q)=>p-q);bm.push(quantile(r,.5));}
+    else{let s=0;for(let i=0;i<n;i++)s+=a[Math.floor(R()*n)];bm.push(s/n);}
+  }
+  bm.sort((p,q)=>p-q);
+  return {lo:quantile(bm,al/2),hi:quantile(bm,1-al/2),B};
+}
+/* pairs: [{name,a:[numbers],b:[numbers]}] -> [{name,d,p}] two-sample KS */
+function sbKsDrift(pairs){
+  return pairs.map(q=>{const ks=edaKs2(q.a,q.b);return {name:q.name,d:ks?ks.d:null,p:ks?ks.p:null};});
+}
+/* Assemble the inline worker program from the very functions above.
+   parts: {name: sourceString} for every dependency. */
+function sbWorkerSource(parts){
+  const decl=n=>/^(function|const|let|var)\b/.test(parts[n].trim())?parts[n]:'const '+n+'='+parts[n]+';';
+  return ['"use strict";',
+    decl('lgamma'),decl('betacf'),decl('betainc'),decl('sum'),decl('mean'),
+    decl('quantile'),decl('ranks'),decl('pearson'),decl('rng'),decl('parseCSV'),
+    decl('edaKs2'),decl('sbCorrMatrix'),decl('sbBootstrap'),decl('sbKsDrift'),
+    'self.onmessage=function(e){var m=e.data;try{var out;',
+    'if(m.op==="parse")out=parseCSV(m.payload.text);',
+    'else if(m.op==="corr")out=sbCorrMatrix(m.payload.cols,m.payload.method);',
+    'else if(m.op==="bootstrap")out=sbBootstrap(m.payload.a,m.payload.o);',
+    'else if(m.op==="ks")out=sbKsDrift(m.payload.pairs);',
+    'else throw new Error("unknown op "+m.op);',
+    'self.postMessage({id:m.id,ok:true,out:out});',
+    '}catch(err){self.postMessage({id:m.id,ok:false,error:String(err&&err.message||err)});}};'
+  ].join('\n');
+}
+/* ---- bilingual verdict strings. Statistical terms stay in English;
+   {name} placeholders are filled by sbT. Burmese is written as plain
+   spoken explanation, not word-for-word translation. ---- */
+const SB_STR={
+  keyFindings:{en:'Key findings',mm:'အဓိက တွေ့ရှိချက်တွေ'},
+  copyFindings:{en:'Copy findings',mm:'တွေ့ရှိချက်တွေ ကူးယူမယ်'},
+  saveReport:{en:'Save report (HTML)',mm:'report သိမ်းမယ် (HTML)'},
+  askAi:{en:'Ask AI to review',mm:'AI ကို စစ်ခိုင်းမယ်'},
+  rowsColsMiss:{en:'{n} rows, {nc} numeric and {cc} category columns, with {m} missing value{s} ({pct}% of cells).',
+    mm:'ဒေတာ {n} ကြောင်း ရှိတယ်။ numeric column {nc} ခုနဲ့ category column {cc} ခု ပါတယ်။ missing value {m} ခု ({pct}% of cells) ရှိတယ်။'},
+  rowsColsNoMiss:{en:'{n} rows, {nc} numeric and {cc} category columns and no missing values.',
+    mm:'ဒေတာ {n} ကြောင်း ရှိတယ်။ numeric column {nc} ခုနဲ့ category column {cc} ခု ပါတယ်။ missing value မရှိဘူး။'},
+  strongest:{en:'Strongest numeric relationship: <b>{a}</b> and <b>{b}</b> (r = {r}, p {p}).',
+    mm:'numeric column နှစ်ခုထဲမှာ ဆက်စပ်မှု အပြင်းဆုံးက <b>{a}</b> နဲ့ <b>{b}</b> ပါ (r = {r}, p {p})။'},
+  groupClear:{en:'Clearest group difference: <b>{y}</b> by <b>{g}</b> ({test}, p {p}, {eff}).',
+    mm:'အုပ်စုအလိုက် ကွာခြားမှု အထင်ရှားဆုံးက <b>{y}</b> ကို <b>{g}</b> နဲ့ ခွဲကြည့်တာပါ ({test}, p {p}, {eff})။'},
+  groupClosest:{en:'Closest group difference: <b>{y}</b> by <b>{g}</b> ({test}, p {p}, {eff}).',
+    mm:'အုပ်စုအလိုက် ကွာခြားမှုတွေထဲမှာ p အနည်းဆုံးက <b>{y}</b> ကို <b>{g}</b> နဲ့ ခွဲကြည့်တာပါ ({test}, p {p}, {eff})။ ဒါပေမဲ့ သေချာတယ်လို့ ပြောလို့ မရသေးဘူး။'},
+  nonNormal:{en:'Possible departures from normality (Shapiro–Wilk p < 0.05): {names}. Consider rank-based tests for those columns.',
+    mm:'normal distribution နဲ့ မကိုက်နိုင်တဲ့ column တွေ ရှိတယ် (Shapiro–Wilk p < 0.05): {names}။ ဒီ column တွေအတွက် rank-based test သုံးတာ ပိုသင့်တော်တယ်။'},
+  multiComp:{en:'{k} group comparisons were run, so some “significant” results can appear by chance. The adjusted p-column corrects for this (Bonferroni).',
+    mm:'group comparison {k} ခု လုပ်ထားတာမို့ “significant” လို့ ပေါ်လာတာတချို့က တိုက်ဆိုင်မှုကြောင့်လည်း ဖြစ်နိုင်တယ်။ Adj. p column က ဒါကို ပြင်ပေးထားတယ် (Bonferroni)။'},
+  nextSteps:{en:'Next steps',mm:'နောက်ထပ် ဘာလုပ်မလဲ'},
+  nextStepsBody:{en:'New here? Open <b>How to use</b> for a step-by-step guide and a “which test?” helper. Use <b>EDA</b> to check and understand your data step by step, <b>Explore</b> for detailed tables, <b>Hypothesis tests</b> to test a specific question, <b>Confidence intervals</b> for estimates with uncertainty, and <b>Regression</b> to model one column from another.',
+    mm:'အခုမှ စသုံးတာလား? <b>How to use</b> မှာ အဆင့်ဆင့် လမ်းညွှန်နဲ့ “ဘယ် test သုံးရမလဲ” အကူအညီ ရှိတယ်။ ဒေတာကို အဆင့်ဆင့် စစ်ပြီး နားလည်ဖို့ <b>EDA</b>၊ ဇယားအသေးစိတ်အတွက် <b>Explore</b>၊ မေးခွန်းတစ်ခုကို တိတိကျကျ စမ်းဖို့ <b>Hypothesis tests</b>၊ မသေချာမှုနဲ့တကွ ခန့်မှန်းဖို့ <b>Confidence intervals</b>၊ column တစ်ခုကနေ နောက်တစ်ခုကို ခန့်မှန်းဖို့ <b>Regression</b> သုံးပါ။'},
+  edaNeedFix:{en:'Fix them in step 2 before you test anything.',mm:'test မလုပ်ခင် step 2 မှာ အရင် ပြင်ပါ။'},
+  edaGoDist:{en:'You can go on to the distributions.',mm:'distribution တွေကို ဆက်ကြည့်လို့ရပြီ။'},
+  detailCurved:{en:'The pattern is curved: the average of {b} changes across {a} (or the reverse) more than a straight line or steady trend explains. A straight-line correlation understates it.',
+    mm:'ပုံစံက ကွေးနေတယ်။ {a} ပြောင်းလာတာနဲ့အမျှ {b} ရဲ့ ပျမ်းမျှလည်း ပြောင်းတယ်၊ ဒါပေမဲ့ မျဉ်းဖြောင့်တစ်ခုတည်းနဲ့ ရှင်းပြလို့ မရဘူး။ correlation တစ်ခုတည်းကြည့်ရင် ဆက်စပ်မှုကို လျှော့တွက်မိနိုင်တယ်။'},
+  detailOutliers:{en:'Pearson is much stronger than Spearman, so a few extreme points are probably creating the line. Look at the outliers.',
+    mm:'Pearson က Spearman ထက် အများကြီး ပိုပြင်းနေတယ်။ တန်ဖိုးအစွန်းရောက် အနည်းငယ်က မျဉ်းကို ဆွဲထားတာ ဖြစ်နိုင်တယ်။ outlier တွေကို အရင် ကြည့်ပါ။'},
+  detailSteady:{en:'Spearman is much stronger than Pearson: the two rise together steadily but not along a straight line. Try a log transform.',
+    mm:'Spearman က Pearson ထက် အများကြီး ပိုပြင်းတယ်။ နှစ်ခုက အတူတူ တက်လာပေမဲ့ မျဉ်းဖြောင့်အတိုင်း မဟုတ်ဘူး။ log transform စမ်းကြည့်ပါ။'},
+  detailNone:{en:'No clear relationship.',mm:'ဆက်စပ်မှု ရှင်းရှင်းလင်းလင်း မတွေ့ဘူး။'},
+  detailNc:{en:'{label} link: the groups of {g} {diff} in {y}. The p-value comes from the rank-based Kruskal–Wallis test, so outliers do not distort it.',
+    mm:'ဆက်စပ်မှုက {label}တယ်။ {g} အုပ်စုတွေကြားမှာ {y} {diff}။ p-value ကို rank-based Kruskal–Wallis test ကနေ ရထားတာမို့ outlier တွေကြောင့် လွဲမသွားဘူး။'},
+  detailCc:{en:'Each cell shows the count and its standardized residual (small number). Teal = more than expected if the columns were unrelated, orange = fewer. Beyond ±2 is notable.',
+    mm:'cell တစ်ခုချင်းစီမှာ အရေအတွက်နဲ့ standardized residual (ဂဏန်းအသေး) ပြထားတယ်။ အပြာစိမ်းရောင်က column နှစ်ခု မဆက်စပ်ဘူးဆိုရင် မျှော်လင့်ထားတာထက် ပိုများတာ၊ လိမ္မော်ရောင်က ပိုနည်းတာ။ ±2 ကျော်ရင် သတိထားသင့်တယ်။'},
+  detailCcSmall:{en:' Some expected counts are below 5, so the p-value is approximate.',
+    mm:' expected count တချို့က 5 အောက်နည်းနေလို့ p-value က ခန့်မှန်းခြေပဲ ဖြစ်တယ်။'},
+  driftShifted:{en:'<b>{n} of {total} shared column{s} shifted</b> (p < 0.05) between {base} and {other} ({rows} rows).',
+    mm:'<b>တူညီတဲ့ column {total} ခုထဲက {n} ခု ပြောင်းလဲသွားတယ်</b> (p < 0.05) — {base} နဲ့ {other} ({rows} ကြောင်း) ကို နှိုင်းယှဉ်ထားတာ။'},
+  driftStable:{en:'No statistically significant shift across {total} shared columns against {other} ({rows} rows).',
+    mm:'{other} ({rows} ကြောင်း) နဲ့ နှိုင်းယှဉ်ကြည့်တော့ တူညီတဲ့ column {total} ခုလုံးမှာ စာရင်းအင်းအရ သိသာတဲ့ ပြောင်းလဲမှု မတွေ့ဘူး။'},
+  largeTitle:{en:'This file is large',mm:'ဖိုင်က ကြီးနေတယ်'},
+  largeBody:{en:'{rows} rows. Analysis may be slow on a phone. Load a random sample of 50,000 rows from the whole file, or load all rows.',
+    mm:'{rows} ကြောင်း ရှိတယ်။ ဖုန်းပေါ်မှာ ခွဲခြမ်းစိတ်ဖြာတာ နှေးနိုင်တယ်။ ဖိုင်ထဲက ကျပန်းရွေးထားတဲ့ row 50,000 sample ကို သုံးမလား၊ အကုန်လုံး တင်မလား ရွေးပါ။'},
+  largeSample:{en:'Use 50,000-row sample',mm:'sample သုံးမယ် (50,000)'},
+  largeAll:{en:'Load all rows',mm:'အကုန်လုံး တင်မယ်'},
+  cancel:{en:'Cancel',mm:'မလုပ်တော့ဘူး'},
+  resumeTitle:{en:'Resume last session?',mm:'အရင် session ကို ပြန်ဖွင့်မလား'},
+  resumeBody:{en:'{name} · {rows} rows · saved {when} · {steps} cleaning step{s}. Stored only on this device.',
+    mm:'{name} · {rows} ကြောင်း · {when} မှာ သိမ်းထားတာ · cleaning step {steps} ခု။ ဒီစက်ထဲမှာပဲ သိမ်းထားတာပါ။'},
+  resumeBtn:{en:'Resume',mm:'ပြန်ဖွင့်မယ်'},
+  discardBtn:{en:'Discard',mm:'ဖျက်လိုက်မယ်'},
+  draftTooBig:{en:'This dataset is too large to auto-save on this device. Use “Save project” in the Data tab to keep it as a file.',
+    mm:'ဒီဒေတာက ကြီးလွန်းလို့ ဒီစက်မှာ auto-save မလုပ်ထားဘူး။ Data tab က “Save project” နဲ့ ဖိုင်အဖြစ် သိမ်းထားပါ။'},
+  detailStrength:{en:'{label} {dir} relationship.',mm:'{label}တဲ့ {dir} ဆက်စပ်မှု ရှိတယ်။'},
+  edaAttn:{en:'{n} thing{s} need attention',mm:'သတိထားရမယ့် အချက် {n} ခု ရှိတယ်'},
+  edaCheck:{en:'{n} worth checking',mm:'စစ်ကြည့်သင့်တာ {n} ခု ရှိတယ်'},
+  edaNotes:{en:'{n} more notes.',mm:'မှတ်ချက်အသေး {n} ခုလည်း ရှိသေးတယ်။'},
+  edaGood:{en:'<b>No serious problems found.</b>',mm:'<b>ပြဿနာအကြီးစား မတွေ့ဘူး။</b>'},
+  edaSmallNotes:{en:'{n} small note{s} in step 2.',mm:'step 2 မှာ မှတ်ချက်အသေး {n} ခု ရှိတယ်။'},
+  sampledLog:{en:'Large file: loaded a random sample of {cap} of {total} rows (seeded, so the same file samples the same rows) to keep analysis fast.',
+    mm:'Large file: loaded a random sample of {cap} of {total} rows (seeded, so the same file samples the same rows) to keep analysis fast.'}
+};
+const SB_STRENGTH_MM={negligible:'မပြောပလောက်',weak:'အားနည်း',moderate:'အလယ်အလတ်အဆင့်ရှိ',strong:'ပြင်း',veryStrong:'အရမ်းပြင်း'};
+function sbStrengthMM(s){return s<.1?SB_STRENGTH_MM.negligible:s<.3?SB_STRENGTH_MM.weak:s<.5?SB_STRENGTH_MM.moderate:s<.7?SB_STRENGTH_MM.strong:SB_STRENGTH_MM.veryStrong;}
+function sbT(lang,key,params){
+  const e=SB_STR[key];let s=e?(e[lang]||e.en):key;
+  if(params)for(const k in params)s=s.split('{'+k+'}').join(String(params[k]));
+  return s;
+}
+if(typeof module!=='undefined'&&module.exports){Object.assign(module.exports,{SB_LARGE_ROWS,sbSampleIndices,sbCorrMatrix,sbBootstrap,sbKsDrift,sbWorkerSource,SB_STR,sbT,sbStrengthMM});}

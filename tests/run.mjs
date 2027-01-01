@@ -164,5 +164,80 @@ const rains = agri.rows.slice(1).map(r => +r[rainI]).sort((a, b) => a - b);
 ok('agri weather has rainfall outliers', rains[rains.length - 1] > 3 * rains[Math.floor(rains.length / 2)],
   `max ${rains[rains.length - 1]} median ${rains[Math.floor(rains.length / 2)]}`);
 
+/* ---- Phase 3: sampling, worker ops golden-compare, MM strings ---- */
+ok('sample indices under cap identity', E.sbSampleIndices(5, 50000).join() === '0,1,2,3,4');
+const sidx = E.sbSampleIndices(100000, 50000);
+ok('sample indices 100k->50k', sidx.length === 50000 && sidx[0] >= 0 && sidx[49999] < 100000
+  && sidx.every((v, i) => i === 0 || v > sidx[i - 1]));
+ok('sample indices deterministic', E.sbSampleIndices(100000, 50000).join() === sidx.join());
+ok('sample indices no aliasing (both parities)', sidx.some(v => v % 2 === 0) && sidx.some(v => v % 2 === 1)
+  && Math.abs(sidx.filter(v => v % 2 === 0).length - 25000) < 1000);
+ok('large rows threshold', E.SB_LARGE_ROWS === 50000);
+
+/* correlation matrix vs direct pearson/spearman on the same data */
+const cA = [1, 2, 3, 4, 5, 6, 7, 8, null, 10], cB = [2.1, 3.9, 6.2, 7.8, 10.1, 11.9, 14.2, 15.8, 9, null];
+const corrP = E.sbCorrMatrix([{ i: 0, v: cA }, { i: 1, v: cB }], 'pearson')[0];
+near('corr matrix pearson golden', corrP.r, M.pearson(x, y), 1e-12);
+ok('corr matrix complete pairs n', corrP.n === 8);
+const corrS = E.sbCorrMatrix([{ i: 0, v: [1, 2, 3, 4, 5, 6, 7, 8] }, { i: 1, v: [3, 1, 4, 2, 6, 5, 8, 7] }], 'spearman')[0];
+near('corr matrix spearman golden', corrS.r, sp.r, 1e-12);
+near('corr matrix spearman p golden', corrS.p, sp.p, 1e-12);
+
+/* bootstrap: seeded, deterministic, brackets the estimate */
+const bootA = Array.from({ length: 60 }, (_, i) => 50 + 10 * Math.sin(i) + i * 0.1);
+const bMean1 = E.sbBootstrap(bootA, { stat: 'mean', seed: 7, B: 500, alpha: 0.05 });
+const bMean2 = E.sbBootstrap(bootA, { stat: 'mean', seed: 7, B: 500, alpha: 0.05 });
+ok('bootstrap mean deterministic', bMean1.lo === bMean2.lo && bMean1.hi === bMean2.hi && bMean1.B === 500);
+const bootMean = bootA.reduce((a, b) => a + b, 0) / bootA.length;
+ok('bootstrap mean CI brackets mean', bMean1.lo < bootMean && bootMean < bMean1.hi, `${bMean1.lo} ${bootMean} ${bMean1.hi}`);
+const bMed = E.sbBootstrap(bootA, { stat: 'median', seed: 11, B: 500, alpha: 0.05 });
+ok('bootstrap median CI ordered', bMed.lo <= bMed.hi);
+
+/* KS drift wrapper vs edaKs2 golden */
+const ksWrap = E.sbKsDrift([{ name: 'v', a: [1.2, 2.3, 1.9, 2.8, 2.1, 1.6, 2.4, 2.0], b: [2.9, 3.4, 3.1, 4.0, 3.3, 2.7, 3.8, 3.0, 3.5] }])[0];
+near('ks drift wrapper D golden', ksWrap.d, ks.d, 1e-12);
+near('ks drift wrapper p golden', ksWrap.p, ks.p, 1e-12);
+
+/* the inline worker program itself: run it with a fake self and compare
+   every op against the main-thread computation (golden compare) */
+const workerSrc = E.sbWorkerSource({
+  lgamma: M.lgamma.toString(), betacf: M.betacf.toString(), betainc: M.betainc.toString(),
+  sum: M.sum.toString(), mean: M.mean.toString(), quantile: M.quantile.toString(),
+  ranks: M.ranks.toString(), pearson: M.pearson.toString(), rng: M.rng.toString(),
+  parseCSV: P.parseCSV.toString(), edaKs2: E.edaKs2.toString(),
+  sbCorrMatrix: E.sbCorrMatrix.toString(), sbBootstrap: E.sbBootstrap.toString(),
+  sbKsDrift: E.sbKsDrift.toString()});
+const wMsgs = [];
+const fakeSelf = { postMessage: m => wMsgs.push(m) };
+new Function('self', workerSrc)(fakeSelf);
+const wRun = (op, payload) => { wMsgs.length = 0; fakeSelf.onmessage({ data: { id: 1, op, payload } }); return wMsgs[0]; };
+let wm = wRun('parse', { text: 'a,b\n"Smith, J",2\n3,4\n' });
+ok('worker parse ok + golden', wm.ok && JSON.stringify(wm.out) === JSON.stringify(P.parseCSV('a,b\n"Smith, J",2\n3,4\n')));
+wm = wRun('corr', { cols: [{ i: 0, v: cA }, { i: 1, v: cB }], method: 'pearson' });
+ok('worker corr golden', wm.ok && Math.abs(wm.out[0].r - corrP.r) < 1e-12 && wm.out[0].n === corrP.n);
+wm = wRun('bootstrap', { a: bootA, o: { stat: 'mean', seed: 7, B: 500, alpha: 0.05 } });
+ok('worker bootstrap golden', wm.ok && wm.out.lo === bMean1.lo && wm.out.hi === bMean1.hi);
+wm = wRun('ks', { pairs: [{ name: 'v', a: [1, 2, 2, 3], b: [2, 2, 4, 5] }] });
+ok('worker ks golden', wm.ok && Math.abs(wm.out[0].d - 0.5) < 1e-12);
+wm = wRun('nope', {});
+ok('worker unknown op errors cleanly', wm.ok === false && /unknown op/.test(wm.error));
+
+/* bilingual verdict strings: every key has EN + MM, MM really is Burmese,
+   placeholders match between languages, sbT fills them */
+const mmKeys = Object.keys(E.SB_STR);
+ok('mm string table size', mmKeys.length >= 30, 'keys ' + mmKeys.length);
+for (const k of mmKeys) {
+  const e = E.SB_STR[k];
+  ok(`str ${k} has en+mm`, typeof e.en === 'string' && e.en.length > 0 && typeof e.mm === 'string' && e.mm.length > 0);
+  if (k !== 'sampledLog') ok(`str ${k} mm is burmese`, /[\u1000-\u109F]/.test(e.mm), e.mm.slice(0, 40));
+  const ph = s2 => (s2.match(/\{[a-z]+\}/g) || []).filter(t => t !== '{s}').sort().join(); /* {s} is the English plural only */
+  ok(`str ${k} placeholders match`, ph(e.en) === ph(e.mm), ph(e.en) + ' vs ' + ph(e.mm));
+}
+ok('sbT fills placeholders', E.sbT('en', 'strongest', { a: 'x', b: 'y', r: '0.5', p: '= 0.01' }).includes('<b>x</b>'));
+ok('sbT mm fills placeholders', E.sbT('mm', 'largeBody', { rows: '100,000' }).includes('100,000'));
+ok('sbT unknown key falls back', E.sbT('mm', 'no-such-key') === 'no-such-key');
+ok('strength mm words', E.sbStrengthMM(0.05).length > 0 && E.sbStrengthMM(0.9) !== E.sbStrengthMM(0.05));
+
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

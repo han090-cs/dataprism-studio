@@ -9,8 +9,8 @@ function makeCol(name,raw,delim){
   const col={name,raw,type:(present.length&&numeric/present.length>=0.9)?'num':'cat',uniq:new Set(present).size};
   applyType(col,delim);return col;
 }
-function buildDataset(name,text,forceHeader){
-  const {rows,delim}=parseCSV(text);
+function buildDataset(name,text,forceHeader,parsed){
+  const {rows,delim}=parsed||parseCSV(text);
   need(rows.length>=2,'The file needs a header row and at least one data row.');
   const notes=[];let hdr=rows[0].map(h=>h.trim()),data=rows.slice(1);
   if(!forceHeader&&rows.length>=3&&hdr.every(h=>h!==''&&parseNum(h,delim)!==null)){

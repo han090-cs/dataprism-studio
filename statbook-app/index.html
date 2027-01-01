@@ -169,8 +169,8 @@ table{border-collapse:collapse;width:100%;font-size:13px}
 .dec-row .dg{flex:2 1 240px;min-width:0}
 .dec-row .dt{flex:1 1 200px;min-width:0;color:var(--accent);font-weight:500}
 .lang{display:flex;gap:8px;margin:0 0 4px}
-#p-guide.my{font-family:'Noto Sans Myanmar','Myanmar Text','Padauk','Pyidaungsu',var(--body);line-height:1.95}
-#p-guide.my h2,#p-guide.my h3{font-family:'Noto Sans Myanmar','Myanmar Text','Padauk',var(--body);line-height:1.6;letter-spacing:0}
+#p-guide.my{font-family:'Padauk','Noto Sans Myanmar','Myanmar Text','Pyidaungsu',var(--body);line-height:1.95}
+#p-guide.my h2,#p-guide.my h3{font-family:'Padauk','Noto Sans Myanmar','Myanmar Text',var(--body);line-height:1.6;letter-spacing:0}
 #txtDlg{position:fixed;inset:0;z-index:70;background:rgba(10,20,30,.5);display:flex;align-items:center;justify-content:center;padding:16px}
 #txtDlg .dlg{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:18px;width:min(680px,100%);max-height:calc(100dvh - 32px);overflow:auto}
 #txtDlg textarea{width:100%;height:min(300px,45dvh);font:12px/1.5 var(--mono);background:var(--surface2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px}
@@ -184,7 +184,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}
 .bub.a h4{margin:6px 0 4px;font:600 14px var(--display)}
 .bub.a ul,.bub.a ol{margin:4px 0 8px;padding-left:20px;display:grid;gap:3px}
 .bub.a code{font:12.5px var(--mono);background:var(--surface);padding:1px 5px;border-radius:4px}
-.bub.mm,.mm{font-family:'Noto Sans Myanmar','Myanmar Text','Padauk','Pyidaungsu',var(--body);line-height:1.95}
+.bub.mm,.mm{font-family:'Padauk','Noto Sans Myanmar','Myanmar Text','Pyidaungsu',var(--body);line-height:1.95}
 .ai-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .ai-chips .btn{font-size:13px;padding:6px 11px}
 #ai-in{margin-top:12px;font:14px var(--body);min-height:56px}
@@ -397,6 +397,21 @@ body{
   body{background:#fff}
 }
 
+
+/* Phase 3: EN/MM toggle, large-file dialog, resume banner.
+   Burmese uses Padauk first when the device has it, then Noto Sans Myanmar
+   (web font online / system font offline) — no font file is bundled, so the
+   single-file offline build stays small. */
+.sb-lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface);flex:none}
+.sb-lang button{font:600 12.5px var(--body);color:var(--ink2);background:none;border:0;padding:4px 10px;cursor:pointer;line-height:1.9}
+.sb-foot .sb-lang{display:flex}.sb-foot .sb-lang button{flex:1}
+.sb-lang button.on{background:var(--accent);color:var(--on-accent)}
+#sbDlg{position:fixed;inset:0;z-index:70;background:rgba(10,20,30,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+#sbDlg .dlg{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:18px;width:min(520px,100%);max-height:calc(100dvh - 32px);overflow:auto}
+.sb-resume{margin-top:16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-color:var(--accent)}
+.sb-resume-txt{display:flex;flex-direction:column;gap:2px;min-width:min(100%,320px);flex:1}
+.sb-resume-act{display:flex;gap:8px;flex-wrap:wrap}
+@media print{#sbDlg,.sb-resume,.sb-lang{display:none!important}}
 </style>
 </head>
 <body>
@@ -412,6 +427,7 @@ body{
     <svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="var(--ink)"/><rect x="5" y="16" width="3.5" height="7" rx=".7" fill="#94a3b8"/><rect x="10" y="11.5" width="3.5" height="11.5" rx=".7" fill="#cbd5e1"/><rect x="15" y="7.5" width="3.5" height="15.5" rx=".7" fill="#ffffff"/><rect x="20" y="13.5" width="3.5" height="9.5" rx=".7" fill="#56b4d3"/><path d="M4 21 C9 21 11 7 15.5 7 S21 20 24.5 20" fill="none" stroke="#d9480f" stroke-width="1.8" stroke-linecap="round"/></svg>
     <span>Statbook</span>
   </a>
+  <span class="sb-lang" role="group" aria-label="Verdict language"><button type="button" data-sb-lang="en">EN</button><button type="button" data-sb-lang="mm" class="mm">မြန်မာ</button></span>
   <label class="btn primary filebtn m-open">Open<input type="file" aria-label="Open a CSV or Excel file"></label>
 </header>
 <div class="sb-backdrop" id="sb-backdrop" hidden></div>
@@ -439,6 +455,7 @@ body{
     <nav class="tabs sb-nav" id="tabs" role="tablist" aria-label="Sections"></nav>
 
     <div class="sb-foot">
+      <span class="sb-lang" role="group" aria-label="Verdict language"><button type="button" data-sb-lang="en">EN</button><button type="button" data-sb-lang="mm" class="mm">မြန်မာ</button></span>
       <button class="btn sb-util" id="sb-theme-btn" type="button" aria-label="Toggle color theme">Dark mode</button>
       <button class="btn sb-util" id="installBtn" type="button" hidden>Install app</button>
     </div>
@@ -728,7 +745,7 @@ function apaResult(o){
     default:return null;
   }
 }
-if(typeof module!=='undefined'&&module.exports){module.exports={lgamma,gammaP,gammaQ,normCdf,normSf,normPdf,normInv,betainc,tCdf,tSf,tInv,chi2Cdf,chi2Sf,chi2Inv,fCdf,fSf,sum,mean,vari,sd,quantile,describe,ranks,pearson,olsFit,vifValues,swilk,ptukey,qtukey,apaResult,apaP,apaDf,rng,fmt,fmtP};}
+if(typeof module!=='undefined'&&module.exports){module.exports={lgamma,betacf,gammaP,gammaQ,normCdf,normSf,normPdf,normInv,betainc,tCdf,tSf,tInv,chi2Cdf,chi2Sf,chi2Inv,fCdf,fSf,sum,mean,vari,sd,quantile,describe,ranks,pearson,olsFit,vifValues,swilk,ptukey,qtukey,apaResult,apaP,apaDf,rng,fmt,fmtP};}
 </script>
 
 <script>
@@ -797,8 +814,8 @@ function makeCol(name,raw,delim){
   const col={name,raw,type:(present.length&&numeric/present.length>=0.9)?'num':'cat',uniq:new Set(present).size};
   applyType(col,delim);return col;
 }
-function buildDataset(name,text,forceHeader){
-  const {rows,delim}=parseCSV(text);
+function buildDataset(name,text,forceHeader,parsed){
+  const {rows,delim}=parsed||parseCSV(text);
   need(rows.length>=2,'The file needs a header row and at least one data row.');
   const notes=[];let hdr=rows[0].map(h=>h.trim()),data=rows.slice(1);
   if(!forceHeader&&rows.length>=3&&hdr.every(h=>h!==''&&parseNum(h,delim)!==null)){
@@ -1230,12 +1247,43 @@ function showTab(id,push){
   drawCharts(pn);
   if(push){try{history.replaceState(null,'','#'+id);}catch(e){}window.scrollTo(0,0);}
 }
-function loadText(name,text,quiet){
-  let d;try{d=buildDataset(name,text);}catch(e){toast(e.message);return;}
-  d.src=text;d.log=(d.pre||[]).slice();DS=d;UNDO.length=0;EDA_ST=edaFresh();EDA_M=null;chipUpdate();
-  DATA_PANELS.forEach(id=>{delete $('#p-'+id).dataset.ready;});
-  showTab('report',!quiet);
-  if(!quiet)toast(`Loaded ${name}: ${DS.n} rows × ${DS.cols.length} columns.`+(DS.pre&&DS.pre.length?' '+DS.pre[0]:''));
+function loadText(name,text,quiet,opts){
+  opts=opts||{};
+  const finish=(parsed,note)=>{
+    let d;try{d=buildDataset(name,text,false,parsed);}catch(e){toast(e.message);return;}
+    d.src=text;d.log=(d.pre||[]).slice();
+    if(note)d.log.push(note);
+    if(opts.extraLog)d.log.push(opts.extraLog);
+    DS=d;UNDO.length=0;EDA_ST=edaFresh();EDA_M=null;chipUpdate();
+    DATA_PANELS.forEach(id=>{delete $('#p-'+id).dataset.ready;});
+    showTab('report',!quiet);
+    if(opts.onDone)opts.onDone();
+    if(typeof sbAutosaveSoon==='function')sbAutosaveSoon();
+    if(!quiet)toast(`Loaded ${name}: ${DS.n.toLocaleString()} rows × ${DS.cols.length} columns.`+(DS.pre&&DS.pre.length?' '+DS.pre[0]:''));
+  };
+  const decide=parsed=>{
+    const rows=Math.max(0,parsed.rows.length-1);
+    if(rows>SB_LARGE_ROWS&&typeof sbLargeChoice==='function'){
+      sbLargeChoice(rows).then(choice=>{
+        if(choice==='cancel'){toast(typeof sbLang!=='undefined'&&sbLang==='mm'?'ဖိုင်ကို မတင်တော့ဘူး။':'Loading cancelled.');return;}
+        if(choice==='sample'){
+          const idx=sbSampleIndices(rows,SB_LARGE_ROWS);
+          finish({rows:[parsed.rows[0],...idx.map(i=>parsed.rows[i+1])],delim:parsed.delim},
+            sbT('en','sampledLog',{cap:SB_LARGE_ROWS.toLocaleString(),total:rows.toLocaleString()}));
+        }else finish(parsed);
+      });
+      return;
+    }
+    finish(parsed);
+  };
+  /* Large text is parsed in the inline Web Worker so the page stays
+     responsive; sbWorkerRun falls back to the main thread by itself. */
+  if(text.length>262144&&typeof sbWorkerRun==='function'){
+    toast(typeof sbLang!=='undefined'&&sbLang==='mm'?'ဖိုင်ကြီးကို ဖတ်နေတယ်…':'Reading large file…');
+    sbWorkerRun('parse',{text}).then(decide).catch(()=>{try{decide(parseCSV(text));}catch(e){toast(e.message);}});
+    return;
+  }
+  try{decide(parseCSV(text));}catch(e){toast(e.message);}
 }
 
 /* ================= GENERIC LAB (form + live result) ================= */
@@ -1297,11 +1345,20 @@ function makeLab(pre,specs,render){
     });
     return v;
   }
+  let runSeq=0;
   function run(){
-    try{const v=read(),o=spec.run(v);out.innerHTML=render(o,v,spec);addAIBtn(out);
-      const ab=out.querySelector('.apa-copy');if(ab)ab.addEventListener('click',()=>copyText(ab.dataset.apa,'APA result copied.'));}
-    catch(e){out.innerHTML=`<div class="card"><p class="err">${esc(e.message)}</p></div>`;}
-    drawCharts(out);
+    const seq=++runSeq;
+    const done=(o,v)=>{if(seq!==runSeq)return;out.innerHTML=render(o,v,spec);addAIBtn(out);
+      const ab=out.querySelector('.apa-copy');if(ab)ab.addEventListener('click',()=>copyText(ab.dataset.apa,'APA result copied.'));
+      drawCharts(out);};
+    const fail=e=>{if(seq!==runSeq)return;out.innerHTML=`<div class="card"><p class="err">${esc(e.message||String(e))}</p></div>`;drawCharts(out);};
+    try{
+      const v=read();
+      if(spec.runAsync){
+        out.innerHTML='<div class="card"><p class="muted">Calculating…</p></div>';
+        spec.runAsync(v).then(o=>done(o,v),fail);
+      }else done(spec.run(v),v);
+    }catch(e){fail(e);}
   }
   sel.addEventListener('change',build);
   form.addEventListener('change',e=>{const f=spec.fields.find(x=>`${pre}-${x.id}`===e.target.id);if(f&&f.type==='grp')syncLevels();if(f&&f.type==='num'){spec.fields.forEach(q=>{if(q.follow===f.id){g(q.id).value=String(Math.round(mean(numVals(+e.target.value))*100)/100);}});}run();});
@@ -1575,6 +1632,17 @@ const CIS=[
       rows:[{method:'t-interval',lo:d.mean-me,hi:d.mean+me,est:d.mean},{method:`Bootstrap percentile (${B} resamples)`,lo:quantile(bm,al/2),hi:quantile(bm,1-al/2),est:d.mean}],
       details:[['n',d.n],['Std. deviation',fmt(d.sd)],['Std. error',fmt(d.se)],[`t critical (df = ${df})`,fmt(tc)]],
       text:`If you repeated this study many times, about ${fmt(v.lvl*100,3)}% of intervals built this way would contain the true mean. This particular interval runs from ${fmt(d.mean-me)} to ${fmt(d.mean+me)}.`};
+  },
+  async runAsync(v){
+    const a=numVals(v.x);
+    if(a.length<=2000||typeof sbWorkerRun!=='function')return this.run(v);
+    need(a.length>=3,'Need at least 3 values.');const d=describe(a),df=d.n-1,al=1-v.lvl,tc=tInv(1-al/2,df),me=tc*d.se;
+    const B=clamp(Math.floor(2e6/d.n),200,2000);
+    const bs=await sbWorkerRun('bootstrap',{a,o:{stat:'mean',seed:7,B,alpha:al}});
+    return {name:`${fmt(v.lvl*100,3)}% confidence interval for the mean of ${esc(colName(v.x))}`,est:d.mean,estLabel:'Sample mean',margin:me,
+      rows:[{method:'t-interval',lo:d.mean-me,hi:d.mean+me,est:d.mean},{method:`Bootstrap percentile (${B} resamples)`,lo:bs.lo,hi:bs.hi,est:d.mean}],
+      details:[['n',d.n],['Std. deviation',fmt(d.sd)],['Std. error',fmt(d.se)],[`t critical (df = ${df})`,fmt(tc)]],
+      text:`If you repeated this study many times, about ${fmt(v.lvl*100,3)}% of intervals built this way would contain the true mean. This particular interval runs from ${fmt(d.mean-me)} to ${fmt(d.mean+me)}.`};
   }},
  {id:'ms',name:'Mean (from summary numbers)',desc:'Enter mean, standard deviation and sample size directly.',
   fields:[{id:'m',type:'number',label:'Sample mean x̄',value:72.5},{id:'s',type:'number',label:'Std. deviation s',value:8.4},{id:'n',type:'int',label:'Sample size n',value:40},F.lvl],
@@ -1638,6 +1706,16 @@ const CIS=[
     bm.sort((p,q)=>p-q);const z=normInv(1-al/2),lo=Math.max(1,Math.floor((n+1)/2-z*Math.sqrt(n)/2)),hi=Math.min(n,Math.ceil((n+1)/2+z*Math.sqrt(n)/2));
     return {name:`${fmt(v.lvl*100,3)}% confidence interval for the median of ${esc(colName(v.x))}`,est:s.median,estLabel:'Sample median',margin:(s.sorted[hi-1]-s.sorted[lo-1])/2,
       rows:[{method:'Order statistics (normal approx.)',lo:s.sorted[lo-1],hi:s.sorted[hi-1],est:s.median},{method:`Bootstrap percentile (${B} resamples)`,lo:quantile(bm,al/2),hi:quantile(bm,1-al/2),est:s.median}],
+      details:[['n',n],['Sample median',fmt(s.median)],['Order statistics used',`${lo}th and ${hi}th smallest`]],text:'The median is less affected by extreme values than the mean. Both methods make no normality assumption.'};
+  },
+  async runAsync(v){
+    const a=numVals(v.x);
+    if(a.length<=2000||typeof sbWorkerRun!=='function')return this.run(v);
+    need(a.length>=5,'Need at least 5 values.');const s=describe(a),n=s.n,al=1-v.lvl,B=clamp(Math.floor(2e6/n),200,2000);
+    const bs=await sbWorkerRun('bootstrap',{a,o:{stat:'median',seed:11,B,alpha:al}});
+    const z=normInv(1-al/2),lo=Math.max(1,Math.floor((n+1)/2-z*Math.sqrt(n)/2)),hi=Math.min(n,Math.ceil((n+1)/2+z*Math.sqrt(n)/2));
+    return {name:`${fmt(v.lvl*100,3)}% confidence interval for the median of ${esc(colName(v.x))}`,est:s.median,estLabel:'Sample median',margin:(s.sorted[hi-1]-s.sorted[lo-1])/2,
+      rows:[{method:'Order statistics (normal approx.)',lo:s.sorted[lo-1],hi:s.sorted[hi-1],est:s.median},{method:`Bootstrap percentile (${B} resamples)`,lo:bs.lo,hi:bs.hi,est:s.median}],
       details:[['n',n],['Sample median',fmt(s.median)],['Order statistics used',`${lo}th and ${hi}th smallest`]],text:'The median is less affected by extreme values than the mean. Both methods make no normality assumption.'};
   }},
  {id:'pw',name:'Power and sample size (two means)',desc:'How many people per group are needed to detect an effect, and what power a given n gives. Normal approximation, within about 1 per group of exact t-based values.',
@@ -1959,7 +2037,7 @@ function addColumn(name,vals){
   DS.cols.push(makeCol(nm,raw,DS.delim));
   return nm;
 }
-function refreshData(msg,back){const y=window.scrollY;chipUpdate();DATA_PANELS.forEach(id=>{delete $('#p-'+id).dataset.ready;});showTab(back||'data',false);if(back==='eda')window.scrollTo(0,y);toast(msg);}
+function refreshData(msg,back){const y=window.scrollY;chipUpdate();DATA_PANELS.forEach(id=>{delete $('#p-'+id).dataset.ready;});showTab(back||'data',false);if(back==='eda')window.scrollTo(0,y);toast(msg);if(typeof sbAutosaveSoon==='function')sbAutosaveSoon();}
 BUILD.data=function(){
   const pn=$('#p-data'),cols=DS.cols,head=cols.map(c=>`<th>${esc(c.name)}</th>`).join(''),body=DS.body.slice(0,30).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
   pn.innerHTML=header('Data','Load a CSV, TSV, semicolon-separated or Excel file. Column types are detected automatically and you can correct them here. Clean, filter and save the data below.')+
@@ -2003,16 +2081,18 @@ BUILD.report=function(){
   const assoc=[];const cl=catCols();
   for(let a=0;a<cl.length;a++)for(let b=a+1;b<cl.length;b++){if(assoc.length>=15)break;const c=contingency(cl[a],cl[b]);if(c.ra.length<2||c.cb.length<2)continue;const r=chiSq(c.t);if(!isFinite(r.x2))continue;assoc.push({a:cl[a],b:cl[b],x2:r.x2,df:r.df,p:r.p,V:r.V,lowE:r.minE<5});}
   assoc.sort((a,b)=>a.p-b.p);
-  // findings
-  finds.push(`${DS.n} rows, ${nc.length} numeric and ${DS.cols.length-nc.length} category columns${missCells?`, with ${missCells} missing value${missCells>1?'s':''} (${fmt(missCells/totalCells*100,2)}% of cells)`:' and no missing values'}.`);
+  // findings (plain-language verdicts follow the EN/MM toggle)
+  const L=(typeof sbLang!=='undefined'?sbLang:'en'),mmCls=L==='mm'?' mm':'';
+  finds.push(missCells?sbT(L,'rowsColsMiss',{n:DS.n.toLocaleString(),nc:nc.length,cc:DS.cols.length-nc.length,m:missCells,s:missCells>1?'s':'',pct:fmt(missCells/totalCells*100,2)})
+    :sbT(L,'rowsColsNoMiss',{n:DS.n.toLocaleString(),nc:nc.length,cc:DS.cols.length-nc.length}));
   const top=pairsR.slice().sort((a,b)=>Math.abs(b.r)-Math.abs(a.r))[0];
-  if(top)finds.push(`Strongest numeric relationship: <b>${esc(colName(top.a))}</b> and <b>${esc(colName(top.b))}</b> (r = ${fmt(top.r,3)}, p ${top.p<1e-4?'< 0.0001':'= '+fmtP(top.p)}).`);
+  if(top)finds.push(sbT(L,'strongest',{a:esc(colName(top.a)),b:esc(colName(top.b)),r:fmt(top.r,3),p:top.p<1e-4?'< 0.0001':'= '+fmtP(top.p)}));
   const tc=comps[0];
-  if(tc)finds.push(`${tc.p<.05?'Clearest group difference':'Closest group difference'}: <b>${esc(colName(tc.y))}</b> by <b>${esc(colName(tc.g))}</b> (${tc.test}, p ${tc.p<1e-4?'< 0.0001':'= '+fmtP(tc.p)}, ${tc.eff}).`);
+  if(tc)finds.push(sbT(L,tc.p<.05?'groupClear':'groupClosest',{y:esc(colName(tc.y)),g:esc(colName(tc.g)),test:tc.test,p:tc.p<1e-4?'< 0.0001':'= '+fmtP(tc.p),eff:tc.eff}));
   const nn=numRows.filter(r=>r.jb<.05).map(r=>esc(colName(r.i)));
-  if(nn.length)finds.push(`Possible departures from normality (Shapiro–Wilk p < 0.05): ${nn.join(', ')}. Consider rank-based tests for those columns.`);
-  if(comps.length>1)finds.push(`${comps.length} group comparisons were run, so some “significant” results can appear by chance. The adjusted p-column corrects for this (Bonferroni).`);
-  html+=`<div class="card"><h3>Key findings</h3><ul class="findings">${finds.map(f=>`<li>${f}</li>`).join('')}</ul><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="rCopy" type="button">Copy findings</button><button class="btn" id="rSave" type="button">Save report (HTML)</button><button class="btn" data-ai="report" type="button">Ask AI to review</button></div></div>`;
+  if(nn.length)finds.push(sbT(L,'nonNormal',{names:nn.join(', ')}));
+  if(comps.length>1)finds.push(sbT(L,'multiComp',{k:comps.length}));
+  html+=`<div class="card"><h3${mmCls?` class="${mmCls.trim()}"`:''}>${sbT(L,'keyFindings')}</h3><ul class="findings${mmCls}">${finds.map(f=>`<li>${f}</li>`).join('')}</ul><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn${mmCls}" id="rCopy" type="button">${sbT(L,'copyFindings')}</button><button class="btn${mmCls}" id="rSave" type="button">${sbT(L,'saveReport')}</button><button class="btn${mmCls}" data-ai="report" type="button">${sbT(L,'askAi')}</button></div></div>`;
   // numeric table
   if(numRows.length){
     html+=`<div class="card"><h3>Numeric columns</h3><div style="margin-top:8px">${tbl(['Column','n','Missing','Mean','Std. dev.','Min','Q1','Median','Q3','Max','Skew','Normality p'],numRows.map(r=>[esc(colName(r.i)),r.d.n,r.miss,fmt(r.d.mean),fmt(r.d.sd),fmt(r.d.min),fmt(r.d.q1),fmt(r.d.median),fmt(r.d.q3),fmt(r.d.max),fmt(r.d.skew,3),{h:fmtP(r.jb),c:r.jb<.05?'s':''}]))}</div><p class="note">Normality p is from the Shapiro–Wilk test (Jarque–Bera above 5000 values). Highlighted values suggest the column is not bell-shaped.</p></div>`;
@@ -2029,7 +2109,7 @@ BUILD.report=function(){
   }
   if(assoc.length)html+=`<div class="sec">Category associations</div><div class="card">${tbl(['Pair','χ²','df','p','Cramér\'s V'],assoc.map(q=>[`${esc(colName(q.a))} × ${esc(colName(q.b))}${q.lowE?' <small>(small counts)</small>':''}`,fmt(q.x2,3),q.df,{h:fmtP(q.p),c:q.p<.05?'s':''},fmt(q.V,3)]))}</div>`;
   if(!numRows.length&&!cc.length)html+=`<div class="card"><p class="muted">No analyzable columns were found. Check that the first row holds column names.</p></div>`;
-  html+=`<div class="card"><h3>Next steps</h3><p class="muted" style="margin-top:6px">New here? Open <b>How to use</b> for a step-by-step guide and a “which test?” helper. Use <b>EDA</b> to check and understand your data step by step, <b>Explore</b> for detailed tables, <b>Hypothesis tests</b> to test a specific question, <b>Confidence intervals</b> for estimates with uncertainty, and <b>Regression</b> to model one column from another.</p></div>`;
+  html+=`<div class="card"><h3${mmCls?` class="${mmCls.trim()}"`:''}>${sbT(L,'nextSteps')}</h3><p class="muted${mmCls}" style="margin-top:6px">${sbT(L,'nextStepsBody')}</p></div>`;
   pn.innerHTML=html;
   $('#rData').addEventListener('click',()=>showTab('data',true));
   $('#rSave').addEventListener('click',()=>{try{exportReport();}catch(e){toast(e.message);}});
@@ -2307,7 +2387,8 @@ function dataCards(){
    <p class="muted" id="pp-desc" style="margin:8px 0 12px"></p><div class="fields" id="pp-fields"></div>
    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn primary" id="pp-go" type="button">Apply step</button><button class="btn" data-proj="undo" type="button"${UNDO.length?'':' disabled'}>Undo last step${UNDO.length?` (${UNDO.length})`:''}</button><button class="btn" id="pp-reset" type="button">Reset to original</button></div></div>
    <div class="card"><h3>Save your data</h3><p class="muted" style="margin-top:4px">The cleaned copy, ready for other tools. “Save project” keeps the data, the cleaning log and your tool settings in one file you can open again later. A standalone HTML report is available from the Auto report tab.</p>
-   <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn primary" id="sv-csv" type="button">Download cleaned CSV</button><button class="btn" id="sv-copy" type="button">Copy as text</button><button class="btn" data-proj="save" type="button">Save project</button></div>
+   <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn primary" id="sv-csv" type="button">Download cleaned CSV</button><button class="btn" id="sv-copy" type="button">Copy as text</button><button class="btn" data-proj="save" type="button">Save project</button><button class="btn" data-proj="cleardraft" type="button">Clear auto-saved draft</button></div>
+   <p class="muted" style="margin-top:8px">Your working session (data + cleaning log) is auto-saved on this device only, so you can resume it after closing the tab. Nothing is uploaded. Very large datasets are not auto-saved.</p>
    <h3 style="margin-top:18px;font-size:15px">Cleaning log</h3>${DS.log.length?`<ol class="findings" style="margin-top:8px">${DS.log.map(l=>`<li>${esc(l)}</li>`).join('')}</ol>`:'<p class="muted" style="margin-top:6px">No steps yet.</p>'}</div>`;
 }
 function dataHandlers(){
@@ -2366,17 +2447,23 @@ const EXPL=[
   }},
  {id:'corr',name:'Correlation matrix',desc:'Pearson (linear) or Spearman (rank) correlation between several numeric columns, with p-values.',
   fields:[{id:'cols',type:'multi',label:'Columns',cols:numCols,pick:l=>l.slice(0,6)},{id:'m',type:'sel',label:'Method',options:[['pearson','Pearson (linear)'],['spearman','Spearman (rank, robust to outliers)']],value:'pearson'}],
-  run(v){
-    const cl=v.cols;need(cl.length>=2,'Tick at least 2 columns.');need(cl.length<=14,'Choose at most 14 columns.');const R={},P={},pairs=[];
-    for(let a=0;a<cl.length;a++)for(let b=a+1;b<cl.length;b++){
-      let [x,y]=pairVals(cl[a],cl[b]);if(x.length<4)continue;if(v.m==='spearman'){x=ranks(x);y=ranks(y);}
-      const r=pearson(x,y);if(!isFinite(r))continue;const df=x.length-2,p=Math.abs(r)>=1?0:betainc(df/(df+r*r*df/(1-r*r)),df/2,.5);
-      R[cl[a]+'-'+cl[b]]=R[cl[b]+'-'+cl[a]]=r;pairs.push({a:cl[a],b:cl[b],r,p,n:x.length});
-    }
+  corrOut(v,pairs){
+    const cl=v.cols,R={};
+    pairs.forEach(q=>{R[q.a+'-'+q.b]=R[q.b+'-'+q.a]=q.r;});
     need(pairs.length,'No pair has 4 or more complete rows.');
     const m=`<div class="tw"><table class="tbl heat"><thead><tr><th></th>${cl.map(i=>`<th>${esc(colName(i))}</th>`).join('')}</tr></thead><tbody>${cl.map(a=>`<tr><td>${esc(colName(a))}</td>${cl.map(b=>a===b?'<td style="background:var(--surface2)">1</td>':(R[a+'-'+b]===undefined?'<td>—</td>':heatCell(R[a+'-'+b]))).join('')}</tr>`).join('')}</tbody></table></div>`;
     const K=pairs.length,list=tbl(['Pair','n','r','p','Adj. p'],pairs.slice().sort((x,y)=>Math.abs(y.r)-Math.abs(x.r)).map(q=>[`${esc(colName(q.a))} × ${esc(colName(q.b))}`,q.n,fmt(q.r,3),{h:fmtP(q.p),c:q.p<.05?'s':''},{h:fmtP(Math.min(1,q.p*K)),c:q.p*K<.05?'s':''}]));
     return {title:`${v.m==='spearman'?'Spearman':'Pearson'} correlations`,html:m+list,note:`Teal = positive, orange = negative. Computed on complete pairs. Adjusted p multiplies by the ${K} pair${K>1?'s':''} tested (Bonferroni). Correlation does not prove one thing causes the other.`};
+  },
+  run(v){
+    need(v.cols.length>=2,'Tick at least 2 columns.');need(v.cols.length<=14,'Choose at most 14 columns.');
+    return this.corrOut(v,sbCorrMatrix(v.cols.map(i=>({i,v:DS.cols[i].num})),v.m));
+  },
+  async runAsync(v){
+    need(v.cols.length>=2,'Tick at least 2 columns.');need(v.cols.length<=14,'Choose at most 14 columns.');
+    if(DS.n*v.cols.length<=200000||typeof sbWorkerRun!=='function')return this.run(v);
+    const pairs=await sbWorkerRun('corr',{cols:v.cols.map(i=>({i,v:DS.cols[i].num})),method:v.m});
+    return this.corrOut(v,pairs);
   }},
  {id:'miss',name:'Data quality check',desc:'Missing values, duplicates, constant or ID-like columns, text hiding in numeric columns, and outliers, with suggested fixes.',
   fields:[],
@@ -3576,11 +3663,11 @@ function handleText(name,text,enc){
     let obj;try{obj=JSON.parse(t);}catch(e){obj=undefined;}
     if(obj!==undefined){
       if(obj&&(obj.statbook||(typeof obj.csv==='string'&&obj.saved&&obj.name))){loadProject(obj);return;}
-      try{loadText(name,jsonToCSV(obj));if(DS)DS.log.push('Converted JSON records to a table.');}catch(e){toast(e.message);}
+      try{loadText(name,jsonToCSV(obj),false,{extraLog:'Converted JSON records to a table.'});}catch(e){toast(e.message);}
       return;
     }
     if(t[0]==='{'&&t.indexOf('\n')>0){
-      try{const objs=t.split(/\r?\n/).filter(l=>l.trim()).map(l=>JSON.parse(l));loadText(name,jsonToCSV(objs));if(DS)DS.log.push('Converted JSON lines to a table.');return;}catch(e){}
+      try{const objs=t.split(/\r?\n/).filter(l=>l.trim()).map(l=>JSON.parse(l));loadText(name,jsonToCSV(objs),false,{extraLog:'Converted JSON lines to a table.'});return;}catch(e){}
     }
   }
   loadText(name,text);
@@ -3639,6 +3726,7 @@ function loadProject(o){
     DS=d;UNDO.length=0;chipUpdate();edaLoad(o.eda);DATA_PANELS.forEach(id=>{delete $('#p-'+id).dataset.ready;});
     const labs=o.labs||{};Object.keys(LABMAP).forEach(p=>{if(labs[p])restoreLab(p,LABMAP[p],labs[p]);});
     showTab(TABS.some(t=>t[0]===o.tab)&&o.tab!=='ai'?o.tab:'report',true);
+    if(typeof sbAutosaveSoon==='function')sbAutosaveSoon();
     toast(`Opened project “${d.name}”: ${d.n} rows × ${d.cols.length} columns.`);
   }catch(e){toast(e.message||'Could not open that project file.');}
 }
@@ -3652,8 +3740,8 @@ function sheetInfo(nm){try{const ws=WB.wb.Sheets[nm],ref=ws&&ws['!ref'];if(!ref)
 function useSheet(nm){
   try{
     const csv=window.XLSX.utils.sheet_to_csv(WB.wb.Sheets[nm],{FS:',',blankrows:false,rawNumbers:true});need(csv.trim()!=='','That sheet is empty.');
-    const multi=WB.wb.SheetNames.length>1;loadText(multi?`${WB.file} [${nm}]`:WB.file,csv);
-    if(DS&&multi){DS.sheets=WB.wb.SheetNames.slice();DS.sheet=nm;}
+    const multi=WB.wb.SheetNames.length>1;
+    loadText(multi?`${WB.file} [${nm}]`:WB.file,csv,false,{onDone:()=>{if(DS&&multi){DS.sheets=WB.wb.SheetNames.slice();DS.sheet=nm;}}});
   }catch(e){toast(e.message||'Could not read that sheet.');}
 }
 function sheetPicker(){
@@ -3744,6 +3832,7 @@ PREP.push(
 document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-proj]');if(!b)return;
   if(b.dataset.proj==='save'){try{saveProject();}catch(x){toast(x.message);}}
+  else if(b.dataset.proj==='cleardraft'){if(typeof sbClearDraft==='function')sbClearDraft();}
   else if(b.dataset.proj==='undo'){if(!popUndo()){toast('Nothing to undo.');return;}refreshData('Undid the last step.',cur==='eda'?'eda':'data');}
 });
 
@@ -4039,6 +4128,144 @@ function edaKs2(a,b){
   return {d,p:Math.min(1,Math.max(0,sum))};
 }
 if(typeof module!=='undefined'&&module.exports){module.exports={edaShape,edaOut,edaSpearman,edaKruskal,edaEta,edaChi,edaCramer,edaBH,edaKs2};}
+
+/* ================= PHASE 3 PURE HELPERS (worker ops, sampling, verdict text) =================
+   These run identically on the main thread and inside the inline Web Worker:
+   the worker source is assembled from these exact functions (see sbWorkerSource),
+   so worker and fallback results cannot drift apart. */
+const SB_LARGE_ROWS=50000;
+function sbSampleIndices(n,cap){
+  if(n<=cap)return Array.from({length:n},(_,i)=>i);
+  /* Seeded random sample (not every k-th row: a regular step aliases with
+     repeating patterns such as alternating groups). Same seed every time,
+     so the same file always samples the same rows. */
+  let seed=20270102;
+  const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  const idx=Array.from({length:n},(_,i)=>i);
+  for(let i=0;i<cap;i++){const j=i+Math.floor(rnd()*(n-i));const t=idx[i];idx[i]=idx[j];idx[j]=t;}
+  return idx.slice(0,cap).sort((a,b)=>a-b);
+}
+/* cols: [{i, v:[number|null]}] -> [{a,b,r,p,n}] complete-pair Pearson/Spearman */
+function sbCorrMatrix(cols,method){
+  const pairs=[];
+  for(let a=0;a<cols.length;a++)for(let b=a+1;b<cols.length;b++){
+    const A=cols[a].v,B=cols[b].v,x=[],y=[];
+    for(let r=0;r<A.length;r++)if(A[r]!==null&&B[r]!==null){x.push(A[r]);y.push(B[r]);}
+    if(x.length<4)continue;
+    const xx=method==='spearman'?ranks(x):x,yy=method==='spearman'?ranks(y):y;
+    const r=pearson(xx,yy);if(!isFinite(r))continue;
+    const df=x.length-2,p=Math.abs(r)>=1?0:betainc(df/(df+r*r*df/(1-r*r)),df/2,.5);
+    pairs.push({a:cols[a].i,b:cols[b].i,r,p,n:x.length});
+  }
+  return pairs;
+}
+/* Percentile bootstrap CI. Same seeded algorithm the CI tab always used
+   (mean: seed 7, median: seed 11), so results are unchanged. */
+function sbBootstrap(a,o){
+  const n=a.length,B=o.B,al=o.alpha,R=rng(o.seed),bm=[];
+  for(let b=0;b<B;b++){
+    if(o.stat==='median'){const r=[];for(let i=0;i<n;i++)r.push(a[Math.floor(R()*n)]);r.sort((p,q)=>p-q);bm.push(quantile(r,.5));}
+    else{let s=0;for(let i=0;i<n;i++)s+=a[Math.floor(R()*n)];bm.push(s/n);}
+  }
+  bm.sort((p,q)=>p-q);
+  return {lo:quantile(bm,al/2),hi:quantile(bm,1-al/2),B};
+}
+/* pairs: [{name,a:[numbers],b:[numbers]}] -> [{name,d,p}] two-sample KS */
+function sbKsDrift(pairs){
+  return pairs.map(q=>{const ks=edaKs2(q.a,q.b);return {name:q.name,d:ks?ks.d:null,p:ks?ks.p:null};});
+}
+/* Assemble the inline worker program from the very functions above.
+   parts: {name: sourceString} for every dependency. */
+function sbWorkerSource(parts){
+  const decl=n=>/^(function|const|let|var)\b/.test(parts[n].trim())?parts[n]:'const '+n+'='+parts[n]+';';
+  return ['"use strict";',
+    decl('lgamma'),decl('betacf'),decl('betainc'),decl('sum'),decl('mean'),
+    decl('quantile'),decl('ranks'),decl('pearson'),decl('rng'),decl('parseCSV'),
+    decl('edaKs2'),decl('sbCorrMatrix'),decl('sbBootstrap'),decl('sbKsDrift'),
+    'self.onmessage=function(e){var m=e.data;try{var out;',
+    'if(m.op==="parse")out=parseCSV(m.payload.text);',
+    'else if(m.op==="corr")out=sbCorrMatrix(m.payload.cols,m.payload.method);',
+    'else if(m.op==="bootstrap")out=sbBootstrap(m.payload.a,m.payload.o);',
+    'else if(m.op==="ks")out=sbKsDrift(m.payload.pairs);',
+    'else throw new Error("unknown op "+m.op);',
+    'self.postMessage({id:m.id,ok:true,out:out});',
+    '}catch(err){self.postMessage({id:m.id,ok:false,error:String(err&&err.message||err)});}};'
+  ].join('\n');
+}
+/* ---- bilingual verdict strings. Statistical terms stay in English;
+   {name} placeholders are filled by sbT. Burmese is written as plain
+   spoken explanation, not word-for-word translation. ---- */
+const SB_STR={
+  keyFindings:{en:'Key findings',mm:'အဓိက တွေ့ရှိချက်တွေ'},
+  copyFindings:{en:'Copy findings',mm:'တွေ့ရှိချက်တွေ ကူးယူမယ်'},
+  saveReport:{en:'Save report (HTML)',mm:'report သိမ်းမယ် (HTML)'},
+  askAi:{en:'Ask AI to review',mm:'AI ကို စစ်ခိုင်းမယ်'},
+  rowsColsMiss:{en:'{n} rows, {nc} numeric and {cc} category columns, with {m} missing value{s} ({pct}% of cells).',
+    mm:'ဒေတာ {n} ကြောင်း ရှိတယ်။ numeric column {nc} ခုနဲ့ category column {cc} ခု ပါတယ်။ missing value {m} ခု ({pct}% of cells) ရှိတယ်။'},
+  rowsColsNoMiss:{en:'{n} rows, {nc} numeric and {cc} category columns and no missing values.',
+    mm:'ဒေတာ {n} ကြောင်း ရှိတယ်။ numeric column {nc} ခုနဲ့ category column {cc} ခု ပါတယ်။ missing value မရှိဘူး။'},
+  strongest:{en:'Strongest numeric relationship: <b>{a}</b> and <b>{b}</b> (r = {r}, p {p}).',
+    mm:'numeric column နှစ်ခုထဲမှာ ဆက်စပ်မှု အပြင်းဆုံးက <b>{a}</b> နဲ့ <b>{b}</b> ပါ (r = {r}, p {p})။'},
+  groupClear:{en:'Clearest group difference: <b>{y}</b> by <b>{g}</b> ({test}, p {p}, {eff}).',
+    mm:'အုပ်စုအလိုက် ကွာခြားမှု အထင်ရှားဆုံးက <b>{y}</b> ကို <b>{g}</b> နဲ့ ခွဲကြည့်တာပါ ({test}, p {p}, {eff})။'},
+  groupClosest:{en:'Closest group difference: <b>{y}</b> by <b>{g}</b> ({test}, p {p}, {eff}).',
+    mm:'အုပ်စုအလိုက် ကွာခြားမှုတွေထဲမှာ p အနည်းဆုံးက <b>{y}</b> ကို <b>{g}</b> နဲ့ ခွဲကြည့်တာပါ ({test}, p {p}, {eff})။ ဒါပေမဲ့ သေချာတယ်လို့ ပြောလို့ မရသေးဘူး။'},
+  nonNormal:{en:'Possible departures from normality (Shapiro–Wilk p < 0.05): {names}. Consider rank-based tests for those columns.',
+    mm:'normal distribution နဲ့ မကိုက်နိုင်တဲ့ column တွေ ရှိတယ် (Shapiro–Wilk p < 0.05): {names}။ ဒီ column တွေအတွက် rank-based test သုံးတာ ပိုသင့်တော်တယ်။'},
+  multiComp:{en:'{k} group comparisons were run, so some “significant” results can appear by chance. The adjusted p-column corrects for this (Bonferroni).',
+    mm:'group comparison {k} ခု လုပ်ထားတာမို့ “significant” လို့ ပေါ်လာတာတချို့က တိုက်ဆိုင်မှုကြောင့်လည်း ဖြစ်နိုင်တယ်။ Adj. p column က ဒါကို ပြင်ပေးထားတယ် (Bonferroni)။'},
+  nextSteps:{en:'Next steps',mm:'နောက်ထပ် ဘာလုပ်မလဲ'},
+  nextStepsBody:{en:'New here? Open <b>How to use</b> for a step-by-step guide and a “which test?” helper. Use <b>EDA</b> to check and understand your data step by step, <b>Explore</b> for detailed tables, <b>Hypothesis tests</b> to test a specific question, <b>Confidence intervals</b> for estimates with uncertainty, and <b>Regression</b> to model one column from another.',
+    mm:'အခုမှ စသုံးတာလား? <b>How to use</b> မှာ အဆင့်ဆင့် လမ်းညွှန်နဲ့ “ဘယ် test သုံးရမလဲ” အကူအညီ ရှိတယ်။ ဒေတာကို အဆင့်ဆင့် စစ်ပြီး နားလည်ဖို့ <b>EDA</b>၊ ဇယားအသေးစိတ်အတွက် <b>Explore</b>၊ မေးခွန်းတစ်ခုကို တိတိကျကျ စမ်းဖို့ <b>Hypothesis tests</b>၊ မသေချာမှုနဲ့တကွ ခန့်မှန်းဖို့ <b>Confidence intervals</b>၊ column တစ်ခုကနေ နောက်တစ်ခုကို ခန့်မှန်းဖို့ <b>Regression</b> သုံးပါ။'},
+  edaNeedFix:{en:'Fix them in step 2 before you test anything.',mm:'test မလုပ်ခင် step 2 မှာ အရင် ပြင်ပါ။'},
+  edaGoDist:{en:'You can go on to the distributions.',mm:'distribution တွေကို ဆက်ကြည့်လို့ရပြီ။'},
+  detailCurved:{en:'The pattern is curved: the average of {b} changes across {a} (or the reverse) more than a straight line or steady trend explains. A straight-line correlation understates it.',
+    mm:'ပုံစံက ကွေးနေတယ်။ {a} ပြောင်းလာတာနဲ့အမျှ {b} ရဲ့ ပျမ်းမျှလည်း ပြောင်းတယ်၊ ဒါပေမဲ့ မျဉ်းဖြောင့်တစ်ခုတည်းနဲ့ ရှင်းပြလို့ မရဘူး။ correlation တစ်ခုတည်းကြည့်ရင် ဆက်စပ်မှုကို လျှော့တွက်မိနိုင်တယ်။'},
+  detailOutliers:{en:'Pearson is much stronger than Spearman, so a few extreme points are probably creating the line. Look at the outliers.',
+    mm:'Pearson က Spearman ထက် အများကြီး ပိုပြင်းနေတယ်။ တန်ဖိုးအစွန်းရောက် အနည်းငယ်က မျဉ်းကို ဆွဲထားတာ ဖြစ်နိုင်တယ်။ outlier တွေကို အရင် ကြည့်ပါ။'},
+  detailSteady:{en:'Spearman is much stronger than Pearson: the two rise together steadily but not along a straight line. Try a log transform.',
+    mm:'Spearman က Pearson ထက် အများကြီး ပိုပြင်းတယ်။ နှစ်ခုက အတူတူ တက်လာပေမဲ့ မျဉ်းဖြောင့်အတိုင်း မဟုတ်ဘူး။ log transform စမ်းကြည့်ပါ။'},
+  detailNone:{en:'No clear relationship.',mm:'ဆက်စပ်မှု ရှင်းရှင်းလင်းလင်း မတွေ့ဘူး။'},
+  detailNc:{en:'{label} link: the groups of {g} {diff} in {y}. The p-value comes from the rank-based Kruskal–Wallis test, so outliers do not distort it.',
+    mm:'ဆက်စပ်မှုက {label}တယ်။ {g} အုပ်စုတွေကြားမှာ {y} {diff}။ p-value ကို rank-based Kruskal–Wallis test ကနေ ရထားတာမို့ outlier တွေကြောင့် လွဲမသွားဘူး။'},
+  detailCc:{en:'Each cell shows the count and its standardized residual (small number). Teal = more than expected if the columns were unrelated, orange = fewer. Beyond ±2 is notable.',
+    mm:'cell တစ်ခုချင်းစီမှာ အရေအတွက်နဲ့ standardized residual (ဂဏန်းအသေး) ပြထားတယ်။ အပြာစိမ်းရောင်က column နှစ်ခု မဆက်စပ်ဘူးဆိုရင် မျှော်လင့်ထားတာထက် ပိုများတာ၊ လိမ္မော်ရောင်က ပိုနည်းတာ။ ±2 ကျော်ရင် သတိထားသင့်တယ်။'},
+  detailCcSmall:{en:' Some expected counts are below 5, so the p-value is approximate.',
+    mm:' expected count တချို့က 5 အောက်နည်းနေလို့ p-value က ခန့်မှန်းခြေပဲ ဖြစ်တယ်။'},
+  driftShifted:{en:'<b>{n} of {total} shared column{s} shifted</b> (p < 0.05) between {base} and {other} ({rows} rows).',
+    mm:'<b>တူညီတဲ့ column {total} ခုထဲက {n} ခု ပြောင်းလဲသွားတယ်</b> (p < 0.05) — {base} နဲ့ {other} ({rows} ကြောင်း) ကို နှိုင်းယှဉ်ထားတာ။'},
+  driftStable:{en:'No statistically significant shift across {total} shared columns against {other} ({rows} rows).',
+    mm:'{other} ({rows} ကြောင်း) နဲ့ နှိုင်းယှဉ်ကြည့်တော့ တူညီတဲ့ column {total} ခုလုံးမှာ စာရင်းအင်းအရ သိသာတဲ့ ပြောင်းလဲမှု မတွေ့ဘူး။'},
+  largeTitle:{en:'This file is large',mm:'ဖိုင်က ကြီးနေတယ်'},
+  largeBody:{en:'{rows} rows. Analysis may be slow on a phone. Load a random sample of 50,000 rows from the whole file, or load all rows.',
+    mm:'{rows} ကြောင်း ရှိတယ်။ ဖုန်းပေါ်မှာ ခွဲခြမ်းစိတ်ဖြာတာ နှေးနိုင်တယ်။ ဖိုင်ထဲက ကျပန်းရွေးထားတဲ့ row 50,000 sample ကို သုံးမလား၊ အကုန်လုံး တင်မလား ရွေးပါ။'},
+  largeSample:{en:'Use 50,000-row sample',mm:'sample သုံးမယ် (50,000)'},
+  largeAll:{en:'Load all rows',mm:'အကုန်လုံး တင်မယ်'},
+  cancel:{en:'Cancel',mm:'မလုပ်တော့ဘူး'},
+  resumeTitle:{en:'Resume last session?',mm:'အရင် session ကို ပြန်ဖွင့်မလား'},
+  resumeBody:{en:'{name} · {rows} rows · saved {when} · {steps} cleaning step{s}. Stored only on this device.',
+    mm:'{name} · {rows} ကြောင်း · {when} မှာ သိမ်းထားတာ · cleaning step {steps} ခု။ ဒီစက်ထဲမှာပဲ သိမ်းထားတာပါ။'},
+  resumeBtn:{en:'Resume',mm:'ပြန်ဖွင့်မယ်'},
+  discardBtn:{en:'Discard',mm:'ဖျက်လိုက်မယ်'},
+  draftTooBig:{en:'This dataset is too large to auto-save on this device. Use “Save project” in the Data tab to keep it as a file.',
+    mm:'ဒီဒေတာက ကြီးလွန်းလို့ ဒီစက်မှာ auto-save မလုပ်ထားဘူး။ Data tab က “Save project” နဲ့ ဖိုင်အဖြစ် သိမ်းထားပါ။'},
+  detailStrength:{en:'{label} {dir} relationship.',mm:'{label}တဲ့ {dir} ဆက်စပ်မှု ရှိတယ်။'},
+  edaAttn:{en:'{n} thing{s} need attention',mm:'သတိထားရမယ့် အချက် {n} ခု ရှိတယ်'},
+  edaCheck:{en:'{n} worth checking',mm:'စစ်ကြည့်သင့်တာ {n} ခု ရှိတယ်'},
+  edaNotes:{en:'{n} more notes.',mm:'မှတ်ချက်အသေး {n} ခုလည်း ရှိသေးတယ်။'},
+  edaGood:{en:'<b>No serious problems found.</b>',mm:'<b>ပြဿနာအကြီးစား မတွေ့ဘူး။</b>'},
+  edaSmallNotes:{en:'{n} small note{s} in step 2.',mm:'step 2 မှာ မှတ်ချက်အသေး {n} ခု ရှိတယ်။'},
+  sampledLog:{en:'Large file: loaded a random sample of {cap} of {total} rows (seeded, so the same file samples the same rows) to keep analysis fast.',
+    mm:'Large file: loaded a random sample of {cap} of {total} rows (seeded, so the same file samples the same rows) to keep analysis fast.'}
+};
+const SB_STRENGTH_MM={negligible:'မပြောပလောက်',weak:'အားနည်း',moderate:'အလယ်အလတ်အဆင့်ရှိ',strong:'ပြင်း',veryStrong:'အရမ်းပြင်း'};
+function sbStrengthMM(s){return s<.1?SB_STRENGTH_MM.negligible:s<.3?SB_STRENGTH_MM.weak:s<.5?SB_STRENGTH_MM.moderate:s<.7?SB_STRENGTH_MM.strong:SB_STRENGTH_MM.veryStrong;}
+function sbT(lang,key,params){
+  const e=SB_STR[key];let s=e?(e[lang]||e.en):key;
+  if(params)for(const k in params)s=s.split('{'+k+'}').join(String(params[k]));
+  return s;
+}
+if(typeof module!=='undefined'&&module.exports){Object.assign(module.exports,{SB_LARGE_ROWS,sbSampleIndices,sbCorrMatrix,sbBootstrap,sbKsDrift,sbWorkerSource,SB_STR,sbT,sbStrengthMM});}
 /* ================= EDA: data model, extra cleaning steps, issue finder ================= */
 const edaFresh=()=>({stage:'overview',notes:'',hide:[],target:null,grp:null,filter:'all',shown:12,pair:null,tpair:null,outCol:null,maxc:18,sort:'file',colab:false,drift:null,driftName:''});
 let EDA_ST=edaFresh(),EDA_M=null,EDA_FIX=new Map(),EDA_FN=0;
@@ -4265,7 +4492,17 @@ function edaVOverview(){
   M.issues.forEach(x=>{sev[x.sev]++;});
   const nn=P.filter(p=>p.type==='num').length,kp=[['Rows',N],['Columns',W],['Numeric',nn],['Category',W-nn],['Empty cells',edaPct(N*W?M.missCells/(N*W):0)],['Complete rows',`${M.complete} (${edaPct(N?M.complete/N:0)})`],['Duplicate rows',M.dup]];
   const bad=sev.high+sev.med;
-  const verdict=bad?`<b>${sev.high?`${sev.high} thing${sev.high>1?'s need':' needs'} attention`:''}${sev.high&&sev.med?' and ':''}${sev.med?`${sev.med} worth checking`:''}.</b> ${sev.low+sev.info?`${sev.low+sev.info} more notes.`:''} Fix them in step 2 before you test anything.`:`<b>No serious problems found.</b> ${sev.low+sev.info?`${sev.low+sev.info} small note${sev.low+sev.info>1?'s':''} in step 2.`:''} You can go on to the distributions.`;
+  const L=(typeof sbLang!=='undefined'?sbLang:'en');
+  let verdict;
+  if(L==='mm'){
+    const parts=[];
+    if(sev.high)parts.push(sbT(L,'edaAttn',{n:sev.high}));
+    if(sev.med)parts.push(sbT(L,'edaCheck',{n:sev.med}));
+    verdict=bad?`<b>${parts.join('၊ ')}။</b> ${sev.low+sev.info?sbT(L,'edaNotes',{n:sev.low+sev.info}):''} ${sbT(L,'edaNeedFix')}`
+      :`${sbT(L,'edaGood')} ${sev.low+sev.info?sbT(L,'edaSmallNotes',{n:sev.low+sev.info}):''} ${sbT(L,'edaGoDist')}`;
+  }else{
+    verdict=bad?`<b>${sev.high?`${sev.high} thing${sev.high>1?'s need':' needs'} attention`:''}${sev.high&&sev.med?' and ':''}${sev.med?`${sev.med} worth checking`:''}.</b> ${sev.low+sev.info?`${sev.low+sev.info} more notes.`:''} Fix them in step 2 before you test anything.`:`<b>No serious problems found.</b> ${sev.low+sev.info?`${sev.low+sev.info} small note${sev.low+sev.info>1?'s':''} in step 2.`:''} You can go on to the distributions.`;
+  }
   let order=P.map((_,i)=>i);const so=EDA_ST.sort;
   if(so==='miss')order.sort((a,b)=>P[b].miss-P[a].miss);else if(so==='flags')order.sort((a,b)=>P[b].flags.length-P[a].flags.length);else if(so==='name')order.sort((a,b)=>P[a].name.localeCompare(P[b].name));
   const rows=order.map(i=>{
@@ -4275,7 +4512,7 @@ function edaVOverview(){
       num?`${fmt(p.min,4)} to ${fmt(p.max,4)}`:'—',{h:p.present?edaSpark(p):''},{h:p.flags.length?'<div class="eda-flags">'+p.flags.map(f=>edaPill(f.t,f.sev)).join(' ')+'</div>':'<div class="eda-flags"><span class="muted">ok</span></div>'}];
   });
   return `<div class="card"><div class="kpis">${kp.map(k=>`<div class="kpi"><span>${k[0]}</span><b>${k[1]}</b></div>`).join('')}</div>
-    <p class="eda-verdict ${bad?'bad':''}">${verdict}</p><div class="eda-fixes" style="margin-top:10px">${edaBtn(`Go to Quality${bad?` (${bad})`:''}`,'data-eda-stage="quality"','primary')}${edaBtn('Skip to Distributions','data-eda-stage="dist"')}</div></div>
+    <p class="eda-verdict ${bad?'bad':''}${L==='mm'?' mm':''}">${verdict}</p><div class="eda-fixes" style="margin-top:10px">${edaBtn(`Go to Quality${bad?` (${bad})`:''}`,'data-eda-stage="quality"','primary')}${edaBtn('Skip to Distributions','data-eda-stage="dist"')}</div></div>
    <div class="card"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end"><div><h3>Every column at a glance</h3><p class="muted" style="margin-top:4px"># = numeric, Aa = category. The shape column shows the histogram (numbers) or the largest groups (categories).</p></div>
     <label class="fld" style="min-width:170px"><span class="lbl">Sort by</span><select id="eda-sort">${[['file','File order'],['miss','Most empty first'],['flags','Most flags first'],['name','Name']].map(([v,l])=>`<option value="${v}"${EDA_ST.sort===v?' selected':''}>${l}</option>`).join('')}</select></label></div>
     <div style="margin-top:10px">${tbl(['Column','Type','Empty','Distinct','Mean / top','Median','SD / share','Range','Shape','Flags'],rows)}</div></div>`;
@@ -4397,28 +4634,31 @@ function edaDetail(i,j){
     const [x,y]=pairVals(i,j),fit=regress(x,y);
     h+=`<div class="kpis" style="margin-top:10px"><div class="kpi"><span>Spearman ρ</span><b>${fmt(r.rho,3)}</b></div><div class="kpi"><span>Pearson r</span><b>${fmt(r.r,3)}</b></div><div class="kpi"><span>p (rank test)</span><b>${fmtP(r.p)}</b></div>${r.etaBin?`<div class="kpi"><span>Binned η</span><b>${fmt(r.etaBin,3)}</b></div>`:''}</div>
      <div style="margin-top:10px">${chart(w=>scatterSVG({x,y,xl:A.name,yl:B.name,line:{b0:fit.b0,b1:fit.b1}},w))}</div>`;
-    const read=[];
-    if(r.nl)read.push(`The pattern is curved: the average of ${esc(B.name)} changes across ${esc(A.name)} (or the reverse) more than a straight line or steady trend explains. A straight-line correlation understates it.`);
-    else if(r.note==='outliers')read.push('Pearson is much stronger than Spearman, so a few extreme points are probably creating the line. Look at the outliers.');
-    else if(r.note==='curved')read.push('Spearman is much stronger than Pearson: the two rise together steadily but not along a straight line. Try a log transform.');
-    else read.push(Math.abs(r.rho)<.1?'No clear relationship.':`${edaLabel(Math.abs(r.rho))} ${r.rho>0?'positive':'negative'} relationship.`);
+    const L=(typeof sbLang!=='undefined'?sbLang:'en'),read=[];
+    if(r.nl)read.push(sbT(L,'detailCurved',{a:esc(A.name),b:esc(B.name)}));
+    else if(r.note==='outliers')read.push(sbT(L,'detailOutliers'));
+    else if(r.note==='curved')read.push(sbT(L,'detailSteady'));
+    else if(Math.abs(r.rho)<.1)read.push(sbT(L,'detailNone'));
+    else read.push(L==='mm'
+      ?sbT(L,'detailStrength',{label:sbStrengthMM(Math.abs(r.rho)),dir:r.rho>0?'အပေါင်း':'အနုတ်'})
+      :sbT(L,'detailStrength',{label:edaLabel(Math.abs(r.rho)),dir:r.rho>0?'positive':'negative'}));
     const n=x.length,k=Math.max(3,Math.min(6,Math.floor(n/10)));
     if(n>=30){const idx=x.map((v,q)=>q).sort((a,b)=>x[a]-x[b]),rows=[];
       for(let b=0;b<k;b++){const sl=idx.slice(Math.floor(b*n/k),Math.floor((b+1)*n/k));if(sl.length)rows.push([`${fmt(x[sl[0]],4)} to ${fmt(x[sl[sl.length-1]],4)}`,sl.length,fmt(mean(sl.map(q=>y[q])),4)]);}
       h+=`<div style="margin-top:8px">${tbl([`${esc(A.name)} range`,'n',`Mean of ${esc(B.name)}`],rows)}</div>`;}
-    h+=`<p class="note">${read.join(' ')}</p>`;
+    h+=`<p class="note${L==='mm'?' mm':''}">${read.join(' ')}</p>`;
   }else if(r.kind==='nc'){
     const ni=A.type==='num'?i:j,ci=A.type==='num'?j:i,m=byGroup(ni,ci),gs=Array.from(m.entries()).filter(([,a])=>a.length>=1).map(([k,a])=>({name:k,values:a,d:describe(a)})).sort((a,b)=>b.d.median-a.d.median).slice(0,12);
     h+=`<div class="kpis" style="margin-top:10px"><div class="kpi"><span>η (adjusted)</span><b>${fmt(r.value,3)}</b></div><div class="kpi"><span>Kruskal–Wallis H</span><b>${fmt(r.H,3)}</b></div><div class="kpi"><span>p</span><b>${fmtP(r.p)}</b></div><div class="kpi"><span>Groups</span><b>${r.levels}</b></div></div>
      <div style="margin-top:10px">${chart(w=>boxSVG(gs.map(g=>({name:g.name,values:g.values})),w))}</div>
      <div style="margin-top:6px">${tbl([esc(DS.cols[ci].name),'n','Mean','Median','SD'],gs.map(g=>[esc(g.name),g.d.n,fmt(g.d.mean,4),fmt(g.d.median,4),fmt(g.d.sd,3)]))}</div>
-     <p class="note">${edaLabel(r.value)} link: the groups of ${esc(DS.cols[ci].name)} ${r.p<.05?'differ':'do not clearly differ'} in ${esc(DS.cols[ni].name)}. The p-value comes from the rank-based Kruskal–Wallis test, so outliers do not distort it.</p>`;
+     <p class="note${(typeof sbLang!=='undefined'&&sbLang==='mm')?' mm':''}">${(typeof sbLang!=='undefined'&&sbLang==='mm')       ?sbT('mm','detailNc',{label:sbStrengthMM(r.value),g:esc(DS.cols[ci].name),y:esc(DS.cols[ni].name),diff:r.p<.05?'ကွာခြားတယ်':'ရှင်းရှင်းလင်းလင်း မကွာဘူး'})       :sbT('en','detailNc',{label:edaLabel(r.value),g:esc(DS.cols[ci].name),y:esc(DS.cols[ni].name),diff:r.p<.05?'differ':'do not clearly differ'})}</p>`;
   }else{
     const c=contingency(i,j),cr=edaCramer(c.t);
     if(cr){
       const tb=`<div class="tw"><table class="tbl heat"><thead><tr><th>${esc(A.name)} \\ ${esc(B.name)}</th>${c.cb.map(l=>`<th>${esc(l)}</th>`).join('')}</tr></thead><tbody>${c.ra.map((l,a)=>`<tr><td>${esc(l)}</td>${c.cb.map((_,b)=>{const z=cr.z[a][b];return `<td class="${z>=0?'pos':'neg'}" style="--a:${Math.round(Math.min(.75,Math.abs(z)/4)*100)}%">${c.t[a][b]}<br><small>${z>=0?'+':'−'}${Math.abs(z).toFixed(1)}</small></td>`;}).join('')}</tr>`).join('')}</tbody></table></div>`;
       h+=`<div class="kpis" style="margin-top:10px"><div class="kpi"><span>Cramér's V (corrected)</span><b>${fmt(cr.Vc,3)}</b></div><div class="kpi"><span>χ²</span><b>${fmt(cr.x2,3)}</b></div><div class="kpi"><span>p</span><b>${fmtP(cr.p)}</b></div></div>
-       <div style="margin-top:10px">${tb}</div><p class="note">Each cell shows the count and its standardized residual (small number). Teal = more than expected if the columns were unrelated, orange = fewer. Beyond ±2 is notable.${cr.minE<5?' Some expected counts are below 5, so the p-value is approximate.':''}</p>`;
+       <div style="margin-top:10px">${tb}</div><p class="note${(typeof sbLang!=='undefined'&&sbLang==='mm')?' mm':''}">${sbT((typeof sbLang!=='undefined'?sbLang:'en'),'detailCc')}${cr.minE<5?sbT((typeof sbLang!=='undefined'?sbLang:'en'),'detailCcSmall'):''}</p>`;
     }
   }
   const act=[];
@@ -4568,16 +4808,24 @@ function edaDriftBarSVG(rows,w){
   return s+'</svg>';
 }
 function edaRunDrift(f){
-  const runText=text=>{
+  const runText=async text=>{
     try{
-      const comp=buildDataset(f.name,text),cmap=new Map(comp.cols.map(c=>[c.name,c])),out=[];
+      /* Large comparison files are parsed in the worker; the KS tests for
+         numeric columns also run there when there is enough data to matter.
+         Both fall back to the identical main-thread functions. */
+      let parsed=null;
+      if(text.length>262144&&typeof sbWorkerRun==='function'){
+        try{parsed=await sbWorkerRun('parse',{text});}catch(e){parsed=null;}
+      }
+      const comp=buildDataset(f.name,text,false,parsed||undefined),cmap=new Map(comp.cols.map(c=>[c.name,c])),out=[],ksPairs=[],ksSlots=[];
       DS.cols.forEach(bc=>{
         const cc=cmap.get(bc.name);if(!cc)return;
         if(bc.type==='num'&&cc.type==='num'){
-          const a=bc.num.filter(v=>v!==null),b=cc.num.filter(v=>v!==null),ks=edaKs2(a,b);
+          const a=bc.num.filter(v=>v!==null),b=cc.num.filter(v=>v!==null);
           const ma=a.length?mean(a):NaN,mb=b.length?mean(b):NaN,pct=(isFinite(ma)&&ma!==0)?((mb-ma)/Math.abs(ma))*100:NaN;
-          out.push({name:bc.name,type:'Numeric',test:'KS 2-sample',stat:ks?`D = ${ks.d.toFixed(3)}`:'—',mag:ks?ks.d:0,p:ks?ks.p:null,
-            shift:`${fmt(ma,3)} → ${fmt(mb,3)}${isFinite(pct)?` (${pct>=0?'+':''}${pct.toFixed(1)}%)`:''}`,drifted:!!(ks&&ks.p<0.05)});
+          ksSlots.push(out.length);ksPairs.push({name:bc.name,a,b});
+          out.push({name:bc.name,type:'Numeric',test:'KS 2-sample',stat:'—',mag:0,p:null,
+            shift:`${fmt(ma,3)} → ${fmt(mb,3)}${isFinite(pct)?` (${pct>=0?'+':''}${pct.toFixed(1)}%)`:''}`,drifted:false});
         }else if(bc.type!=='num'&&!edaIsId(bc)&&bc.uniq<=30){
           const a=bc.cat.filter(v=>v!==null),b=cc.cat.filter(v=>v!==null);
           const lv=Array.from(new Set([...a,...b]));
@@ -4590,6 +4838,19 @@ function edaRunDrift(f){
           }
         }
       });
+      if(ksPairs.length){
+        const totalVals=ksPairs.reduce((s2,q)=>s2+q.a.length+q.b.length,0);
+        let ksRes=null;
+        if(totalVals>20000&&typeof sbWorkerRun==='function'){
+          try{ksRes=await sbWorkerRun('ks',{pairs:ksPairs});}catch(e){ksRes=null;}
+        }
+        if(!ksRes)ksRes=sbKsDrift(ksPairs);
+        ksRes.forEach((ks,k)=>{
+          const row=out[ksSlots[k]];
+          row.stat=ks.d===null?'—':`D = ${ks.d.toFixed(3)}`;
+          row.mag=ks.d===null?0:ks.d;row.p=ks.p;row.drifted=!!(ks.p!==null&&ks.p<0.05);
+        });
+      }
       EDA_ST.driftName=f.name;EDA_ST.drift={n:comp.n,rows:out};
       toast(`Compared against ${f.name} (${out.length} shared columns).`);edaRender();
     }catch(err){toast(err.message||'Could not read that file.');}
@@ -4603,7 +4864,7 @@ function edaVDrift(){
   const dr=EDA_ST.drift,nDr=dr?dr.rows.filter(r=>r.drifted).length:0;
   return `<div class="card"><h3>Compare with another dataset (Drift)</h3><p class="muted" style="margin-top:4px">Load a second CSV, TSV or Excel file (for example a test split or next month’s data) to check whether shared columns shifted. Uses two-sample KS for numbers and chi-square for categories.</p>
     <div style="margin-top:12px"><label class="drop"><b>Choose or drop a comparison file</b><br><span class="muted">Base: ${esc(DS.name)} (${DS.n} rows)</span><input type="file" id="eda-drift-file" data-local="1" accept=".csv,.tsv,.txt,.xlsx,.xls"></label></div>
-    ${dr?`<div class="eda-verdict${nDr?' bad':''}" style="margin-top:12px">${nDr?`<b>${nDr} of ${dr.rows.length} shared column${dr.rows.length>1?'s':''} shifted</b> (p < 0.05) between ${esc(DS.name)} and ${esc(EDA_ST.driftName)} (${dr.n} rows).`:`No statistically significant shift across ${dr.rows.length} shared columns against ${esc(EDA_ST.driftName)} (${dr.n} rows).`}</div><div class="eda-fixes" style="margin-top:10px">${edaBtn('Clear comparison','data-eda-act="drift-clear"')}</div>`:''}</div>
+    ${dr?`<div class="eda-verdict${nDr?' bad':''}${(typeof sbLang!=='undefined'&&sbLang==='mm')?' mm':''}" style="margin-top:12px">${nDr?sbT((typeof sbLang!=='undefined'?sbLang:'en'),'driftShifted',{n:nDr,total:dr.rows.length,s:dr.rows.length>1?'s':'',base:esc(DS.name),other:esc(EDA_ST.driftName),rows:dr.n.toLocaleString()}):sbT((typeof sbLang!=='undefined'?sbLang:'en'),'driftStable',{total:dr.rows.length,other:esc(EDA_ST.driftName),rows:dr.n.toLocaleString()})}</div><div class="eda-fixes" style="margin-top:10px">${edaBtn('Clear comparison','data-eda-act="drift-clear"')}</div>`:''}</div>
     ${dr&&dr.rows.length?`<div class="card"><h3>Shift magnitude (KS D / Cramér’s V)</h3><p class="muted" style="margin-top:4px">Orange = p < 0.05</p>${chart(w=>edaDriftBarSVG(dr.rows.slice().sort((a,b)=>b.mag-a.mag).slice(0,16),w))}</div>
     <div class="card"><h3>Column comparison</h3>${tbl(['Column','Type','Test','Statistic','p','Shift','Status'],dr.rows.map(r=>[esc(r.name),r.type,r.test,r.stat,{h:fmtP(r.p),c:r.drifted?'s':''},esc(r.shift),r.drifted?'<span class="pill warn">Shifted</span>':'<span class="pill">Stable</span>']))}</div>`:''}`;
 }
@@ -4675,6 +4936,271 @@ function edaPyExportCard(){
 
 const EDA_VIEW={overview:edaVOverview,quality:edaVQuality,dist:edaVDist,rel:edaVRel,target:edaVTarget,find:edaVFind,drift:edaVDrift};
 
+/* ================= PHASE 3: language toggle, inline worker, large files, auto-save =================
+   Everything here is device-only and offline: the worker is built from a Blob
+   (no extra file), drafts live in IndexedDB/localStorage on this device, and
+   there is no account, login or cloud sync. */
+
+/* ---- EN/MM verdict language (persisted) ---- */
+let sbLang='en';
+try{const v=localStorage.getItem('sb-lang');if(v==='mm'||v==='en')sbLang=v;}catch(e){}
+function sbLangButtons(){
+  $$('[data-sb-lang]').forEach(b=>{
+    const on=b.dataset.sbLang===sbLang;
+    b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));
+  });
+  document.documentElement.lang=sbLang==='mm'?'my':'en';
+}
+function sbSetLang(l){
+  if(l!=='en'&&l!=='mm')return;
+  const changed=l!==sbLang;sbLang=l;
+  try{localStorage.setItem('sb-lang',l);}catch(e){}
+  sbLangButtons();
+  if(!changed||!DS)return;
+  /* verdicts live in the Auto report and EDA: rebuild those two panels */
+  ['report','eda'].forEach(id=>{const pn=$('#p-'+id);if(pn)delete pn.dataset.ready;});
+  if(cur==='report'||cur==='eda')showTab(cur,false);
+  if(sbResumeDraft&&$('#sb-resume'))sbShowResume(sbResumeDraft);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-sb-lang]');
+  if(b)sbSetLang(b.dataset.sbLang);
+});
+
+/* ---- inline Web Worker with main-thread fallback ----
+   The worker program is assembled from the exact pure functions the main
+   thread uses (sbWorkerSource), so both paths give identical results. */
+let sbWorker=null,sbWorkerBroken=false,sbWorkerSeq=0,sbWorkerState='not-started';
+const sbWorkerPending=new Map();
+function sbWorkerFallback(op,payload){
+  sbWorkerState='fallback';
+  if(op==='parse')return parseCSV(payload.text);
+  if(op==='corr')return sbCorrMatrix(payload.cols,payload.method);
+  if(op==='bootstrap')return sbBootstrap(payload.a,payload.o);
+  if(op==='ks')return sbKsDrift(payload.pairs);
+  throw new Error('unknown op '+op);
+}
+function sbGetWorker(){
+  if(sbWorker||sbWorkerBroken)return sbWorker;
+  if(typeof Worker==='undefined'||typeof Blob==='undefined'||typeof URL==='undefined'||!URL.createObjectURL){
+    sbWorkerBroken=true;return null;
+  }
+  try{
+    const src=sbWorkerSource({
+      lgamma:lgamma.toString(),betacf:betacf.toString(),betainc:betainc.toString(),
+      sum:sum.toString(),mean:mean.toString(),quantile:quantile.toString(),
+      ranks:ranks.toString(),pearson:pearson.toString(),rng:rng.toString(),
+      parseCSV:parseCSV.toString(),edaKs2:edaKs2.toString(),
+      sbCorrMatrix:sbCorrMatrix.toString(),sbBootstrap:sbBootstrap.toString(),
+      sbKsDrift:sbKsDrift.toString()});
+    const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+    sbWorker=new Worker(url);
+    sbWorker.onmessage=e=>{
+      const m=e.data||{},p=sbWorkerPending.get(m.id);
+      if(!p)return;
+      sbWorkerPending.delete(m.id);clearTimeout(p.timer);
+      if(m.ok){sbWorkerState='worker';p.resolve(m.out);}
+      else p.reject(new Error(m.error||'worker error'));
+    };
+    sbWorker.onerror=()=>{
+      /* worker died (old WebView, CSP, …): finish every pending job on the
+         main thread with the identical functions, and stop trying */
+      sbWorkerBroken=true;
+      try{sbWorker.terminate();}catch(e){}
+      sbWorker=null;
+      const pend=Array.from(sbWorkerPending.values());sbWorkerPending.clear();
+      pend.forEach(p=>{clearTimeout(p.timer);
+        try{p.resolve(sbWorkerFallback(p.op,p.payload));}catch(e){p.reject(e);}});
+    };
+  }catch(e){sbWorkerBroken=true;sbWorker=null;}
+  return sbWorker;
+}
+function sbWorkerRun(op,payload){
+  return new Promise((resolve,reject)=>{
+    const w=sbGetWorker();
+    if(!w){
+      try{resolve(sbWorkerFallback(op,payload));}catch(e){reject(e);}
+      return;
+    }
+    const id=++sbWorkerSeq;
+    const timer=setTimeout(()=>{
+      if(!sbWorkerPending.delete(id))return;
+      try{resolve(sbWorkerFallback(op,payload));}catch(e){reject(e);}
+    },120000);
+    sbWorkerPending.set(id,{resolve,reject,timer,op,payload});
+    try{w.postMessage({id,op,payload});}
+    catch(e){
+      sbWorkerPending.delete(id);clearTimeout(timer);
+      try{resolve(sbWorkerFallback(op,payload));}catch(e2){reject(e2);}
+    }
+  });
+}
+
+/* ---- large-file choice (bilingual, whichever language is selected) ---- */
+function sbLargeChoice(rows){
+  return new Promise(resolve=>{
+    let d=$('#sbDlg');
+    if(!d){d=document.createElement('div');d.id='sbDlg';document.body.appendChild(d);}
+    const n=rows.toLocaleString();
+    d.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-label="Large file">
+      <h3>${sbT('en','largeTitle')} · <span class="mm">${sbT('mm','largeTitle')}</span></h3>
+      <p class="muted" style="margin:8px 0 4px">${sbT('en','largeBody',{rows:n})}</p>
+      <p class="muted mm" style="margin:0 0 14px">${sbT('mm','largeBody',{rows:n})}</p>
+      <div style="display:grid;gap:8px">
+        <button class="btn primary" type="button" data-sb-choice="sample">${sbT('en','largeSample')} · <span class="mm">${sbT('mm','largeSample')}</span></button>
+        <button class="btn" type="button" data-sb-choice="all">${sbT('en','largeAll')} · <span class="mm">${sbT('mm','largeAll')}</span></button>
+        <button class="btn" type="button" data-sb-choice="cancel">${sbT('en','cancel')} · <span class="mm">${sbT('mm','cancel')}</span></button>
+      </div></div>`;
+    d.hidden=false;
+    const done=choice=>{d.hidden=true;d.onclick=null;document.removeEventListener('keydown',onKey,true);resolve(choice);};
+    const onKey=e=>{if(e.key==='Escape'){e.preventDefault();done('cancel');}};
+    document.addEventListener('keydown',onKey,true);
+    d.onclick=e=>{
+      const b=e.target.closest&&e.target.closest('[data-sb-choice]');
+      if(b)done(b.dataset.sbChoice);
+      else if(e.target===d)done('cancel');
+    };
+    const first=d.querySelector('[data-sb-choice="sample"]');
+    if(first)first.focus();
+  });
+}
+
+/* ---- auto-save draft (IndexedDB, localStorage fallback, device-only) ---- */
+const SB_DRAFT_KEY='statbook-draft-v1';
+const SB_DRAFT_MAX_CSV=8e6;      /* ~8 MB of CSV text */
+const SB_DRAFT_MAX_CELLS=4e6;    /* skip building the CSV at all beyond this */
+let sbDraftTimer=null,sbDraftWarnedFor='',sbResumeChecked=false,sbResumeDraft=null,sbDraftWhere='';
+function sbIdb(){
+  return new Promise((resolve,reject)=>{
+    if(typeof indexedDB==='undefined'){reject(new Error('no indexedDB'));return;}
+    let req;
+    try{req=indexedDB.open('statbook',1);}catch(e){reject(e);return;}
+    req.onupgradeneeded=()=>{req.result.createObjectStore('kv');};
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error||new Error('indexedDB open failed'));
+  });
+}
+async function sbDraftPut(obj){
+  try{
+    const db=await sbIdb();
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction('kv','readwrite');
+      tx.objectStore('kv').put(obj,SB_DRAFT_KEY);
+      tx.oncomplete=()=>resolve();
+      tx.onerror=()=>reject(tx.error||new Error('indexedDB write failed'));
+    });
+    return 'indexeddb';
+  }catch(e){
+    try{localStorage.setItem(SB_DRAFT_KEY,JSON.stringify(obj));return 'localstorage';}
+    catch(e2){return '';}
+  }
+}
+async function sbDraftGet(){
+  try{
+    const db=await sbIdb();
+    const v=await new Promise((resolve,reject)=>{
+      const tx=db.transaction('kv','readonly');
+      const rq=tx.objectStore('kv').get(SB_DRAFT_KEY);
+      rq.onsuccess=()=>resolve(rq.result||null);
+      rq.onerror=()=>reject(rq.error||new Error('indexedDB read failed'));
+    });
+    if(v)return v;
+  }catch(e){/* fall through to localStorage */}
+  try{
+    const raw=localStorage.getItem(SB_DRAFT_KEY);
+    return raw?JSON.parse(raw):null;
+  }catch(e){return null;}
+}
+async function sbDraftDelete(){
+  try{
+    const db=await sbIdb();
+    await new Promise(resolve=>{
+      const tx=db.transaction('kv','readwrite');
+      tx.objectStore('kv').delete(SB_DRAFT_KEY);
+      tx.oncomplete=()=>resolve();tx.onerror=()=>resolve();
+    });
+  }catch(e){}
+  try{localStorage.removeItem(SB_DRAFT_KEY);}catch(e){}
+}
+function sbDraftWarn(){
+  if(!DS||sbDraftWarnedFor===DS.name)return;
+  sbDraftWarnedFor=DS.name;
+  toast(sbT(sbLang,'draftTooBig'));
+}
+async function sbAutosaveNow(){
+  if(!DS||!sbResumeChecked)return;
+  /* the untouched built-in sample is not a session worth resuming */
+  if(/^sample_/.test(DS.name)&&!(DS.log&&DS.log.length))return;
+  if(DS.n*DS.cols.length>SB_DRAFT_MAX_CELLS){sbDraftWarn();return;}
+  let proj;
+  try{proj=captureProject();}catch(e){return;}
+  if(!proj.csv||proj.csv.length>SB_DRAFT_MAX_CSV){sbDraftWarn();return;}
+  if(typeof proj.src==='string'&&proj.src.length>1e6)delete proj.src;
+  proj.draftRows=DS.n;proj.draftCols=DS.cols.length;
+  sbDraftWhere=await sbDraftPut(proj);
+  if(!sbDraftWhere)sbDraftWarn();
+}
+function sbAutosaveSoon(){
+  if(!DS)return;
+  clearTimeout(sbDraftTimer);
+  sbDraftTimer=setTimeout(()=>{sbAutosaveNow();},800);
+}
+function sbShowResume(draft){
+  sbResumeDraft=draft;
+  let bar=$('#sb-resume');
+  if(!bar){
+    bar=document.createElement('div');bar.id='sb-resume';bar.className='card sb-resume';
+    const wrap=$('.wrap'),main=wrap&&wrap.querySelector('main');
+    if(!wrap||!main)return;
+    wrap.insertBefore(bar,main);
+  }
+  const when=draft.saved?new Date(draft.saved).toLocaleString():'';
+  const rows=(draft.draftRows||0).toLocaleString();
+  const steps=Array.isArray(draft.log)?draft.log.length:0;
+  const L=sbLang,other=L==='mm'?'en':'mm';
+  bar.innerHTML=`
+    <div class="sb-resume-txt">
+      <b${L==='mm'?' class="mm"':''}>${sbT(L,'resumeTitle')}</b>
+      <span class="muted${L==='mm'?' mm':''}">${sbT(L,'resumeBody',{name:esc(draft.name||'data'),rows,when:esc(when),steps,s:steps===1?'':'s'})}</span>
+      <span class="muted${other==='mm'?' mm':''}">${sbT(other,'resumeBody',{name:esc(draft.name||'data'),rows,when:esc(when),steps,s:steps===1?'':'s'})}</span>
+    </div>
+    <div class="sb-resume-act">
+      <button class="btn primary" type="button" id="sb-resume-go">${sbT('en','resumeBtn')} · <span class="mm">${sbT('mm','resumeBtn')}</span></button>
+      <button class="btn" type="button" id="sb-resume-drop">${sbT('en','discardBtn')} · <span class="mm">${sbT('mm','discardBtn')}</span></button>
+    </div>`;
+  bar.hidden=false;
+  $('#sb-resume-go').addEventListener('click',()=>{
+    bar.hidden=true;sbResumeDraft=null;
+    loadProject(draft);
+  });
+  $('#sb-resume-drop').addEventListener('click',async()=>{
+    bar.hidden=true;sbResumeDraft=null;
+    await sbDraftDelete();
+    toast(sbLang==='mm'?'auto-save ထားတာကို ဖျက်လိုက်ပြီ။':'Auto-saved draft discarded.');
+  });
+}
+async function sbCheckResume(){
+  let draft=null;
+  try{draft=await sbDraftGet();}catch(e){draft=null;}
+  sbResumeChecked=true;
+  if(draft&&typeof draft.csv==='string'&&draft.csv.length){
+    /* do not let the just-loaded sample overwrite the saved session */
+    sbShowResume(draft);
+  }else if(DS){
+    sbAutosaveSoon();
+  }
+}
+async function sbClearDraft(){
+  sbResumeDraft=null;
+  const bar=$('#sb-resume');if(bar)bar.hidden=true;
+  await sbDraftDelete();
+  toast(sbLang==='mm'?'auto-save ထားတာကို ဖျက်လိုက်ပြီ။':'Auto-saved draft cleared.');
+}
+sbLangButtons();
+sbCheckResume();
+/* tiny read-only state hook for automated verification */
+window.__sbState=()=>({worker:sbWorkerState,lang:sbLang,draftWhere:sbDraftWhere,resumeChecked:sbResumeChecked});
+
 /* ---------- shell, events ---------- */
 function edaRender(){
   const body=$('#eda-body');if(!body||!EDA_M)return;
@@ -4704,7 +5230,7 @@ function edaLoad(o){
 function edaFix(fn){
   const y=window.scrollY,keep=edaNames();
   try{pushUndo();let msg;try{msg=fn();}catch(e){popUndo();throw e;}DS.log.push(msg);edaRemap(keep);
-    chipUpdate();DATA_PANELS.forEach(id=>{delete $('#p-'+id).dataset.ready;});showTab('eda',false);window.scrollTo(0,y);toast(msg);}
+    chipUpdate();DATA_PANELS.forEach(id=>{delete $('#p-'+id).dataset.ready;});showTab('eda',false);window.scrollTo(0,y);toast(msg);sbAutosaveSoon();}
   catch(e){toast(e.message||String(e));}
 }
 function edaGo(spec){
@@ -4760,7 +5286,7 @@ BUILD.eda=function(){
       else if(t.id==='eda-drift-file'){const f=t.files&&t.files[0];if(f)edaRunDrift(f);t.value='';}
       else if(t.dataset&&t.dataset.edaHide!==undefined){const k=t.dataset.edaHide,i=EDA_ST.hide.indexOf(k);if(t.checked){if(i>=0)EDA_ST.hide.splice(i,1);}else if(i<0)EDA_ST.hide.push(k);}
     });
-    pn.addEventListener('input',e=>{if(e.target.id==='eda-notes')EDA_ST.notes=e.target.value;});
+    pn.addEventListener('input',e=>{if(e.target.id==='eda-notes'){EDA_ST.notes=e.target.value;sbAutosaveSoon();}});
   }
   edaRender();
 };

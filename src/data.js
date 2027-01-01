@@ -39,11 +39,11 @@ function handleText(name,text,enc){
     let obj;try{obj=JSON.parse(t);}catch(e){obj=undefined;}
     if(obj!==undefined){
       if(obj&&(obj.statbook||(typeof obj.csv==='string'&&obj.saved&&obj.name))){loadProject(obj);return;}
-      try{loadText(name,jsonToCSV(obj));if(DS)DS.log.push('Converted JSON records to a table.');}catch(e){toast(e.message);}
+      try{loadText(name,jsonToCSV(obj),false,{extraLog:'Converted JSON records to a table.'});}catch(e){toast(e.message);}
       return;
     }
     if(t[0]==='{'&&t.indexOf('\n')>0){
-      try{const objs=t.split(/\r?\n/).filter(l=>l.trim()).map(l=>JSON.parse(l));loadText(name,jsonToCSV(objs));if(DS)DS.log.push('Converted JSON lines to a table.');return;}catch(e){}
+      try{const objs=t.split(/\r?\n/).filter(l=>l.trim()).map(l=>JSON.parse(l));loadText(name,jsonToCSV(objs),false,{extraLog:'Converted JSON lines to a table.'});return;}catch(e){}
     }
   }
   loadText(name,text);
@@ -102,6 +102,7 @@ function loadProject(o){
     DS=d;UNDO.length=0;chipUpdate();edaLoad(o.eda);DATA_PANELS.forEach(id=>{delete $('#p-'+id).dataset.ready;});
     const labs=o.labs||{};Object.keys(LABMAP).forEach(p=>{if(labs[p])restoreLab(p,LABMAP[p],labs[p]);});
     showTab(TABS.some(t=>t[0]===o.tab)&&o.tab!=='ai'?o.tab:'report',true);
+    if(typeof sbAutosaveSoon==='function')sbAutosaveSoon();
     toast(`Opened project “${d.name}”: ${d.n} rows × ${d.cols.length} columns.`);
   }catch(e){toast(e.message||'Could not open that project file.');}
 }
@@ -115,8 +116,8 @@ function sheetInfo(nm){try{const ws=WB.wb.Sheets[nm],ref=ws&&ws['!ref'];if(!ref)
 function useSheet(nm){
   try{
     const csv=window.XLSX.utils.sheet_to_csv(WB.wb.Sheets[nm],{FS:',',blankrows:false,rawNumbers:true});need(csv.trim()!=='','That sheet is empty.');
-    const multi=WB.wb.SheetNames.length>1;loadText(multi?`${WB.file} [${nm}]`:WB.file,csv);
-    if(DS&&multi){DS.sheets=WB.wb.SheetNames.slice();DS.sheet=nm;}
+    const multi=WB.wb.SheetNames.length>1;
+    loadText(multi?`${WB.file} [${nm}]`:WB.file,csv,false,{onDone:()=>{if(DS&&multi){DS.sheets=WB.wb.SheetNames.slice();DS.sheet=nm;}}});
   }catch(e){toast(e.message||'Could not read that sheet.');}
 }
 function sheetPicker(){
@@ -207,6 +208,7 @@ PREP.push(
 document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-proj]');if(!b)return;
   if(b.dataset.proj==='save'){try{saveProject();}catch(x){toast(x.message);}}
+  else if(b.dataset.proj==='cleardraft'){if(typeof sbClearDraft==='function')sbClearDraft();}
   else if(b.dataset.proj==='undo'){if(!popUndo()){toast('Nothing to undo.');return;}refreshData('Undid the last step.',cur==='eda'?'eda':'data');}
 });
 

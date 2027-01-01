@@ -23,6 +23,9 @@ Offline statistics, guided EDA, dataset drift check, and Python/Jupyter notebook
 | Confidence intervals | Means, differences, proportions, spread, medians, plus sample-size and power planning |
 | Regression & Advanced | Simple / multiple / logistic regression with diagnostics, two-way ANOVA, Cronbach's alpha, PCA, k-means, time-series decomposition, ACF/PACF and forecasting |
 | Reference | Probability distributions and simulation, physics & chemistry calculators, an AI assistant panel, and a How-to-use guide in English and Burmese |
+| Large files | Files over 50,000 rows ask first (English + Burmese): load a seeded random sample of 50,000 rows, load everything, or cancel. CSV parsing, the correlation matrix, bootstrap confidence intervals and KS drift run in an inline Web Worker (built from a Blob, so the single file still works offline) with an identical main-thread fallback |
+| Auto-save | Your working session (dataset + cleaning log) auto-saves on this device only (IndexedDB, localStorage fallback) and offers **Resume last session** on the next visit, with Discard. Very large datasets are not auto-saved; use Save project instead. Nothing is uploaded — no account, no cloud |
+| English / Burmese verdicts | An **EN / မြန်မာ** toggle (mobile bar + sidebar, remembered) switches the plain-language verdicts in the Auto report and EDA between English and natural Burmese; statistical terms stay in English. Burmese uses the Padauk font when the device has it, otherwise Noto Sans Myanmar / the system Myanmar font (no font file is bundled, keeping the offline file small) |
 | Everywhere | Fixed sidebar on desktop, slide-out drawer on phone/tablet, light/dark themes, installable PWA, fully offline after first load (Excel reader is vendored locally, not fetched from a CDN) |
 
 ## Run locally
@@ -42,7 +45,7 @@ Or open `statbook-app/index.html` directly in a browser.
 
 ## Verification (SciPy checklist)
 
-`node tests/run.mjs` runs 89 checks. Reference values were computed with SciPy 1.11.4 (`scipy.stats`, 2027-01-02); VIF references come from the definition 1/(1−R²) via NumPy `lstsq`.
+`node tests/run.mjs` runs 235 checks. Reference values were computed with SciPy 1.11.4 (`scipy.stats`, 2027-01-02); VIF references come from the definition 1/(1−R²) via NumPy `lstsq`.
 
 - [x] Distributions vs SciPy: normal CDF/SF/inverse, t CDF/SF/inverse, chi-square CDF/SF/inverse, F CDF/SF, studentized range (Tukey)
 - [x] Pearson r and Spearman ρ (statistic and p-value) vs SciPy
@@ -57,6 +60,8 @@ Or open `statbook-app/index.html` directly in a browser.
 - [x] APA formatting: Welch/Student/paired t, ANOVA F, chi-square with N, Pearson r / Spearman r_s, Mann–Whitney U, Kruskal H; `p < .001` rule, fractional-df rounding, effect-size leading-zero rules
 - [x] Chart download: standalone SVG carries xmlns, inlined theme variables and chart CSS, background and viewBox; filename slug
 - [x] Sample datasets: row counts (180 / 208 / 220), deterministic seeded generation, messy-sales prices parse as numbers, agriculture rainfall outliers present
+- [x] Worker ops golden-compared against the main thread (parse / correlation / bootstrap / KS run through the actual inline worker program in tests); seeded 50,000-row sampling is deterministic and does not alias with repeating patterns
+- [x] Bilingual verdict strings: every key has English + Burmese, placeholders match, Burmese proofread as a separate pass
 - [x] Build reproducibility in CI: `node build.mjs` regenerates both app folders byte-identically (`.github/workflows/test.yml`)
 
 ## Releases

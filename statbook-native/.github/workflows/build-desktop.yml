@@ -26,7 +26,7 @@ jobs:
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
-          name: statbook-${{ matrix.os }}
+          name: statbench-${{ matrix.os }}
           path: |
             release/*.exe
             release/*.dmg

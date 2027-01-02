@@ -1,7 +1,7 @@
 {
   "name": "Statbook",
   "short_name": "Statbook",
-  "description": "Offline statistics, guided EDA, dataset drift check, and Python/Jupyter notebook workbench.",
+  "description": "Offline statistics, 9-step guided EDA, cleaning recipes, dataset drift check, and Python/Jupyter notebook workbench.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

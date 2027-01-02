@@ -1,8 +1,8 @@
 {
   "name": "statbook",
   "productName": "Statbook",
-  "version": "1.0.0",
-  "description": "Offline statistics, guided EDA, drift check, and Python/Jupyter notebook workbench.",
+  "version": "9.0.0",
+  "description": "Offline statistics, 9-step guided EDA, cleaning recipes, drift check, and Python/Jupyter notebook workbench.",
   "main": "main.js",
   "author": "Statbook",
   "license": "MIT",

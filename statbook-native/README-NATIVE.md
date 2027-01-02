@@ -32,7 +32,7 @@ The programs are not code-signed. Windows shows "Windows protected your PC" (Mor
 
 ### C. Android APK
 1. Put the folder on GitHub as above.
-2. **Actions**, **Build Android APK**, **Run workflow**. Download `statbook-android-apk` from Artifacts and unzip it.
+2. **Actions**, **Build Android APK**, **Run workflow**. Download `statbench-android-apk` from Artifacts and unzip it.
 3. Copy `app-debug.apk` to the phone and open it (allow "Install unknown apps" when asked).
 
 It is a debug build with the default Capacitor icon. It is fine for your own use but cannot go on Google Play. Making a release build needs your own signing key.
@@ -72,7 +72,7 @@ Program တွေမှာ code signing မပါပါဘူး။ Windows က 
 
 ### ဂ။ Android APK
 1. အပေါ်ကလို folder ကို GitHub ပေါ်တင်ပါ။
-2. **Actions**၊ **Build Android APK**၊ **Run workflow**။ Artifacts ထဲက `statbook-android-apk` ကိုဒေါင်းပြီး unzip လုပ်ပါ။
+2. **Actions**၊ **Build Android APK**၊ **Run workflow**။ Artifacts ထဲက `statbench-android-apk` ကိုဒေါင်းပြီး unzip လုပ်ပါ။
 3. `app-debug.apk` ကို ဖုန်းထဲကူးပြီး ဖွင့်ပါ ("Install unknown apps" ကို ခွင့်ပြုပေးပါ)။
 
 ဒါက debug build ဖြစ်ပြီး Capacitor icon မူရင်းပါ။ ကိုယ်တိုင်သုံးဖို့ရပေမဲ့ Google Play မှာ မတင်နိုင်ပါ။ release build အတွက် ကိုယ်ပိုင် signing key လိုပါတယ်။

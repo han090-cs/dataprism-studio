@@ -2,16 +2,14 @@
 
 Offline statistics, 9-step guided EDA, reusable cleaning recipes, dataset drift check, and Python/Jupyter notebook workbench — built for Web/PWA, Desktop (Electron), and Android (Capacitor).
 
-## Folders
-- `statbook-app/`: standalone Web/PWA bundle (`index.html`, `manifest.webmanifest`, `sw.js`, icons, `serve.py`, launcher scripts). Ready for Vercel, GitHub Pages, Blood HTTP server, or local Python.
-- `statbook-native/`: Electron desktop (Windows/macOS/Linux) and Capacitor Android APK build kit with GitHub Actions workflows.
-
-## Highlights
-- **12 Focused Tabs (Zero Duplication):** Workspace (`Auto report`, `Data`, `EDA`), Analysis (`Explore`, `Charts`, `Hypothesis tests`, `Confidence intervals`, `Regression`, `Advanced`), Reference (`Probability`, `AI assistant`, `How to use` EN/MM).
-- **9-Step Guided EDA (`EDA` tab):**
-  1. `Overview` · 2. `Quality` (one-tap fixes + robust Mahalanobis multivariate outliers + group/regression/KNN imputation) · 3. `Distributions` · 4. `Time` (trend, missing periods, duplicate dates, weekday/month patterns) · 5. `Relationships` (Benjamini–Hochberg adjusted + Simpson's paradox hidden-groups scan) · 6. `Target` · 7. `Findings` (Markdown / HTML) · 8. `Recipe & code` (reusable `.json` recipe + verified pandas `.py` script + Jupyter `.ipynb` notebook with scikit-learn 5-fold CV baseline & Colab loader) · 9. `Drift` (compare against a 2nd CSV/Excel with two-sample KS & Chi-Square).
-- **Smart Data Preparation (`Data` tab):** Multi-sheet Excel, CSV/TSV/semicolon/JSON, currency (`MMK`, `USD`, `THB`, `SGD`, etc.) & Myanmar digit parsing, Undo stack, `log(1 + x)`, `Low / Medium / High` tertile binning, and numeric `ratio / difference / sum / product` — all recorded into the cleaning recipe and Python export.
-- **All-Device Minimalist UI:** Fixed left sidebar on desktop, compact mobile bar with slide-out drawer on phones/tablets, Day Mode default + Light/Dark toggle, and 100% offline SVG charts.
+## What is new
+- **5 Eye-Comfort Themes:** Paper (crisp daylight), Warm Sand (low-blue-light sepia), Sage Mist (soft low-glare daylight), Slate Dusk (soft dark), and Pine Night (warm deep charcoal-green dark). Cycle quickly from the sidebar or pick with swatches in Settings.
+- **Compact Settings Modal (zero extra tabs):** Themes, Guide language (`English / မြန်မာ`), default significance level (α), default confidence level, numeric precision (2–5 digits), custom missing tokens, browser auto-save toggle, and one-tap offline cache reset.
+- **Chart Export (SVG & 2× PNG):** Every chart includes subtle SVG and 2× PNG download buttons with resolved theme colors.
+- **One-Click Copy APA:** Hypothesis test result cards include a `Copy APA` button for instant paper/slide reporting.
+- **Quick Jump (`Ctrl + K`):** Search and jump directly to any tab, EDA step, statistical test, CI, regression, or advanced tool.
+- **Built-in Time-Series & Currency Sample:** Test `EDA → Time`, `Advanced → Forecast`, and formatted currency parsing (`MMK`, `%`) in one click from the `Data` tab.
+- **Browser Session Auto-Save:** Automatically saves working datasets (up to 1.5 MB) and cleaning steps across refreshes or mobile app switches.
 
 ## Run locally
 ```bash

@@ -391,6 +391,107 @@ body{
   body{background:#fff}
 }
 
+
+/* ================= STATBOOK: 5 EYE-COMFORT THEMES, SETTINGS, CHART EXPORT & QUICK JUMP ================= */
+/* 1. Paper (Default crisp daylight) */
+:root[data-theme="paper"],:root[data-theme="light"]{
+  --bg:#f6f7f9; --surface:#ffffff; --surface2:#f0f2f5; --ink:#14191f; --ink2:#556274;
+  --line:#e2e5ea; --grid:#eceff3; --accent:#0f5c73; --accent-soft:#e6f1f5; --on-accent:#ffffff;
+  --signal:#c2410c; --signal-soft:#ffedd5; --signal-ink:#9a3412; color-scheme:light;
+}
+/* 2. Warm Sand (Sepia / e-ink low blue light) */
+:root[data-theme="sand"]{
+  --bg:#f3efe6; --surface:#fbf9f4; --surface2:#ece6da; --ink:#241f1a; --ink2:#62584c;
+  --line:#dfd7c8; --grid:#eae3d5; --accent:#1d645b; --accent-soft:#e1efec; --on-accent:#ffffff;
+  --signal:#b45309; --signal-soft:#fef3c7; --signal-ink:#92400e; color-scheme:light;
+}
+/* 3. Sage Mist (Soft botanical daylight, low glare) */
+:root[data-theme="sage"]{
+  --bg:#eef3ef; --surface:#f9fbf9; --surface2:#e4ece6; --ink:#16221b; --ink2:#4f6357;
+  --line:#d4dfd7; --grid:#e3ebe5; --accent:#22664e; --accent-soft:#dfeee8; --on-accent:#ffffff;
+  --signal:#b94a24; --signal-soft:#fbe5dc; --signal-ink:#8f3517; color-scheme:light;
+}
+/* 4. Slate Dusk (Soft low-contrast dark) */
+:root[data-theme="dusk"],:root[data-theme="dark"]{
+  --bg:#131820; --surface:#1b222d; --surface2:#222b38; --ink:#dde4ee; --ink2:#94a3b8;
+  --line:#2c3747; --grid:#242e3d; --accent:#5eb8d4; --accent-soft:#173341; --on-accent:#091b24;
+  --signal:#f08a4b; --signal-soft:#3a2315; --signal-ink:#fdb98b; color-scheme:dark;
+  --c1:#4ba0f0;--c2:#eb7d3c;--c3:#22b89a;--c4:#dba024;--c5:#e86a9e;--c6:#34c24d;--c7:#a496f5;--c8:#f07475;
+}
+/* 5. Pine Night (Warm deep charcoal-green dark) */
+:root[data-theme="forest"]{
+  --bg:#131917; --surface:#1a2320; --surface2:#222d29; --ink:#dde6e1; --ink2:#91a49b;
+  --line:#2b3934; --grid:#222f2a; --accent:#68b89e; --accent-soft:#17342c; --on-accent:#081c16;
+  --signal:#e89054; --signal-soft:#382315; --signal-ink:#fbc093; color-scheme:dark;
+  --c1:#5ab0d4;--c2:#e8854a;--c3:#4ec7a5;--c4:#d9a838;--c5:#df78a5;--c6:#58c474;--c7:#a79de8;--c8:#e87676;
+}
+
+.sb-icon-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:30px;height:30px;border-radius:6px;border:1px solid var(--line);
+  background:var(--surface2);color:var(--ink2);cursor:pointer;
+}
+.sb-icon-btn:hover{color:var(--ink);border-color:var(--ink2)}
+.sb-foot-row{display:flex;gap:6px}
+.sb-foot-row .sb-util{flex:1;padding:7px 6px;font-size:12px}
+
+/* Chart Save Micro-Toolbar */
+.chart{position:relative}
+.ch-tools{
+  position:absolute;top:4px;right:4px;display:flex;gap:4px;
+  opacity:.35;transition:opacity .15s;z-index:2;
+}
+.chart:hover .ch-tools,.chart:focus-within .ch-tools{opacity:1}
+.ch-tools button{
+  font:600 10.5px var(--mono);padding:2px 6px;border-radius:4px;
+  border:1px solid var(--line);background:var(--surface);color:var(--ink2);
+  cursor:pointer;line-height:1.4;
+}
+.ch-tools button:hover{color:var(--ink);border-color:var(--accent)}
+@media (hover:none){.ch-tools{opacity:.8}}
+@media print{.ch-tools,.sb-modal{display:none!important}}
+
+/* Shared Compact Modal Shell (Settings & Quick Jump) */
+.sb-modal{
+  position:fixed;inset:0;z-index:80;background:rgba(10,14,20,.48);
+  display:flex;align-items:center;justify-content:center;padding:16px;
+}
+.sb-modal-card{
+  background:var(--surface);color:var(--ink);border:1px solid var(--line);
+  border-radius:10px;width:min(520px,100%);max-height:calc(100dvh - 32px);
+  overflow:auto;padding:18px 20px;display:flex;flex-direction:column;gap:14px;
+}
+.sb-modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.sb-modal-head h3{font-size:17px;font-weight:700;margin:0}
+.sb-modal-x{border:1px solid var(--line);background:var(--surface2);color:var(--ink);width:30px;height:30px;border-radius:6px;font-size:18px;line-height:1;cursor:pointer}
+
+/* 5-Theme Swatch Grid */
+.th-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:6px}
+.th-btn{
+  display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:7px;
+  border:1px solid var(--line);background:var(--surface2);color:var(--ink);
+  cursor:pointer;text-align:left;font:500 12.5px var(--body);
+}
+.th-btn:hover{border-color:var(--ink2)}
+.th-btn.on{border:2px solid var(--accent);background:var(--accent-soft);font-weight:600}
+.th-sw{
+  width:20px;height:20px;border-radius:50%;flex-shrink:0;
+  border:1px solid rgba(128,128,128,.35);display:inline-block;
+}
+.sb-set-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:520px){.sb-set-grid{grid-template-columns:1fr}}
+.sb-set-foot{display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line)}
+
+/* Quick Jump Command List */
+.jp-list{display:flex;flex-direction:column;gap:4px;max-height:min(360px,52dvh);overflow:auto}
+.jp-item{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:8px 10px;border-radius:6px;border:1px solid transparent;
+  background:transparent;color:var(--ink);cursor:pointer;text-align:left;font:500 13.5px var(--body);
+}
+.jp-item:hover,.jp-item.on{background:var(--accent-soft);color:var(--accent);border-color:var(--line)}
+.jp-cat{font:600 10.5px var(--mono);text-transform:uppercase;color:var(--ink2);flex-shrink:0}
+
 </style>
 </head>
 <body>
@@ -406,6 +507,9 @@ body{
     <svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="var(--ink)"/><rect x="5" y="16" width="3.5" height="7" rx=".7" fill="#94a3b8"/><rect x="10" y="11.5" width="3.5" height="11.5" rx=".7" fill="#cbd5e1"/><rect x="15" y="7.5" width="3.5" height="15.5" rx=".7" fill="#ffffff"/><rect x="20" y="13.5" width="3.5" height="9.5" rx=".7" fill="#56b4d3"/><path d="M4 21 C9 21 11 7 15.5 7 S21 20 24.5 20" fill="none" stroke="#d9480f" stroke-width="1.8" stroke-linecap="round"/></svg>
     <span>Statbook</span>
   </a>
+  <button class="m-menu" id="m-jump-btn" type="button" aria-label="Quick search" title="Search tools (Ctrl+K)">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+  </button>
   <label class="btn primary filebtn m-open">Open<input type="file" aria-label="Open a CSV or Excel file"></label>
 </header>
 <div class="sb-backdrop" id="sb-backdrop" hidden></div>
@@ -417,7 +521,12 @@ body{
         <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="var(--ink)"/><rect x="5" y="16" width="3.5" height="7" rx=".7" fill="#94a3b8"/><rect x="10" y="11.5" width="3.5" height="11.5" rx=".7" fill="#cbd5e1"/><rect x="15" y="7.5" width="3.5" height="15.5" rx=".7" fill="#ffffff"/><rect x="20" y="13.5" width="3.5" height="9.5" rx=".7" fill="#56b4d3"/><path d="M4 21 C9 21 11 7 15.5 7 S21 20 24.5 20" fill="none" stroke="#d9480f" stroke-width="1.8" stroke-linecap="round"/></svg>
         <span>Statbook</span>
       </a>
-      <button class="sb-close" id="sb-close-btn" type="button" aria-label="Close navigation">&times;</button>
+      <div style="display:flex;align-items:center;gap:4px">
+        <button class="sb-icon-btn" id="sb-jump-btn" type="button" aria-label="Quick jump (Ctrl+K)" title="Quick search (Ctrl+K)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+        <button class="sb-close" id="sb-close-btn" type="button" aria-label="Close navigation">&times;</button>
+      </div>
     </div>
 
     <div class="sb-ds">
@@ -433,7 +542,13 @@ body{
     <nav class="tabs sb-nav" id="tabs" role="tablist" aria-label="Sections"></nav>
 
     <div class="sb-foot">
-      <button class="btn sb-util" id="sb-theme-btn" type="button" aria-label="Toggle color theme">Dark mode</button>
+      <div class="sb-foot-row">
+        <button class="btn sb-util" id="sb-theme-btn" type="button" aria-label="Cycle eye-comfort theme" title="Switch color theme">Theme</button>
+        <button class="btn sb-util" id="sb-settings-btn" type="button" aria-label="Open Settings" title="Preferences &amp; Themes">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </button>
+      </div>
       <button class="btn sb-util" id="installBtn" type="button" hidden>Install app</button>
     </div>
   </aside>
@@ -544,7 +659,7 @@ function pearson(x,y){
   for(let i=0;i<n;i++){const dx=x[i]-mx,dy=y[i]-my;sxy+=dx*dy;sxx+=dx*dx;syy+=dy*dy;}
   return sxy/Math.sqrt(sxx*syy);
 }
-function fmt(x,d=4){
+function fmt(x,d){if(d===undefined)d=window.SB_DEC||4;
   if(x===null||x===undefined||(typeof x==='number'&&isNaN(x)))return '—';
   if(typeof x!=='number')return String(x);
   if(!isFinite(x))return x>0?'∞':'−∞';
@@ -688,7 +803,8 @@ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 
 /* ================= DATASET ================= */
 let DS=null;
-const MISSING=new Set(['','na','n/a','nan','null','none','-','--','.','?']);
+const BASE_MISSING=['','na','n/a','nan','null','none','-','--','.','?'];
+const MISSING=new Set(BASE_MISSING);
 const isMissing=v=>MISSING.has(String(v).trim().toLowerCase());
 function parseCSV(text){
   text=text.replace(/^\uFEFF/,'');
@@ -872,8 +988,56 @@ function drawCharts(root){
   $$('.chart',root).forEach(el=>{
     const fn=CH[el.dataset.ch];if(!fn)return;
     const w=Math.floor(el.clientWidth);if(w<60)return;
-    try{el.innerHTML=fn(w);}catch(e){el.innerHTML='';console.error(e);}
+    try{
+      el.innerHTML=fn(w);
+      if(el.querySelector('svg')){
+        const tb=document.createElement('div');
+        tb.className='ch-tools';
+        tb.innerHTML='<button type="button" data-ch-exp="svg" title="Download SVG">SVG</button><button type="button" data-ch-exp="png" title="Download 2x PNG">PNG</button>';
+        el.appendChild(tb);
+      }
+    }catch(e){el.innerHTML='';console.error(e);}
   });
+}
+function sbInlineSvgStyles(svgEl){
+  const clone=svgEl.cloneNode(true);
+  clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  const cs=getComputedStyle(document.documentElement);
+  const bg=cs.getPropertyValue('--surface').trim()||'#ffffff';
+  const copyProps=['fill','stroke','stroke-width','stroke-dasharray','stroke-linecap','stroke-linejoin','opacity','font-family','font-size','font-weight','text-anchor'];
+  const origEls=svgEl.querySelectorAll('*'),cloneEls=clone.querySelectorAll('*');
+  for(let i=0;i<origEls.length;i++){
+    const st=getComputedStyle(origEls[i]);
+    copyProps.forEach(p=>{const v=st.getPropertyValue(p);if(v)cloneEls[i].style.setProperty(p,v);});
+  }
+  const rect=document.createElementNS('http://www.w3.org/2000/svg','rect');
+  rect.setAttribute('width','100%');rect.setAttribute('height','100%');rect.setAttribute('fill',bg);
+  clone.insertBefore(rect,clone.firstChild);
+  const vb=svgEl.getAttribute('viewBox');
+  let w=parseFloat(svgEl.getAttribute('width'))||svgEl.clientWidth||600;
+  let h=parseFloat(svgEl.getAttribute('height'))||svgEl.clientHeight||320;
+  if(vb){const p=vb.split(/[\s,]+/).map(Number);if(p.length===4&&p[2]>0&&p[3]>0){w=p[2];h=p[3];}}
+  clone.setAttribute('width',String(w));clone.setAttribute('height',String(h));
+  return {str:new XMLSerializer().serializeToString(clone),w,h,bg};
+}
+function sbExportChart(chartEl,kind){
+  const svgEl=chartEl&&chartEl.querySelector('svg');if(!svgEl)return;
+  const card=chartEl.closest('.card');
+  const title=((card&&card.querySelector('h3'))?card.querySelector('h3').textContent:'chart').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,42)||'statbook_chart';
+  const {str,w,h,bg}=sbInlineSvgStyles(svgEl);
+  if(kind==='svg'){saveFile(title+'.svg',str,'image/svg+xml;charset=utf-8');return;}
+  const scale=2,cv=document.createElement('canvas');
+  cv.width=Math.round(w*scale);cv.height=Math.round(h*scale);
+  const ctx=cv.getContext('2d');ctx.fillStyle=bg;ctx.fillRect(0,0,cv.width,cv.height);
+  const img=new Image(),url=URL.createObjectURL(new Blob([str],{type:'image/svg+xml;charset=utf-8'}));
+  img.onload=()=>{
+    ctx.drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
+    if(framed||window.Capacitor){toast('Direct PNG download is blocked in this viewer. Use SVG export or screenshot.');return;}
+    try{const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download=title+'.png';document.body.appendChild(a);a.click();a.remove();toast(`Saved ${title}.png (2x).`);}
+    catch(e){toast('PNG export failed in this browser. Try SVG instead.');}
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);toast('Could not render PNG. Try SVG instead.');};
+  img.src=url;
 }
 function niceTicks(min,max,target){
   if(min===max){min-=1;max+=1;}
@@ -1009,6 +1173,25 @@ function sampleCSV(){
     const tr=i%2,sex=r()<.55?'F':'M',age=clamp(Math.round(21+2.2*g()),17,30),hrs=Math.max(1,Math.round((9+3*g()+(tr?1.5:0))*10)/10);
     const pre=Math.round((62+9*g())*10)/10,post=Math.round((20+.58*pre+1.6*hrs+6*tr+4.5*g())*10)/10;
     L.push([tr?'Treatment':'Control',sex,age,[7,31,58].includes(i)?'':hrs,pre,post,post>=70?'Yes':'No'].join(','));
+  }
+  return L.join('\n');
+}
+function sampleTimeCSV(){
+  const r=rng(20260719),g=()=>{let u=0;while(u===0)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r());};
+  const regs=['Yangon','Mandalay','Shan','Ayeyarwady'],ch=['Online','Store'];
+  const L=['order_date,region,channel,units,revenue_mmk,discount_pct,returned'];
+  const t0=Date.UTC(2026,0,2);
+  for(let i=0;i<72;i++){
+    const dt=new Date(t0+i*2*86400000),iso=dt.toISOString().slice(0,10),dow=dt.getUTCDay();
+    const rg=regs[i%4],cn=ch[r()<.58?0:1],wknd=(dow===0||dow===6)?1.22:1;
+    let units=Math.max(4,Math.round((24+0.28*i+5*g())*wknd));
+    if(i===51)units=142;
+    let rev=Math.round((units*(14500+1800*(rg==='Yangon'?1:0))+18000*g())/1000)*1000;
+    const revStr=i===19?'':`"${rev.toLocaleString('en-US')} MMK"`;
+    const disc=[0,5,10,15][Math.floor(r()*4)]+'%';
+    const ret=r()<(cn==='Online'?0.14:0.06)?'Yes':'No';
+    L.push([iso,rg,cn,i===33?'':units,revStr,disc,ret].join(','));
+    if(i===24)L.push([iso,rg,cn,units,revStr,disc,ret].join(','));
   }
   return L.join('\n');
 }
@@ -1336,13 +1519,19 @@ const TESTS=[
       sig:'The two group means differ by more than sampling variation would usually produce.',ns:'The data do not show a reliable difference between the group means.'};
   }}
 ];
+function apaP(p){if(p===null||isNaN(p))return '= —';if(p<0.0001)return '< .0001';return '= '+p.toFixed(4).replace(/^0/,'');}
+function makeApaLine(o){
+  const dfStr=(o.df!==null&&o.df!==undefined)?`(${Array.isArray(o.df)?o.df.map(d=>Number.isInteger(d)?d:Number(d.toFixed(1))).join(', '):(Number.isInteger(o.df)?o.df:Number(o.df.toFixed(1)))})`:'';
+  const effStr=o.effect?`, ${o.effect.label} = ${Number(o.effect.value).toFixed(2)}`:'';
+  return `${o.name}: ${o.statLabel}${dfStr} = ${Number(o.stat).toFixed(2)}, p ${apaP(o.p)}${effStr}.`;
+}
 function renderTest(o){
-  const sig=o.p<o.alpha;
+  const sig=o.p<o.alpha,apa=makeApaLine(o);
   const kp=[[o.statLabel,fmt(o.stat,4)]];
   if(o.df!==null&&o.df!==undefined)kp.push(['df',Array.isArray(o.df)?o.df.map(d=>fmt(d,4)).join(', '):fmt(o.df,4)]);
   kp.push(['p-value',fmtP(o.p)]);
   if(o.effect)kp.push([o.effect.label,fmt(o.effect.value,3),o.effect.note]);
-  return `<div class="card res">
+  return `<div class="card res" data-apa="${esc(apa)}">
     <div class="res-head"><div><div class="eyebrow">Result</div><h3>${o.name}</h3></div><span class="badge ${sig?'sig':'ns'}">${sig?'Reject H₀':'Fail to reject H₀'}</span></div>
     <div class="hyp"><div><b>H₀</b>${o.h0}</div><div><b>H₁</b>${o.h1}</div></div>
     <div class="kpis">${kp.map(k=>`<div class="kpi"><span>${k[0]}</span><b>${k[1]}</b>${k[2]?`<em>${k[2]}</em>`:''}</div>`).join('')}</div>
@@ -1612,12 +1801,13 @@ BUILD.data=function(){
   pn.innerHTML=header('Data','Load a CSV, TSV, semicolon-separated or Excel file. Column types are detected automatically and you can correct them here. Clean, filter and save the data below.')+
   `<div class="card"><label class="drop"><b>Tap to choose a file</b> or drop it anywhere on this page<br><span class="muted">CSV, TSV or Excel. First row = column names. Text such as NA, null or blank counts as missing.</span><input type="file" aria-label="Choose a data file"></label>
    <p class="eyebrow" style="margin-top:16px">Or paste CSV text</p><textarea id="pasteBox" placeholder="name,score,group&#10;Ann,82,A&#10;Ben,75,B" spellcheck="false"></textarea>
-   <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn primary" id="pasteGo" type="button">Analyze pasted data</button><button class="btn" id="sampleGo" type="button">Reload sample data</button></div></div>
+   <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn primary" id="pasteGo" type="button">Analyze pasted data</button><button class="btn" id="sampleGo" type="button">Student sample</button><button class="btn" id="sampleTsGo" type="button">Time-series &amp; currency sample</button></div></div>
    ${sheetCard()}${dataCards()}
    <div class="card"><h3>Columns</h3><div style="margin-top:8px">${cols.map((c,i)=>`<div class="colrow"><b>${esc(c.name)}</b><select data-type="${i}" aria-label="Type of ${esc(c.name)}"><option value="num"${c.type==='num'?' selected':''}>Numeric</option><option value="cat"${c.type==='cat'?' selected':''}>Category</option></select><span class="mono">${c.uniq} unique</span><span class="mono">${c.missing} missing</span><span class="mono">${esc(c.raw.filter(v=>!isMissing(v)).slice(0,4).join(', '))}</span></div>`).join('')}</div></div>
    <div class="card"><h3>Preview <span class="muted">first ${Math.min(30,DS.n)} of ${DS.n} rows</span></h3><div class="tw" style="margin-top:8px;max-height:420px;overflow:auto"><table class="tbl"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div></div>`;
   $('#pasteGo').addEventListener('click',()=>{const t=$('#pasteBox').value.trim();if(!t){toast('Paste some CSV text first.');return;}handleText('pasted data',t);});
   $('#sampleGo').addEventListener('click',()=>loadText('sample_students.csv',sampleCSV()));
+  $('#sampleTsGo').addEventListener('click',()=>loadText('sample_sales_timeseries.csv',sampleTimeCSV()));
   dataHandlers();
   pn.addEventListener('change',e=>{const i=e.target.dataset.type;if(i===undefined)return;recSetType(+i,e.target.value);['report','eda','explore','charts','tests','ci','reg','adv'].forEach(id=>{delete $('#p-'+id).dataset.ready;});BUILD.data.keep=true;toast(`${DS.cols[+i].name} is now ${e.target.value==='num'?'numeric':'a category'}. Reports will use this.`);});
 };
@@ -2482,7 +2672,12 @@ function elText(card){
   const t=(c.innerText||c.textContent||'').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();h.remove();return t.slice(0,AICAP().res);
 }
 function addAIBtn(root){
-  $$('.card.res',root).forEach(c=>{if(!$('.aibar',c))c.insertAdjacentHTML('beforeend','<div class="aibar"><button class="btn" data-ai="explain" type="button">Explain with AI</button></div>');});
+  $$('.card.res',root).forEach(c=>{
+    if(!$('.aibar',c)){
+      const apaBtn=c.dataset.apa?'<button class="btn" data-apa-copy="1" type="button">Copy APA</button>':'';
+      c.insertAdjacentHTML('beforeend',`<div class="aibar" style="gap:8px;flex-wrap:wrap">${apaBtn}<button class="btn" data-ai="explain" type="button">Explain with AI</button></div>`);
+    }
+  });
 }
 function aiExplain(card){
   const title=(card.querySelector('h3')||{}).textContent||'result',text=elText(card);AILAST={title,text};
@@ -5183,20 +5378,210 @@ if(sbClose)sbClose.addEventListener('click',()=>setDrawer(false));
 if(sbBack)sbBack.addEventListener('click',()=>setDrawer(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')setDrawer(false);});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){showTab(b.dataset.t,true);setDrawer(false);}});
-(function initTheme(){
+/* ---------- Preferences, 5 Eye-Comfort Themes, Auto-Save & Quick Jump ---------- */
+const THEMES=[
+  {id:'paper',name:'Paper',bg:'#f6f7f9',acc:'#0f5c73',meta:'#f6f7f9'},
+  {id:'sand',name:'Warm Sand',bg:'#f3efe6',acc:'#1d645b',meta:'#f3efe6'},
+  {id:'sage',name:'Sage Mist',bg:'#eef3ef',acc:'#22664e',meta:'#eef3ef'},
+  {id:'dusk',name:'Slate Dusk',bg:'#131820',acc:'#5eb8d4',meta:'#131820'},
+  {id:'forest',name:'Pine Night',bg:'#131917',acc:'#68b89e',meta:'#131917'}
+];
+const PREF_KEY='sb-prefs',SESS_KEY='sb-autosave';
+let PREF={theme:'paper',alpha:0.05,lvl:0.95,dec:4,extraMiss:'',autosave:true};
+try{
+  const raw=JSON.parse(localStorage.getItem(PREF_KEY)||'null');
+  if(raw&&typeof raw==='object')PREF={...PREF,...raw};
+  else{const oldT=localStorage.getItem('sb-theme');if(oldT==='dark')PREF.theme='dusk';}
+}catch(e){}
+if(!THEMES.some(t=>t.id===PREF.theme))PREF.theme='paper';
+
+function savePref(){try{localStorage.setItem(PREF_KEY,JSON.stringify(PREF));}catch(e){}}
+function applyMissingTokens(){
+  MISSING.clear();BASE_MISSING.forEach(t=>MISSING.add(t));
+  String(PREF.extraMiss||'').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean).forEach(t=>MISSING.add(t));
+}
+function applyTheme(id){
+  const t=THEMES.find(x=>x.id===id)||THEMES[0];
+  PREF.theme=t.id;
+  document.documentElement.setAttribute('data-theme',t.id);
+  const meta=$('meta[name="theme-color"]');if(meta)meta.setAttribute('content',t.meta);
   const btn=$('#sb-theme-btn');
-  const sunSvg='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
-  const moonSvg='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
-  const apply=mode=>{
-    document.documentElement.setAttribute('data-theme',mode);
-    if(btn)btn.innerHTML=(mode==='dark'?sunSvg+'<span>Light mode</span>':moonSvg+'<span>Dark mode</span>');
-    try{localStorage.setItem('sb-theme',mode);}catch(e){}
+  if(btn)btn.innerHTML=`<span class="th-sw" style="width:12px;height:12px;background:linear-gradient(135deg,${t.bg} 50%,${t.acc} 50%)"></span><span>${t.name}</span>`;
+  savePref();
+}
+function applyCalcPrefs(reparseData){
+  window.SB_DEC=clamp(parseInt(PREF.dec,10)||4,2,6);
+  F.alpha.value=PREF.alpha;F.lvl.value=PREF.lvl;
+  applyMissingTokens();
+  savePref();
+  if(DS&&reparseData){
+    DS.cols.forEach(c=>applyType(c,DS.delim));
+    DATA_PANELS.forEach(id=>{delete $('#p-'+id).dataset.ready;});
+    showTab(cur,false);
+  }else if(DS){
+    ['report','eda','explore','tests','ci','reg','adv'].forEach(id=>{delete $('#p-'+id).dataset.ready;});
+    if(DATA_PANELS.includes(cur))showTab(cur,false);
+  }
+}
+
+/* Auto-save working session safely (skips large files > 1.5 MB) */
+function saveSessionDraft(){
+  if(!PREF.autosave||!DS)return;
+  if(DS.name==='sample_students.csv'&&(!DS.log||!DS.log.length)&&(!DS.steps||!DS.steps.length))return;
+  try{
+    const csv=toCSV();
+    if(csv.length>1500000)return;
+    const payload={name:DS.name,delim:DS.delim,csv,log:DS.log||[],types:DS.cols.map(c=>c.type),steps:DS.steps||[],tab:cur};
+    localStorage.setItem(SESS_KEY,JSON.stringify(payload));
+  }catch(e){}
+}
+function tryRestoreSession(){
+  if(!PREF.autosave)return false;
+  try{
+    const raw=localStorage.getItem(SESS_KEY);if(!raw)return false;
+    const o=JSON.parse(raw);if(!o||typeof o.csv!=='string'||!o.csv.length)return false;
+    const d=buildDataset(o.name||'saved_session.csv',o.csv,true);
+    d.src=o.csv;d.log=Array.isArray(o.log)?o.log:[];
+    (o.types||[]).forEach((t,j)=>{if(d.cols[j]&&(t==='num'||t==='cat')){d.cols[j].type=t;applyType(d.cols[j],d.delim);}});
+    d.steps=Array.isArray(o.steps)?o.steps.filter(s=>s&&PREP.some(p=>p.id===s.id)).slice(0,500):[];
+    DS=d;UNDO.length=0;EDA_ST=edaFresh();EDA_M=null;chipUpdate();
+    DATA_PANELS.forEach(id=>{delete $('#p-'+id).dataset.ready;});
+    showTab(TABS.some(t=>t[0]===o.tab)&&o.tab!=='ai'?o.tab:'report',false);
+    toast(`Restored previous session: ${d.name} (${d.n} rows).`);
+    return true;
+  }catch(e){return false;}
+}
+window.addEventListener('beforeunload',saveSessionDraft);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveSessionDraft();});
+
+/* Settings Modal */
+function openSettings(){
+  setDrawer(false);
+  let d=$('#sb-set-dlg');
+  if(!d){d=document.createElement('div');d.id='sb-set-dlg';d.className='sb-modal';d.hidden=true;document.body.appendChild(d);}
+  d.innerHTML=`<div class="sb-modal-card" role="dialog" aria-modal="true" aria-label="Settings">
+    <div class="sb-modal-head"><h3>Settings</h3><button type="button" class="sb-modal-x" data-set-close="1" aria-label="Close">&times;</button></div>
+    <div>
+      <span class="lbl">Eye-comfort theme</span>
+      <div class="th-grid">${THEMES.map(t=>`<button type="button" class="th-btn${PREF.theme===t.id?' on':''}" data-set-theme="${t.id}"><span class="th-sw" style="background:linear-gradient(135deg,${t.bg} 50%,${t.acc} 50%)"></span><span>${t.name}</span></button>`).join('')}</div>
+    </div>
+    <div class="sb-set-grid">
+      <label class="fld"><span class="lbl">Guide language</span>
+        <select id="set-lang"><option value="en"${GLANG==='en'?' selected':''}>English</option><option value="my"${GLANG==='my'?' selected':''}>မြန်မာ</option></select>
+      </label>
+      <label class="fld"><span class="lbl">Default precision</span>
+        <select id="set-dec">${[2,3,4,5].map(n=>`<option value="${n}"${PREF.dec===n?' selected':''}>${n} significant digits</option>`).join('')}</select>
+      </label>
+      <label class="fld"><span class="lbl">Default α (tests)</span>
+        <select id="set-alpha">${alphaOpts.map(([v,l])=>`<option value="${v}"${PREF.alpha===v?' selected':''}>${l}</option>`).join('')}</select>
+      </label>
+      <label class="fld"><span class="lbl">Default confidence level</span>
+        <select id="set-lvl">${lvlOpts.map(([v,l])=>`<option value="${v}"${PREF.lvl===v?' selected':''}>${l}</option>`).join('')}</select>
+      </label>
+    </div>
+    <label class="fld"><span class="lbl">Extra missing codes (comma-separated)</span>
+      <input type="text" id="set-miss" value="${esc(PREF.extraMiss)}" placeholder="-999, unknown, n/r" autocomplete="off" spellcheck="false">
+      <span class="muted" style="font-size:12px">Built-in: blank, NA, N/A, NaN, null, none, -, --, ., ?</span>
+    </label>
+    <label class="fld chk"><input type="checkbox" id="set-auto"${PREF.autosave?' checked':''}><span>Auto-save working dataset in browser (up to 1.5 MB)</span></label>
+    <div class="sb-set-foot">
+      <button type="button" class="btn primary" id="set-save">Apply</button>
+      <button type="button" class="btn" id="set-clear-sess">Clear saved session</button>
+      <button type="button" class="btn" id="set-reset-cache" style="margin-left:auto">Clear offline cache</button>
+    </div>
+  </div>`;
+  d.hidden=false;
+  d.onclick=e=>{
+    if(e.target===d||e.target.closest('[data-set-close]')){d.hidden=true;return;}
+    const tb=e.target.closest('[data-set-theme]');
+    if(tb){applyTheme(tb.dataset.setTheme);$$('.th-btn',d).forEach(b=>b.classList.toggle('on',b.dataset.setTheme===PREF.theme));return;}
+    if(e.target.id==='set-save'){
+      const newLang=$('#set-lang',d).value,newMiss=$('#set-miss',d).value.trim(),missChanged=newMiss!==PREF.extraMiss;
+      PREF.dec=+$('#set-dec',d).value;PREF.alpha=+$('#set-alpha',d).value;PREF.lvl=+$('#set-lvl',d).value;
+      PREF.extraMiss=newMiss;PREF.autosave=$('#set-auto',d).checked;
+      if(newLang!==GLANG){GLANG=newLang;try{localStorage.setItem('sb-lang',GLANG);}catch(x){}if($('#p-guide').dataset.ready)BUILD.guide();}
+      applyCalcPrefs(missChanged);
+      d.hidden=true;toast('Preferences updated.');
+    }else if(e.target.id==='set-clear-sess'){
+      try{localStorage.removeItem(SESS_KEY);}catch(x){}
+      toast('Saved session cleared.');
+    }else if(e.target.id==='set-reset-cache'){
+      if('caches' in window){caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).then(()=>{toast('Offline cache cleared. Reloading…');setTimeout(()=>location.reload(),600);});}
+      else toast('No offline cache active.');
+    }
   };
-  let saved='light';
-  try{const v=localStorage.getItem('sb-theme');if(v==='dark'||v==='light')saved=v;}catch(e){}
-  apply(saved);
-  if(btn)btn.addEventListener('click',()=>apply(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark'));
-})();
+}
+
+/* Quick Jump Search (Ctrl+K) */
+function jumpItems(){
+  const list=[];
+  TABS.forEach(([id,l])=>list.push({cat:'Tab',label:l,run:()=>showTab(id,true)}));
+  EDA_STAGES.forEach(([id,l],k)=>list.push({cat:'EDA',label:`${k+1}. ${l}`,run:()=>goSpec('eda','e',id)}));
+  TESTS.forEach(t=>list.push({cat:'Test',label:t.name,run:()=>goSpec('tests','t',t.id)}));
+  CIS.forEach(c=>list.push({cat:'CI',label:c.name,run:()=>goSpec('ci','c',c.id)}));
+  REG.forEach(r=>list.push({cat:'Reg',label:r.name,run:()=>goSpec('reg','r',r.id)}));
+  EXPL.forEach(x=>list.push({cat:'Explore',label:x.name,run:()=>goSpec('explore','x',x.id)}));
+  CHARTS.forEach(g=>list.push({cat:'Chart',label:g.name,run:()=>goSpec('charts','g',g.id)}));
+  [['tw','Two-way ANOVA'],['cr',"Cronbach's alpha"],['pca','PCA (Principal Component Analysis)'],['km','k-means clustering'],['dc','Time-series decomposition'],['ac','Autocorrelation (ACF / PACF)'],['fc','Exponential smoothing forecast']].forEach(([id,l])=>list.push({cat:'Advanced',label:l,run:()=>goSpec('adv','a',id)}));
+  return list;
+}
+function openJump(){
+  setDrawer(false);
+  let d=$('#sb-jump-dlg');
+  if(!d){d=document.createElement('div');d.id='sb-jump-dlg';d.className='sb-modal';d.hidden=true;document.body.appendChild(d);}
+  const all=jumpItems();let filt=all,act=0;
+  d.innerHTML=`<div class="sb-modal-card" role="dialog" aria-modal="true" aria-label="Quick search">
+    <div class="sb-modal-head"><h3>Quick jump</h3><button type="button" class="sb-modal-x" data-jp-close="1" aria-label="Close">&times;</button></div>
+    <input type="text" id="jp-in" placeholder="Type a test, chart or tool (e.g. Mann-Whitney, VIF, Drift, PCA)…" autocomplete="off" spellcheck="false">
+    <div class="jp-list" id="jp-list"></div>
+  </div>`;
+  const inp=$('#jp-in',d),box=$('#jp-list',d);
+  const draw=()=>{
+    box.innerHTML=filt.length?filt.slice(0,24).map((it,i)=>`<button type="button" class="jp-item${i===act?' on':''}" data-jp-i="${i}"><span>${esc(it.label)}</span><span class="jp-cat">${esc(it.cat)}</span></button>`).join(''):'<p class="muted" style="padding:10px">No matching tool found.</p>';
+  };
+  const pick=i=>{if(!filt[i])return;d.hidden=true;filt[i].run();};
+  inp.oninput=()=>{const q=inp.value.trim().toLowerCase();filt=q?all.filter(it=>(it.label+' '+it.cat).toLowerCase().includes(q)):all;act=0;draw();};
+  inp.onkeydown=e=>{
+    if(e.key==='ArrowDown'){e.preventDefault();act=Math.min(Math.min(23,filt.length-1),act+1);draw();}
+    else if(e.key==='ArrowUp'){e.preventDefault();act=Math.max(0,act-1);draw();}
+    else if(e.key==='Enter'){e.preventDefault();pick(act);}
+  };
+  d.onclick=e=>{
+    if(e.target===d||e.target.closest('[data-jp-close]')){d.hidden=true;return;}
+    const b=e.target.closest('[data-jp-i]');if(b)pick(+b.dataset.jpI);
+  };
+  d.hidden=false;draw();inp.focus();
+}
+
+applyTheme(PREF.theme);
+window.SB_DEC=clamp(parseInt(PREF.dec,10)||4,2,6);
+F.alpha.value=PREF.alpha;F.lvl.value=PREF.lvl;
+applyMissingTokens();
+
+const themeBtn=$('#sb-theme-btn');
+if(themeBtn)themeBtn.addEventListener('click',()=>{const idx=THEMES.findIndex(t=>t.id===PREF.theme);applyTheme(THEMES[(idx+1)%THEMES.length].id);});
+const setBtn=$('#sb-settings-btn');
+if(setBtn)setBtn.addEventListener('click',openSettings);
+const jpBtn=$('#sb-jump-btn'),mJpBtn=$('#m-jump-btn');
+if(jpBtn)jpBtn.addEventListener('click',openJump);
+if(mJpBtn)mJpBtn.addEventListener('click',openJump);
+
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openJump();}
+  else if(e.key==='Escape'){
+    const s=$('#sb-set-dlg'),j=$('#sb-jump-dlg');
+    if(s&&!s.hidden)s.hidden=true;
+    if(j&&!j.hidden)j.hidden=true;
+  }
+});
+
+document.addEventListener('click',e=>{
+  const chB=e.target.closest&&e.target.closest('[data-ch-exp]');
+  if(chB){sbExportChart(chB.closest('.chart'),chB.dataset.chExp);return;}
+  const apaB=e.target.closest&&e.target.closest('[data-apa-copy]');
+  if(apaB){const card=apaB.closest('.card.res');if(card&&card.dataset.apa)copyText(card.dataset.apa,'APA summary copied.');}
+});
+
 $('#pasteBtn').addEventListener('click',()=>{showTab('data',true);setTimeout(()=>{const t=$('#pasteBox');if(t)t.focus();},60);});
 document.addEventListener('change',e=>{if(e.target&&e.target.type==='file'&&!e.target.dataset.local){const f=e.target.files[0];if(f)readFile(f);e.target.value='';}});
 let dragN=0;
@@ -5212,7 +5597,7 @@ document.addEventListener('drop',e=>{
   if(f)readFile(f);else toast('No file was received. Use Open CSV or Paste CSV instead.');
 },true);
 let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>drawCharts($('#p-'+cur)),120);});
-loadText('sample_students.csv',sampleCSV(),true);
+if(!tryRestoreSession()){loadText('sample_students.csv',sampleCSV(),true);}
 const h=(location.hash||'').slice(1);
 if(h&&TABS.some(t=>t[0]===h))showTab(h,false);
 })();
